@@ -34,3 +34,9 @@ How height counts when snapping to a 3D path: "Expose both as an optional input.
 The same branch also makes both 3D coordinate conversions work: yes, both.  ← Q009
 Why: bridge areas may need B.
 Affects: W007; the HeightMatching option of fcn_Path_snapPointToPathViaVectors and fcn_Path_convertXY2St; the third output column of fcn_Path_convertXY2St for 3D points.
+
+## D005 · 2026-12-25, between 12:39 and 12:42 AM ET · Sean Brennan (clicked in this repo's chat)
+Move the repo to IVSG template v1.10 tonight, on the open branch, without approving a change list first, and with the installer's downloads: "Yes, with downloads".  ← Q010
+The demo no longer installs GPSClass: "Yes, remove it".  ← Q003
+Why: not given. Sean asked for unattended work through the night, with merges held until he is back (relayed by the Kit's session, 2026-12-25 12:35 AM; not said in this repo's chat).
+Affects: W009, script_demo_Path.m, DemoScripts/, Installer/, README.md.

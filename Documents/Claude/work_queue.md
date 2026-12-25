@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-25)
-Next IDs: Q010 · S001 · W009 · D005 · T001 · B005 · L001 · R001
+Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,44 +16,68 @@ Next IDs: Q010 · S001 · W009 · D005 · T001 · B005 · L001 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-25 00:09*
+*As of: 2026-12-25 00:55*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 Cutting a path at one of its corners works
-*Found while checking which functions use snapping. Confirmed by a test run on 2026-12-25; not fixed.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** fix B004: `fcn_Path_cutPathWithSegment` stops with an error when the cut goes exactly through a corner of the path.
-- **Why:** the figure number -1 is given where the rounding option belongs (fcn_Path_cutPathWithSegment.m:176). Cuts between corners work, so the current test does not see it.
-- **How:** give `[]` for the rounding option before the -1, and add the corner case to its test.
-- **Then:** nothing further.
-- **Next by:** Claude
-- **Next:** write the failing test, then change the one line
-- **Sean's part:** Light: a go-ahead, then the merge
-- **Duration:** Claude 10 min, Sean 2 min
+### #1 The repo follows IVSG template v1.10, with demos Sean likes
+*Done as a draft overnight, on branch `claude/2026-12-24-snap-3d`. Nobody has looked at the demos on screen yet.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** the new main demo with its menu, six draft demos, one explanation file for each, and the corrected README.
+- **Why:** a new user gets the same start as in every other IVSG repo, and sees what the library does in a few minutes.
+- **How:** Sean's review page: `Documents/Documentation_PathClassLibrary_templateReview.md`.
+- **Then:** Claude changes the demos as Sean asks and takes the "draft" marks off.
+- **Next by:** Sean
+- **Next:** T001: run `script_demo_Path` and watch the six demos
+- **Sean's part:** Light: 10 minutes of watching, then the merge
+- **Duration:** Claude 30 min for changes, Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-25 00:09
-- **ID:** W008
+- **Waits on:** T001 and the merge
+- **As of:** 2026-12-25 00:55
+- **ID:** W009
+
+### #2 The averaging function returns the distances its header promises
+*Found while writing the averaging demo. Not fixed, because it changes what callers get.*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** fix B005: `fcn_Path_findAveragePath` always returns zeros for its last three outputs, closestXs, closestYs and closestDistances.
+- **Why:** a caller would read them as "every path lies exactly on the average". The average itself is not affected. The tests check only the size of these outputs.
+- **How:** calculate them with `fcn_Path_findOrthogonalHitFromPathToPath`, as the averaging demo does. This needs a search radius, since a route may cross itself.
+- **Then:** a test that checks the values.
+- **Next by:** Sean
+- **Next:** answer Q011
+- **Sean's part:** Light: one answer
+- **Duration:** Claude 30 min, Sean 1 min
+- **Can start:** after Q011
+- **Waits on:** Q011
+- **As of:** 2026-12-25 00:55
+- **ID:** W010
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - **Q002:** Which axes does PathClassLibrary use? The code says x east, y north, z up only in the plot labels of `fcn_Path_addElevationToPath.m`. (A) East, north, up for the whole library: the UNCONFIRMED mark in `CLAUDE.md` comes off. (B) Any flat XY frame, chosen by the caller: `CLAUDE.md` says so. (C) Another frame: Sean names it.
-- **Q003:** Should the PathClassLibrary demo stop downloading the GPSClass library? `script_demo_Path.m` installs it, but no function, test or example here calls it. (A) Yes, remove it: the install is shorter and matches `dependencies.json`. (B) No, keep it: Sean says what needs it, and `dependencies.json` is corrected through RepoCensus.
+- **Q011:** Should Claude make `fcn_Path_findAveragePath` return real values for closestXs, closestYs and closestDistances? They are always zero today, although its header promises each path's distance from the average. (W010) (A) Yes, looking up to 10 m to each side, the radius the averaging demo uses. (B) Yes, with another radius: Sean gives it. (C) No: the header is changed to say they are not calculated.
 - **Q004:** What should happen to the folder `OLD_CODE_TO_ADD` in PathClassLibrary? It holds code from earlier projects; the to-do list wants to bring in the lane-change functions from it. (A) Keep it as it is until those functions are brought in. (B) Bring in the lane-change functions now: Claude makes a card for it. (C) Remove it from the repo: Sean approves the removal; git history keeps the files.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- 
+- **T001** (W009): the six draft demos, in `Documents/Documentation_PathClassLibrary_templateReview.md`.
+
+### Set aside for Sean
+*Steps that unattended work did not take, 2026-12-25.*
+- The merge of `claude/2026-12-24-snap-3d`, and then a release: other repos get the fixes only from a release.
+- Q011: the averaging function's zero outputs.
+- `Utilities/GPSClass_v2023_06_29` is no longer used. It is git-ignored and listed in `Project_PathClassLibrary\delete_ready.txt`.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- **B004 Cutting a path at a corner stops with an error** (found 2026-12-25 by Claude)
-  - Repro: `fcn_Path_cutPathWithSegment([0 0;2 0;2 2],[1 1;3 -1],-1)`
-  - Expected: the path is cut at [2 0].
-  - Actual: "Unknown flag_rounding_type".
-  - Status: open, W008.
+- **B005 `fcn_Path_findAveragePath` returns zeros for three outputs** (found 2026-12-25 by Claude)
+  - Repro: `p = fcn_Path_fillSamplePaths; [~,~,~,d] = fcn_Path_findAveragePath(p(1:3),1,[],[],[],-1); max(abs(d),[],'all')` gives 0.
+  - Expected: up to almost 5 m, as measured by the averaging demo.
+  - Cause: the calculation is commented out and zeros are put in its place (fcn_Path_findAveragePath.m:374-382).
+  - Status: open, W010.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
@@ -69,6 +93,7 @@ Next IDs: Q010 · S001 · W009 · D005 · T001 · B005 · L001 · R001
 - **W003, what stays open in the README:** the newer path functions have no sections of their own, only a note that names the replacements.
 
 ## Finished (newest first)
+- 2026-12-25 W008: cutting a path exactly at a corner works (B004: the figure number was given in place of the rounding option; guard: case 90001 of its test).
 - 2026-12-25 W007: 3D paths work in snapping and in both St conversions, with a choice of how height counts (D004, B003).
 - 2026-12-25 W006: RepoCensus listed the callers in other repos.
 - 2026-12-24 W004: rounding option 4 written in full for snapping points to a path, with tests (D003).
