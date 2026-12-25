@@ -185,6 +185,8 @@
 % - In fcn_Path_findPathOrthogonalVectors
 %   % * Fixed 3D paths: the z-component of the vectors is now zero
 % - Added 3D cases to the test scripts of these four functions
+% - In fcn_Path_cutPathWithSegment
+%   % * Fixed an error when the cut goes exactly through a corner
 
 
 % TO-DO:

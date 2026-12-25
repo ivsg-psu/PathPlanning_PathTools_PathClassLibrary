@@ -56,6 +56,10 @@ function [cut_path_before, cut_path_after] = fcn_Path_cutPathWithSegment(pathToC
 % - first write of the code
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_25 - S. Brennan (drafted with Claude)
+% - Fixed an error when the cut goes exactly through a corner of the path
+% - The height at the cut now goes with the crossing that is used, not
+%   % always with the first one listed (no wrong result was seen from this)
 
 % TO-DO
 % (none)
@@ -173,7 +177,7 @@ else
     for ith_crossing = 1:length(locations_of_crossing(:,1))
         location_of_crossing = locations_of_crossing(ith_crossing,:);
         [~,s_coordinate_of_crossing] = ...
-            fcn_Path_snapPointToPathViaVectors(location_of_crossing, pathToCut, -1);
+            fcn_Path_snapPointToPathViaVectors(location_of_crossing, pathToCut, [], -1);
         if s_coordinate_of_crossing <= s_coordinate_of_cut
             s_coordinate_of_cut = s_coordinate_of_crossing;
             correct_crossing = ith_crossing;
@@ -206,7 +210,7 @@ else
 
             % Vq = interp1(X,V,Xq)
             height_at_cut = interp1(stations,heights,s_coordinate_of_cut);
-            locations_of_crossing(1,3) = height_at_cut;
+            locations_of_crossing(correct_crossing,3) = height_at_cut;
 
         end
         cut_path_after  = [locations_of_crossing(correct_crossing,:); cut_path_after];

@@ -8,6 +8,8 @@
 % Revision history:
 % 2023_09_26 by S. Brennan
 % - first write of the code
+% 2026_12_25 by S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 to 90003, for cuts at a corner and 3D paths
 
 close all;
 
@@ -229,7 +231,34 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - the cut goes exactly through a corner of the path
+% This stopped with an error before the 2026_12_25 fix
+pathToCut = [0 0; 2 0; 2 2];
+cutting_segment = [1 1; 3 -1];
+
+[cut_path_before, cut_path_after] = fcn_Path_cutPathWithSegment(pathToCut,cutting_segment,(-1));
+
+assert(isequal(round(cut_path_before,4),[0 0; 2 0]));
+assert(isequal(round(cut_path_after,4),[2 0; 2 2]));
+
+%% BUG case 90002 - 3D paths get the height at the cut
+pathToCut = [0 0 0; 4 0 2; 8 0 0];
+cutting_segment = [1 -1; 1 1];
+
+[cut_path_before, cut_path_after] = fcn_Path_cutPathWithSegment(pathToCut,cutting_segment,(-1));
+
+assert(isequal(round(cut_path_before,4),[0 0 0; 1 0 0.5]));
+assert(isequal(round(cut_path_after,4),[1 0 0.5; 4 0 2; 8 0 0]));
+
+%% BUG case 90003 - a 3D path crossed twice is cut at the first crossing
+% The path goes out along Y = 0 and comes back along Y = 2. Whichever way
+% the cutting segment points, the cut is on the way out, at a height of 1.
+pathToCut = [0 0 0; 4 0 2; 4 2 3; 0 2 5];
+for cutting_segment = {[2 -1; 2 3], [2 3; 2 -1]}
+    [cut_path_before, cut_path_after] = fcn_Path_cutPathWithSegment(pathToCut,cutting_segment{1},(-1));
+    assert(isequal(round(cut_path_before,4),[0 0 0; 2 0 1]));
+    assert(isequal(round(cut_path_after,4),[2 0 1; 4 0 2; 4 2 3; 0 2 5]));
+end
 
 
 
