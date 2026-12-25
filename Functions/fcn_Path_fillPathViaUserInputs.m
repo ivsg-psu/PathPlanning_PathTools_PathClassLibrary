@@ -41,6 +41,8 @@ function pathXY = fcn_Path_fillPathViaUserInputs(figNum, varargin)
 % - allow points to be deleted
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_24 - S. Brennan (drafted with Claude)
+% - Fixed a missing "end" that stopped the function from running at all
 
 % TO-DO
 % (none)
@@ -109,8 +111,9 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 % end
 % 
 % if flag_do_debug
-%     fig_debug = 9585; 
+%     fig_debug = 9585;
 % end
+end
 
 
 callback_type = '';

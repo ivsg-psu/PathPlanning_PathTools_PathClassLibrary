@@ -49,10 +49,14 @@ function elevated_path = fcn_Path_addElevationToPath(path, ...
 % - defaulted plotting view to 3D
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_24 - S. Brennan (drafted with Claude)
+% - Fixed wrong heights on sloped reference paths. Points were matched to
+%   % the reference in 3D from a height of zero. They are now matched in
+%   % XY, and the height is interpolated along the matched segment
+% - Removed the for loop, as the snap function takes many points at once
 
 % TO-DO
 % 2025_06_23 - S. Brennan
-% - Remove the for loop after fcn_Path_findSensorHitOnWall is implemented
 % - Transition code to use fcn_Path_findSensorHitOnWall instead
 
 %% Debugging and Input checks
@@ -139,40 +143,27 @@ end
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Npoints = length(path(:,1)); % number of points in the path
-% Initialize vectors to store
-% 1) indices of nearest neighbor that is behind the points of path
-% 2) indices of nearest neighbor that is ahead of the points of path
-% 3) percentage of travel of point on the path
-vector_first_path_point_index   = NaN(Npoints,1);
-vector_second_path_point_index  = NaN(Npoints,1);
-vector_percent_along_length     = NaN(Npoints,1);
-closest_point_on_reference_path = NaN(Npoints,3);
-
 Ndimensions = length(path(1,:));
-
-for i = 1:Npoints
-    %     [closest_point_on_reference_path(i,:), ~, vector_first_path_point_index(i), ...
-    %         vector_second_path_point_index(i), vector_percent_along_length(i)] ...
-    %         = fcn_Path_snapPointToPathViaVectors(path(i,:), reference_elevated_path(:,[1,2]));
-    
-    if 2 == Ndimensions
-        query_point = [path(i,:) 0];
-    elseif 3 == Ndimensions
-        query_point = path(i,:);
-    else
-        error('Number of columns in the path must be 2 or 3, e.g. for 2D points or 3D points');
-    end
-
-    [closest_point_on_reference_path(i,:), ~, vector_first_path_point_index(i), ...
-        vector_second_path_point_index(i), vector_percent_along_length(i)] ...
-        = fcn_Path_snapPointToPathViaVectors(query_point, reference_elevated_path);
+if 2 ~= Ndimensions && 3 ~= Ndimensions
+    error('Number of columns in the path must be 2 or 3, e.g. for 2D points or 3D points');
 end
-% % estimate the elevation as an average
-% elevation = (1-vector_percent_along_length).*reference_elevated_path(vector_first_path_point_index,3)+...
-%              vector_percent_along_length.*reference_elevated_path(vector_second_path_point_index,3);
-% elevated_path = [path, elevation];
 
-elevated_path = [path, closest_point_on_reference_path(:,3)];
+% Match each point to the reference path in XY only. The reference's own
+% height must not change which place on it is closest.
+[closest_XY_on_reference_path, ~, first_path_point_indicies, ...
+    second_path_point_indicies, percent_along_length] ...
+    = fcn_Path_snapPointToPathViaVectors(path(:,1:2), reference_elevated_path(:,1:2));
+
+% When a point snaps to a single reference point (a corner, or the start or
+% end of the reference), use the height of that reference point
+percent_along_length(first_path_point_indicies==second_path_point_indicies) = 0;
+
+% Interpolate the height between the two reference points on either side
+elevation = (1-percent_along_length).*reference_elevated_path(first_path_point_indicies,3) + ...
+    percent_along_length.*reference_elevated_path(second_path_point_indicies,3);
+
+closest_point_on_reference_path = [closest_XY_on_reference_path, elevation];
+elevated_path = [path, elevation];
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

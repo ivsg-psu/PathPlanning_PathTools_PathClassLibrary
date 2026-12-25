@@ -151,11 +151,25 @@
 % - Moved all deprecated functions into DEPRECATED subfolder
 % (new release)
 %
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_Path
+%   % * Fixed two calls that gave the figure number in place of another
+%   %   % option: fcn_Path_fillOffsetTraversalsAboutTraversal and
+%   %   % fcn_Path_cleanPathFromForwardBackwardJogs
+% - In fcn_Path_addElevationToPath
+%   % * Fixed wrong heights on sloped reference paths. Points are now
+%   %   % matched to the reference in XY only
+% - In fcn_Path_fillPathViaUserInputs
+%   % * Fixed a missing "end" that stopped the function from running
+% - In README.md
+%   % * Corrected file names and examples that did not match the code
+% - In script_test_fcn_Path_addElevationToPath
+%   % * Added tests that check the heights
+% - In script_test_fcn_Path_fillPathViaUserInputs
+%   % * Added tests that run without a mouse
 
 
 % TO-DO:
-% 2024_03_14 by Sean Brennan, sbrennan@psu.edu 
-% - Fix addElevation. Seems to be giving wrong values
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
 % - look at script_main_laneChange.m. Can clean this up by taking Guangwei's
 %    functions and adding them into these functions too
@@ -971,8 +985,9 @@ paths_array = fcn_Path_fillSamplePaths;
 fig_num = 4;
 % Grab the "curve" of the path
 reference_traversal = fcn_Path_convertPathToTraversalStructure(paths_array{1}(13:20,:));
-offsets = (-10:1:10)'; 
-offset_traversals = fcn_Path_fillOffsetTraversalsAboutTraversal(reference_traversal, offsets,fig_num);
+offsets = (-10:1:10)';
+flag_rounding_type = []; % Empty uses the default
+offset_traversals = fcn_Path_fillOffsetTraversalsAboutTraversal(reference_traversal, offsets, flag_rounding_type, fig_num);
 axis equal;
 
 %% Convert one traversal's XY coordinates into SY coordinates using a reference traversal
@@ -1476,8 +1491,9 @@ new_traversal = fcn_Path_newPathByStationResampling(paths_array{1}, new_stations
 % Example 1: Basic call 
 fig_num = 1;
 path_with_jogs = [0 0; 1 1; 2 2.2; 3.3 3; 2.5 2.7; 3.5 3.6; 5 5];
+jogAngleThreshold = []; % Empty uses the default, pi/4 radians
 clean_path = fcn_Path_cleanPathFromForwardBackwardJogs...
-    (path_with_jogs,fig_num);
+    (path_with_jogs, jogAngleThreshold, fig_num);
 
 plot(path_with_jogs(:,1), path_with_jogs(:,2),'.-','Linewidth',2,'Markersize',25);
 plot(clean_path(:,1), clean_path(:,2),'.-','Linewidth',2,'Markersize',25);
