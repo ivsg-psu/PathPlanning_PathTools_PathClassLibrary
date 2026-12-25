@@ -7,7 +7,8 @@
 % - Added another example that is a bit more clearly "above" the query!
 % 2024_03_14 - by S. Brennan
 % - Fixed bug with 3D vectors not working right
-% NOTE: the results do not seem to be correct!
+% 2026_12_24 - by S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 to 90004, which check the heights
  
 close all;
 
@@ -159,8 +160,42 @@ assert(~any(figHandles==figNum));
 
 close all;
 
-%% BUG 
+%% BUG case 90001 - heights on a ramp
+% The reference rises 1 meter for each meter along X. The heights were
+% -0.125 and -0.25 before the 2026_12_24 fix.
+figNum = 90001;
+fprintf(1,'Figure: %.0f: heights on a ramp\n',figNum);
+figure(figNum); clf;
 
+point = [0.25 0; 0.5 0];
+reference_elevated_path = [0 0 0; 1 0 1];
+elevated_path = fcn_Path_addElevationToPath(point, reference_elevated_path, figNum);
+
+assert(isequal(round(elevated_path,4),[0.25 0 0.25; 0.5 0 0.5]));
+
+%% BUG case 90002 - heights on several segments, beside the reference path
+% Points sit to the side of the reference, one on each segment. The height
+% depends only on how far along the segment each point is.
+point = [0.5 0.2; 1.5 -0.3; 1.8 0.5];
+reference_elevated_path = [0 0 0; 1 0 2; 2 0 1; 2 1 5];
+elevated_path = fcn_Path_addElevationToPath(point, reference_elevated_path, []);
+
+assert(isequal(round(elevated_path(:,3),4),[1; 1.5; 3]));
+
+%% BUG case 90003 - before the start, after the end, and outside a corner
+% These points take the height of the nearest reference point
+point = [-1 0.5; 2.5 -0.5; 2 3];
+reference_elevated_path = [0 0 7; 2 0 1; 2 1 5];
+elevated_path = fcn_Path_addElevationToPath(point, reference_elevated_path, []);
+
+assert(isequal(round(elevated_path(:,3),4),[7; 1; 5]));
+
+%% BUG case 90004 - fast mode gives the same heights
+point = [0.5 0.2; 1.5 -0.3; 1.8 0.5];
+reference_elevated_path = [0 0 0; 1 0 2; 2 0 1; 2 1 5];
+elevated_path = fcn_Path_addElevationToPath(point, reference_elevated_path, -1);
+
+assert(isequal(round(elevated_path(:,3),4),[1; 1.5; 3]));
 
 
 %% Functions follow

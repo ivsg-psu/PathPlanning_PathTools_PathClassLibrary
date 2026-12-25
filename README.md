@@ -176,9 +176,9 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary
    ```
 
-3. Run the main code in the root of the folder (script_demo_AlignCoordinates.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
+3. Run the main code in the root of the folder (script_demo_Path.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
 
-4. Confirm it works! Run script_demo_AlignCoordinates. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
+4. Confirm it works! Run script_demo_Path. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -189,11 +189,10 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Data folder: contains any example datasets used in the code (not applicable to this repo).</li>
+ <li>/Data folder: contains example datasets used by some of the test scripts.</li>
  <li>/Documents folder: contains reference documents used for the creation of the code.</li>
- <li>/Functions folder: The majority of the codes are found within functions in this directory. All functions as well as test scripts are provided.</li>
+ <li>/Functions folder: The majority of the codes are found within functions in this directory. All functions as well as test scripts are provided. Older functions that are being replaced are in its DEPRECATED subfolder.</li>
  <li>/Images folder: images used for this README.md file are found in this directory.</li>
- <li>/Releases folder: contains current and historic releases of the code in zip file archives.</li>
  <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
 </ul>
 
@@ -213,6 +212,8 @@ The dependencies are automatically installed by running the root master script (
 
 <!-- FUNCTION DEFINITIONS -->
 ## Functions
+
+Note: the functions with "Traversal" in their name are being replaced by functions that take plain paths, and some of them show a deprecation warning when used. New code should use the path version: for example fcn_Path_findAveragePath instead of fcn_Path_findAverageTraversalViaOrthoProjection, fcn_Path_newPathByStationResampling instead of fcn_Path_newTraversalByStationResampling, or fcn_Path_removePinchPointInPath instead of fcn_Path_removePinchPointInTraversal. Two averaging functions described below, fcn_Path_findAverageTraversalViaStationAlignment and fcn_Path_findAverageTraversalViaClosestPoint, are kept for their explanation only: they are no longer in the Functions folder.
 
 ### Motivation and Definitions
 
@@ -784,10 +785,14 @@ Example 1: A simple intersection
 %% Simple test 1 - a simple intersection
 fprintf(1,'Simple intersection result: \n');
 path = [0 10; 10 10];
-sensor_vector = [2 1; 5 15];
+sensor_vector_start = [2 1];
+sensor_vector_end   = [5 15];
 fig_debugging = 2343;
+flag_search_type = 0;
 [distance,location] = ...
-    fcn_Path_findProjectionHitOntoPath(path,sensor_vector,fig_debugging);
+    fcn_Path_findProjectionHitOntoPath(...
+    path,sensor_vector_start,sensor_vector_end,...
+    flag_search_type,fig_debugging);
 print_results(distance,location);
 ```
 
@@ -803,10 +808,14 @@ Example 2: not intersecting
 %% Simple test 2 - no intersections
 fprintf(1,'No intersection result: \n');
 path = [-4 10; 2 10];
-sensor_vector = [0 0; 5 12];
+sensor_vector_start = [0 0];
+sensor_vector_end   = [5 12];
 fig_debugging = 2343;
+flag_search_type = 0;
 [distance,location] = ...
-    fcn_Path_findProjectionHitOntoPath(path,sensor_vector,fig_debugging);
+    fcn_Path_findProjectionHitOntoPath(...
+    path,sensor_vector_start,sensor_vector_end,...
+    flag_search_type,fig_debugging);
 print_results(distance,location);
 ```
 
@@ -822,10 +831,13 @@ Example 3: multiple line segments, only the first detection is recorded
 %% Simple test 3 - multiple intersections
 fprintf(1,'Multiple intersections result: \n');
 path = [0 10; 10 10; 0 6; 10 6; 0 2];
-sensor_vector = [0 0; 5 12];
+sensor_vector_start = [0 0];
+sensor_vector_end   = [5 12];
 fig_debugging = 2343;
+flag_search_type = 0;
 [distance,location] = fcn_Path_findProjectionHitOntoPath(...
-    path,sensor_vector,fig_debugging);
+    path,sensor_vector_start,sensor_vector_end,...
+    flag_search_type,fig_debugging);
 print_results(distance,location);
 
 ```
@@ -991,7 +1003,7 @@ pathXY = [0 0; 0.5 0.2; 0.9 0.9; 1.5 0.6; 3 0]; % Define an XY path
 fignum = 112; % Define the figure number
 
 % Snap the point onto the path
-[closest_path_point,s_coordinate,...
+[closest_path_point,s_coordinate,path_point_yaw,...
     first_path_point_index,second_path_point_index,...
     percent_along_length] = ...
     fcn_Path_snapPointOntoNearestPath(point, pathXY,fignum);
@@ -1033,7 +1045,7 @@ pathXY = [0 0; 0.5 0.2; 0.9 0.9; 1.5 0.6; 3 0]; % Define an XY path
 fignum = 114;
 
 % Snap the point onto the path
-[closest_path_point,s_coordinate,...
+[closest_path_point,s_coordinate,path_point_yaw,...
     first_path_point_index,second_path_point_index,...
     percent_along_length] = ...
     fcn_Path_snapPointOntoNearestPath(point, pathXY,fignum);
@@ -1692,15 +1704,15 @@ stations = 1; % Define the station
  
 % Create a dummy central path and convert it to a traversal
 central_path = [0 0; 2 0];  
-central_traversal = fcn_Path_convertXYtoTraversalStructure(central_path(:,1),central_path(:,2));
+central_traversal = fcn_Path_convertPathToTraversalStructure(central_path);
  
 % Define a "nearby" path and convert it to a traversal
 nearby_path = [0 4; 2 4];
-nearby_traversal =  fcn_Path_convertXYtoTraversalStructure(nearby_path(:,1),nearby_path(:,2));
+nearby_traversal =  fcn_Path_convertPathToTraversalStructure(nearby_path);
  
 % Calculate the closest point and distance on the nearby path
 [closest_path_point,distances] = ...
-    fcn_Path_FindOrthogonalHitFromPathToPath(stations,central_traversal,nearby_traversal);
+    fcn_Path_findOrthogonalHitFromTraversalToTraversal(stations,central_traversal,nearby_traversal);
  
 print_results(stations,closest_path_point,distances);
  
@@ -1718,13 +1730,13 @@ The approach gives the intersection point for arbitrary segments nearby the cent
 %% BASIC example 2 - angled line segment adjacent to endpoint query
 stations = 1;
 central_path = [0 0; 2 0];
-central_traversal = fcn_Path_convertXYtoTraversalStructure(central_path(:,1),central_path(:,2));
+central_traversal = fcn_Path_convertPathToTraversalStructure(central_path);
  
 nearby_path = [0 4; 2 7];
-nearby_traversal =  fcn_Path_convertXYtoTraversalStructure(nearby_path(:,1),nearby_path(:,2));
+nearby_traversal =  fcn_Path_convertPathToTraversalStructure(nearby_path);
  
 [closest_path_point,distances] = ...
-    fcn_Path_FindOrthogonalHitFromPathToPath(stations,central_traversal,nearby_traversal);
+    fcn_Path_findOrthogonalHitFromTraversalToTraversal(stations,central_traversal,nearby_traversal);
  
 print_results(stations,closest_path_point,distances);
 
@@ -1743,13 +1755,13 @@ We define a “miss” to even include “grazing” from one trajectory to anot
 stations = 10;
 central_path = [0 0; 10 0];
 central_traversal = ...
-    fcn_Path_convertXYtoTraversalStructure(central_path(:,1),central_path(:,2));
+    fcn_Path_convertPathToTraversalStructure(central_path);
 nearby_path = [0 4; 10 7];
 nearby_traversal = ...
-    fcn_Path_convertXYtoTraversalStructure(nearby_path(:,1),nearby_path(:,2));
+    fcn_Path_convertPathToTraversalStructure(nearby_path);
  
 [closest_path_point,distances] = ...
-    fcn_Path_FindOrthogonalHitFromPathToPath(stations,central_traversal,nearby_traversal);
+    fcn_Path_findOrthogonalHitFromTraversalToTraversal(stations,central_traversal,nearby_traversal);
 ```
 
 <pre align="center">
@@ -1872,7 +1884,7 @@ The process of averaging has to avoid averaging paths that are nearby but not ad
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-To force a query to include only a short part of a path, one can use: fcn_Path_findPathSXYSegment.m as mentioned earlier.
+To force a query to include only a short part of a path, one can use: fcn_Path_findTraversalStationSegment.m as mentioned earlier.
 
 <pre align="center">
   <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex3.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
@@ -1981,8 +1993,9 @@ The main approach therein is to examine the change in relative yaw angle between
 
 fig_num = 1;
 path_with_jogs = [0 0; 1 1; 2 2.2; 3.3 3; 2.5 2.7; 3.5 3.6; 5 5];
+jogAngleThreshold = []; % Empty uses the default, pi/4 radians
 clean_path = fcn_Path_cleanPathFromForwardBackwardJogs...
-(path_with_jogs,fig_num);
+(path_with_jogs, jogAngleThreshold, fig_num);
  
 plot(path_with_jogs(:,1), path_with_jogs(:,2),'.-','Linewidth',2,'Markersize',25);  
 plot(clean_path(:,1), clean_path(:,2),'.-','Linewidth',2,'Markersize',25);
@@ -2178,15 +2191,15 @@ for any function to view function details.
 1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included here:
 
    ```sh
-   script_demo_AlignCoordinates
+   script_demo_Path
    ```
 
-    This exercises the main function of this code: fcn_AlignCoords_fit2DCoordinates
+    This exercises the main functions of this code, one after another.
 
 2. After running the main script to define the included directories for utility functions, one can then navigate to the Functions directory and run any of the functions or scripts there as well. All functions for this library are found in the Functions sub-folder, and each has an associated test script. Run any of the various test scripts, such as:
 
    ```sh
-   script_test_fcn_aligncoords_breakDataIntoLapIndices
+   script_test_fcn_Path_findProjectionHitOntoPath
    ```
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>

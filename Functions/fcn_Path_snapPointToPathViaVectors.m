@@ -88,7 +88,10 @@ function [closest_path_points,...
 %          projections are interpolated from their prior and subsequent
 %          vectors. For the endpoints - the start and end - the vectors are
 %          aligned with the endpoints in the negative and positive
-%          directions, respectively.
+%          directions, respectively. The point snaps to the station whose
+%          interpolated vector points at it, which is usually NOT the
+%          nearest point on the path. This is the exact reverse of
+%          fcn_Path_convertSt2XY with the same flag. Works only in 2D.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -139,6 +142,9 @@ function [closest_path_points,...
 % - fixed bug where snap breaks if path is passed in as a 3D vector
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_24 - S. Brennan (drafted with Claude)
+% - Added flag_rounding_type = 4, which stopped with an error at corners
+%   % and used the segment's own orthogonal vector elsewhere
 
 % TO-DO
 % (none)
@@ -356,8 +362,22 @@ distances_imaginary         = zeros(Npoints,1);
 ortho_vector_used           = zeros(Npoints,path_dimension);
 
 
+% Rounding type 4 uses vectors that change along each segment, so it is
+% solved separately, and the steps below are skipped
+points_to_search = 1:Npoints;
+if 4==flag_rounding_type
+    if path_dimension ~= 2
+        error('flag_rounding_type = 4 works only with 2D points and paths.');
+    end
+    [closest_path_points, s_coordinates, first_path_point_indicies, ...
+        second_path_point_indicies, percent_along_length, ...
+        distances_real, distances_imaginary, ortho_vector_used] = ...
+        fcn_INTERNAL_snapUsingBlendedVectors(points, path);
+    points_to_search = [];
+end
+
 % For each of the points, compare to the path to calculate key values
-for ith_point = 1:Npoints
+for ith_point = points_to_search
     %% STEP  2. Project from the end of each segment to the query point(s),
     %  This creates two vectors per segment, one at each end-point of each
     %  segment, pointing to each query point.
@@ -434,11 +454,7 @@ for ith_point = 1:Npoints
         %          projection is created by averaging the vector projections
         %          created from the PRIOR segment and FOLLOWING segment.
         %
-        %          flag_rounding_type = 4;  % This indicates that the orthogonal
-        %          projections along segments should be calculated at the midpoints
-        %          of each segment, and then for each station qeuary, the vector
-        %          projections are interpolated from their prior and subsequent
-        %          vectors.
+        %          (flag_rounding_type = 4 does not use this step, see above)
 
         if min_vertex_distance_index == 1
             unit_orthogonal_projection_vector = unit_orthogonal_vectors_at_midpoints(1,:);
@@ -459,9 +475,6 @@ for ith_point = 1:Npoints
                     mag_average_vector = sum(average_vector.^2,2).^0.5;
                     unit_orthogonal_projection_vector = average_vector./mag_average_vector;
 
-                case 4
-                    % This is a very special case, handled separately
-                    error('This method is not coded yet! Try again later, maybe?');
                 otherwise
                     error('Unknown flag_rounding_type');
             end
@@ -660,8 +673,140 @@ function result = dotProduct(v,w)
 result = sum(v.*w,2);
 end
 
+%% fcn_INTERNAL_snapUsingBlendedVectors
+function [closest_path_points, s_coordinates, first_path_point_indicies, ...
+    second_path_point_indicies, percent_along_length, ...
+    distances_real, distances_imaginary, ortho_vector_used] = ...
+    fcn_INTERNAL_snapUsingBlendedVectors(points, path)
+
+% This function snaps points to a path for flag_rounding_type = 4. In this
+% type, the projection vector changes along the path: it is the segment's
+% normal vector at the middle of each segment, the average of the two
+% neighboring normals at each joint, and a blend of these in between.
+%
+% For a query point Q, we need the place P on the path whose vector w points
+% at Q, in other words where the cross product of (Q - P) and w is zero. Let
+% r be the fraction along a segment, from 0 to 1. In each half of a segment:
+%
+%      P(r) = segment_start + r*segment_vector
+%      w(r) = w0 + r*w1
+%
+% so the cross product is a quadratic equation in r, solved exactly. Of all
+% the solutions, the one with the shortest distance to Q is kept.
+
+% Remove repeated points, as segments with no length have no direction
+flags_keep = [true; any(diff(path,1,1)~=0,2)];
+original_indicies = find(flags_keep);
+path = path(flags_keep,:);
+
+Npoints   = length(points(:,1));
+Nvertices = length(path(:,1));
+Nsegments = Nvertices - 1;
+segment_vectors = diff(path,1,1);
+segment_lengths = sum(segment_vectors.^2,2).^0.5;
+path_stations   = [0; cumsum(segment_lengths)];
+
+[vectors_at_midpoints, vectors_at_joints] = fcn_Path_findPathOrthogonalVectors(path, 4, -1);
+
+% If the path turns straight back on itself, the average vector at that
+% joint is undefined. Use the vector of the prior segment.
+undefined_joints = find(any(isnan(vectors_at_joints),2));
+vectors_at_joints(undefined_joints,:) = vectors_at_midpoints(undefined_joints-1,:);
+
+% List the first halves of all segments, then the second halves
+segment_numbers = [(1:Nsegments)'; (1:Nsegments)'];
+r_minimum = [zeros(Nsegments,1); 0.5*ones(Nsegments,1)];
+r_maximum = r_minimum + 0.5;
+w0 = [vectors_at_joints(1:end-1,:); 2*vectors_at_midpoints - vectors_at_joints(2:end,:)];
+w1 = [2*(vectors_at_midpoints - vectors_at_joints(1:end-1,:)); 2*(vectors_at_joints(2:end,:) - vectors_at_midpoints)];
+half_starts  = path(segment_numbers,:);
+half_vectors = segment_vectors(segment_numbers,:);
+
+% Initialize the outputs
+closest_path_points        = zeros(Npoints,2);
+s_coordinates              = zeros(Npoints,1);
+first_path_point_indicies  = zeros(Npoints,1);
+second_path_point_indicies = zeros(Npoints,1);
+percent_along_length       = zeros(Npoints,1);
+distances_real             = zeros(Npoints,1);
+distances_imaginary        = zeros(Npoints,1);
+ortho_vector_used          = zeros(Npoints,2);
+
+tolerance = 1E-10; % How close r must be to a limit to count as being on it
+
+for ith_point = 1:Npoints
+    start_to_point = points(ith_point,:) - half_starts;
+
+    % Coefficients of: c2*r^2 + c1*r + c0 = 0
+    c0 = crossProduct(start_to_point,w0);
+    c1 = crossProduct(start_to_point,w1) - crossProduct(half_vectors,w0);
+    c2 = -crossProduct(half_vectors,w1);
+
+    % Solve in the form that avoids subtracting nearly equal numbers. It
+    % also works if c2 is zero. Results that do not exist become NaN or Inf,
+    % and are dropped by the range check.
+    discriminant = c1.^2 - 4*c2.*c0;
+    discriminant(discriminant<0) = nan;
+    sign_c1 = ones(size(c1));
+    sign_c1(c1<0) = -1;
+    q = -0.5*(c1 + sign_c1.*discriminant.^0.5);
+    all_r = [q./c2; c0./q];
+
+    solutions = find(all_r>=[r_minimum; r_minimum]-tolerance & all_r<=[r_maximum; r_maximum]+tolerance);
+    if ~isempty(solutions)
+        r = min(max(all_r(solutions),0),1);
+        halves = mod(solutions-1,2*Nsegments)+1;
+        P = half_starts(halves,:) + r.*half_vectors(halves,:);
+        w = w0(halves,:) + r.*w1(halves,:);
+        w = w./(sum(w.^2,2).^0.5);
+        distances = dotProduct(points(ith_point,:) - P, w);
+
+        % Keep the shortest
+        [~,best] = min(abs(distances));
+        r = r(best);
+        segment = segment_numbers(halves(best));
+
+        closest_path_points(ith_point,:) = P(best,:);
+        s_coordinates(ith_point,1)       = path_stations(segment) + r*segment_lengths(segment);
+        distances_real(ith_point,1)      = distances(best);
+        ortho_vector_used(ith_point,:)   = w(best,:);
+        first_vertex  = segment;
+        second_vertex = segment+1;
+
+        % On a joint, both indicies are that joint, as in the other types
+        if r<=tolerance
+            second_vertex = first_vertex;
+            r = 0;
+        elseif r>=1-tolerance
+            first_vertex = second_vertex;
+            r = double(second_vertex==Nvertices);
+        end
+        percent_along_length(ith_point,1) = r;
+    else
+        % No vector points at the query. This can happen for a point far to
+        % the side of a path whose start and end run in shifted or turned
+        % directions. Use the nearest vertex, and give the distance as a
+        % complex number, as in the other types.
+        [~,first_vertex] = min(sum((path-points(ith_point,:)).^2,2));
+        second_vertex = first_vertex;
+
+        closest_path_points(ith_point,:) = path(first_vertex,:);
+        s_coordinates(ith_point,1)       = path_stations(first_vertex);
+        ortho_vector_used(ith_point,:)   = vectors_at_joints(first_vertex,:);
+        percent_along_length(ith_point,1) = double(first_vertex==Nvertices);
+        [distances_real(ith_point,1), distances_imaginary(ith_point,1)] = ...
+            fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber(...
+            vectors_at_joints(first_vertex,:), path(first_vertex,:), points(ith_point,:));
+    end
+    % Give the rows of the path as the user gave it. On a segment, the first
+    % row is always the one just before the second, even if it is a repeat.
+    second_path_point_indicies(ith_point,1) = original_indicies(second_vertex);
+    first_path_point_indicies(ith_point,1)  = original_indicies(second_vertex) - double(first_vertex~=second_vertex);
+end
+end % Ends fcn_INTERNAL_snapUsingBlendedVectors
+
 %% fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber
-function     [real_distance, imag_distance] = ...
+function    [real_distance, imag_distance] = ...
     fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber(...
     unit_projection_vector_of_real_axis,...
     origin_point, ...
