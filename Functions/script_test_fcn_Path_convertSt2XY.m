@@ -5,6 +5,8 @@
 % Revision history:
 % 2023_08_26 by S. Brennan
 % - first write of the code
+% 2026_12_25 by S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 and 90002, for 3D points
 
 
 
@@ -410,7 +412,24 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - 3D points, worked out by hand
+% This stopped with an error before the 2026_12_25 fix. The path is a 3-4-5
+% ramp, then a level part. Heights are measured straight up from the path.
+St_points_input = [2.5 1 2.5; 7 -1 -1; 0 0 1];
+referencePath = [0 0 0; 4 0 3; 4 4 3];
+flag_snap_type = 1;
+
+XY_points_calculated = fcn_Path_convertSt2XY(referencePath, St_points_input, flag_snap_type, -1);
+assert(isequal(round(XY_points_calculated,4),[2 1 4; 5 2 2; 0 0 1]));
+
+%% BUG case 90002 - 3D points, with input checks and plotting
+figNum = 90002;
+fprintf(1,'Figure: %.0f: 3D points\n',figNum);
+figure(figNum); clf;
+
+XY_points_calculated = fcn_Path_convertSt2XY(referencePath, St_points_input, flag_snap_type, figNum);
+assert(isequal(round(XY_points_calculated,4),[2 1 4; 5 2 2; 0 0 1]));
+
 
 
 

@@ -168,7 +168,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB 2020b or higher. Why? The "digitspattern" command used in the DebugTools utilities was released late 2020 and this is used heavily in the Debug routines. If debugging is shut off, then earlier MATLAB versions will likely work, and this has been tested back to 2018 releases.
+1. Make sure to run MATLAB 2021a or higher. Why? The demos and some functions use Name=Value inputs, which were new in that release. The code is tested on MATLAB 2025b; the demo script warns if another release is used.
 
 2. Clone the repo
 
@@ -176,9 +176,9 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary
    ```
 
-3. Run the main code in the root of the folder (script_demo_Path.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
+3. Run the main code in the root of the folder (script_demo_Path.m), this will download the latest release of the required utilities for this code into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. An internet connection is needed the first time. On later runs, a newer release replaces the older one, and if the computer is offline, the installed one is used. Note: to force a fresh install, delete the Utilities directory and run the script again.
 
-4. Confirm it works! Run script_demo_Path. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
+4. Confirm it works! Run script_demo_Path. If the code works, the script starts without errors, then opens a menu of short demos in its own window. Click a demo (or type its number) to watch it, and use the buttons along its bottom to step back and forward. The longer script Examples/script_demo_Path_walkthrough.m produces numerous example images such as those in this README file.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -190,9 +190,12 @@ To get a local copy up and running follow these simple steps.
 The following are the top level directories within the repository:
 <ul>
  <li>/Data folder: contains example datasets used by some of the test scripts.</li>
- <li>/Documents folder: contains reference documents used for the creation of the code.</li>
+ <li>/DemoScripts folder: contains short demos of the main functions, run from the menu of script_demo_Path.m. Each is explained in a file in /Documents named Documentation_Path_DemoExplanation_(topic).md.</li>
+ <li>/Documents folder: contains reference documents used for the creation of the code, the explanations of the demos, and the release notes.</li>
+ <li>/Examples folder: contains longer example scripts, including a walk-through of most functions.</li>
  <li>/Functions folder: The majority of the codes are found within functions in this directory. All functions as well as test scripts are provided. Older functions that are being replaced are in its DEPRECATED subfolder.</li>
- <li>/Images folder: images used for this README.md file are found in this directory.</li>
+ <li>/Images folder: images used for this README.md file and for the documents are found in this directory.</li>
+ <li>/Installer folder: contains the function that downloads the dependencies. It updates itself.</li>
  <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
 </ul>
 
@@ -204,7 +207,7 @@ The following are the top level directories within the repository:
 
 * [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
 
-The dependencies are automatically installed by running the root master script (see below).
+The dependencies are listed in the file dependencies.json, and are automatically installed by running the root master script (see below).
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -2134,6 +2137,8 @@ It is common that one needs to convert from one coordinate representation such a
 
 Given a referencePath (N x 2) and a set of XY_points (N x 2), the function fcn_Path_convertXY2St returns the Station-transverse coordinates that represent the XY points. Note: this function is essentially a streamlined version of fcn_Path_snapPointOntoNearestPath. For points snapped at verticies, the results may be a complex number where the real portion of the number is the distance along the flag_rounding_type projection vector, and the imaginary portion is the complex portion. The angle of the point relative to the vertex can be found using the complex vector angle.
 
+If the path and points are 3D (N x 3), a third column gives the height above the path. By default, the closest place on the path is found as seen from above, on a map. Near bridges, where a path crosses over itself, add HeightMatching='full3D' at the end of the call to use the true 3D distance instead.
+
 <pre align="center">
   <img src=".\Images\fcn_Path_convertXY2St.png" alt="fcn_Path_convertXY2St picture" width="400" height="300">
   <figcaption>The function fcn_Path_convertXY2St converts a path in XY coordinates (blue), measured relative to a reference path (red) into Station-transverse (St) coordinates.</figcaption>
@@ -2188,13 +2193,13 @@ for any function to view function details.
 
 ### Examples
 
-1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included here:
+1. Run the main script to set up the workspace and open the menu of demos:
 
    ```sh
    script_demo_Path
    ```
 
-    This exercises the main functions of this code, one after another.
+    Each demo shows one of the main functions of this code, step by step. To see most of the functions one after another, including many of the figures included here, run Examples/script_demo_Path_walkthrough.m afterward.
 
 2. After running the main script to define the included directories for utility functions, one can then navigate to the Functions directory and run any of the functions or scripts there as well. All functions for this library are found in the Functions sub-folder, and each has an associated test script. Run any of the various test scripts, such as:
 
@@ -2217,7 +2222,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Major release versions
 
-This code is still in development (alpha testing)
+This code is still in development (alpha testing). The notes of each release are in Documents/Documentation_Path_ReleaseNotes.md; the notes of the release in progress are at the top of script_demo_Path.m.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 

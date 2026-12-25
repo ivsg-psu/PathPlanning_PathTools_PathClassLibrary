@@ -6,6 +6,8 @@
 % Revision history
 %     2023_08_27
 %     -- first write of the code
+%     2026_12_25 by S. Brennan (drafted with Claude)
+%     -- added BUG case 90001, for 3D paths
 
 close all;
 
@@ -264,7 +266,17 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - a sloped 3D path gives the same vectors as from above
+% The z-component must be zero. Before the 2026_12_25 fix, the vectors kept
+% the slope of the path, and flag 4 gave an error.
+pathXYZ = [0 0 0; 4 0 3; 4 4 3; 0 4 6];
+for flag_rounding_type = 1:4
+    [midpoints_2D, joints_2D] = fcn_Path_findPathOrthogonalVectors(pathXYZ(:,1:2),flag_rounding_type,-1);
+    [midpoints_3D, joints_3D] = fcn_Path_findPathOrthogonalVectors(pathXYZ,flag_rounding_type,-1);
+    assert(isequal(midpoints_3D,[midpoints_2D zeros(3,1)]));
+    assert(isequal(joints_3D,[joints_2D zeros(4,1)]));
+end
+
 
 
 

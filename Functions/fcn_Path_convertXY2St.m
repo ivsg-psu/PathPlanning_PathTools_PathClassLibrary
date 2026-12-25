@@ -63,10 +63,19 @@ function St_points = fcn_Path_convertXY2St(referencePath,XY_points, varargin)
 %     variable types to be displayed as output and as well makes the input
 %     check process verbose.
 %
+%      (OPTIONAL NAME=VALUE INPUT, given after all the others)
+%      HeightMatching: how height counts in finding the closest place on a
+%      3D path, either 'fromAbove' (default: as seen on a map) or 'full3D'
+%      (by the true 3D distance, for example near bridges). It has no effect
+%      in 2D. See fcn_Path_snapPointToPathViaVectors for details. For
+%      example: fcn_Path_convertXY2St(referencePath,XYZ_points,HeightMatching='full3D')
+%
 % OUTPUTS:
 %
 %      St_points: a Mx2 or Mx3 vector containing the [S t] or [S t h]
-%      coordinates corresponding to each [ X Y (Z)] input point.
+%      coordinates corresponding to each [ X Y (Z)] input point. The height
+%      h is measured straight up from the closest place on the path, and
+%      stations are measured along the slope of the path.
 %
 % EXAMPLES:
 %
@@ -87,18 +96,34 @@ function St_points = fcn_Path_convertXY2St(referencePath,XY_points, varargin)
 % - first write of the code
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_25 - S. Brennan (drafted with Claude)
+% - Fixed 3D points: added the height h, which was missing from the output
+% - Added the HeightMatching option for 3D paths
 
 % TO-DO
 % (none)
 
 %% Debugging and Input checks
 
+% Was the Name=Value input given? If so, take it off the end of the list, so
+% that the other inputs are read as usual
+HeightMatching = 'fromAbove';
+Ninputs = nargin;
+if length(varargin)>=2 && (ischar(varargin{end-1}) || isstring(varargin{end-1}))
+    if ~strcmpi(varargin{end-1},'HeightMatching')
+        error('Unknown option: %s. The only named option is HeightMatching.',varargin{end-1});
+    end
+    HeightMatching = varargin{end};
+    varargin = varargin(1:end-2);
+    Ninputs = Ninputs-2;
+end
+
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+MAX_NARGIN = 4; % The largest Number of argument inputs to the function, without the Name=Value input
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (Ninputs==MAX_NARGIN && isequal(varargin{end},-1))
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -139,7 +164,7 @@ end
 if 0==flag_max_speed
     if flag_check_inputs
         % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        narginchk(2,MAX_NARGIN+2);
 
         % Check the data input
         fcn_DebugTools_checkInputsToFunctions(referencePath, 'path2or3D');
@@ -154,7 +179,7 @@ end
 
 % Does user want to specify the rounding type?
 flag_rounding_type = 1;
-if 3 <= nargin
+if 3 <= Ninputs
     temp = varargin{1};
     if ~isempty(temp)
         flag_rounding_type=temp;
@@ -164,7 +189,7 @@ end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
+if (0==flag_max_speed) && (MAX_NARGIN == Ninputs)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp;
@@ -190,17 +215,21 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-[~,...
+[closest_path_points,...
     s_coordinates,...
     first_path_point_indicies,...
     second_path_point_indicies,...
     percent_along_length,...
     distances_real,...
     distances_imaginary] = ...
-    fcn_Path_snapPointToPathViaVectors(XY_points, referencePath, flag_rounding_type, -1);
+    fcn_Path_snapPointToPathViaVectors(XY_points, referencePath, flag_rounding_type, -1, 'HeightMatching', HeightMatching);
 
 closest_point_on_path = referencePath(first_path_point_indicies,:) + percent_along_length.*(referencePath(second_path_point_indicies,:) - referencePath(first_path_point_indicies,:));
 St_points = [s_coordinates distances_real+distances_imaginary*1i];
+if length(XY_points(1,:))==3
+    % In 3D, add the height above the path
+    St_points = [St_points, XY_points(:,3)-closest_path_points(:,3)];
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

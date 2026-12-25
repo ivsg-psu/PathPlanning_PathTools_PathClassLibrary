@@ -15,7 +15,9 @@ function XY_points = fcn_Path_convertSt2XY(referencePath,St_input_points, vararg
 %
 %      St_input_points: a Mx2 vector containing the [S t] location of the
 %      points or a Mx3 vector containing the [S t h] location of the points
-%      to convert, where M is the number of rows of different points
+%      to convert, where M is the number of rows of different points. The
+%      height h is measured straight up from the path at station S, and
+%      stations are measured along the slope of the path.
 %
 %      (OPTIONAL INPUTS)
 %      flag_rounding_type: a flag to indicate which type of projection is
@@ -81,6 +83,8 @@ function XY_points = fcn_Path_convertSt2XY(referencePath,St_input_points, vararg
 % - first write of the code
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_25 - S. Brennan (drafted with Claude)
+% - Fixed 3D points, which stopped with an error
 
 % TO-DO
 % (none)
@@ -185,7 +189,7 @@ end
 central_path = referencePath;
 central_path_Station = fcn_Path_calcPathStation(central_path,-1);
 
-modified_stations = min(St_input_points(:,1),central_path_Station(end));
+modified_stations = min(real(St_input_points(:,1)),central_path_Station(end));
 modified_stations = max(modified_stations,0);
 
 [unit_normal_vector_start, unit_normal_vector_end] = ...
@@ -193,16 +197,18 @@ modified_stations = max(modified_stations,0);
 
 unit_orthogonal_vectors = unit_normal_vector_end - unit_normal_vector_start;
 
-point_dimension = length(St_input_points(1,:));
-if point_dimension == 3
-    rotation_matrix = [0 1 0; -1 0 0; 0 0 1];
-else
-    rotation_matrix = [0 1; -1 0];
-end
+rotation_matrix = [0 1; -1 0];
 
 unit_tangent_vectors = unit_orthogonal_vectors*rotation_matrix;
 
 XY_points = unit_normal_vector_start + unit_orthogonal_vectors.*real(St_input_points(:,2)) + unit_tangent_vectors.*imag(St_input_points(:,2));
+
+% In 3D, the third column is the height above the path at the same station
+if length(St_input_points(1,:)) == 3
+    [unique_stations, unique_indicies] = unique(central_path_Station,'stable');
+    path_heights = interp1(unique_stations, central_path(unique_indicies,3), modified_stations, 'linear');
+    XY_points = [XY_points, path_heights + real(St_input_points(:,3))];
+end
 
 
 %% Plot the results (for debugging)?

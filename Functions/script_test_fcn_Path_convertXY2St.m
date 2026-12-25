@@ -5,6 +5,8 @@
 % Revision history:
 % 2023_08_26 by S. Brennan
 % - first write of the code
+% 2026_12_25 by S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 to 90003, for 3D points
 
 
 
@@ -328,7 +330,39 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - 3D points give [S t h]
+% The height was missing from the output before the 2026_12_25 fix. The
+% path is a 3-4-5 ramp, then a level part.
+XY_points = [2 1 4; 5 2 2; 2 0 1.5];
+referencePath = [0 0 0; 4 0 3; 4 4 3];
+flag_snap_type = 1;
+
+St_points = fcn_Path_convertXY2St(referencePath, XY_points, flag_snap_type, -1);
+assert(isequal(round(St_points,4),[2.5 1 2.5; 7 -1 -1; 2.5 0 0]));
+
+%% BUG case 90002 - 3D points convert to St and back, for all options
+rng(1);
+referencePath = [0 0 0; 4 0 3; 4 4 3; 0 4 6; -3 9 6];
+XY_points = -5 + 16*rand(200,3);
+for flag_snap_type = 1:4
+    St_points = fcn_Path_convertXY2St(referencePath, XY_points, flag_snap_type, -1);
+    XY_points_calculated = fcn_Path_convertSt2XY(referencePath, St_points, flag_snap_type, -1);
+    assert(max(abs(XY_points_calculated - XY_points),[],'all')<1E-10);
+end
+for flag_snap_type = 1:3
+    St_points = fcn_Path_convertXY2St(referencePath, XY_points, flag_snap_type, -1, HeightMatching='full3D');
+    XY_points_calculated = fcn_Path_convertSt2XY(referencePath, St_points, flag_snap_type, -1);
+    assert(max(abs(XY_points_calculated - XY_points),[],'all')<1E-10);
+end
+
+%% BUG case 90003 - 3D points, with plotting
+figNum = 90003;
+fprintf(1,'Figure: %.0f: 3D points\n',figNum);
+figure(figNum); clf;
+
+St_points = fcn_Path_convertXY2St([0 0 0; 4 0 3; 4 4 3], [2 1 4; 5 2 2], 1, figNum, HeightMatching='fromAbove');
+assert(isequal(size(St_points),[2 3]));
+
 
 
 

@@ -90,6 +90,9 @@ function [normal_unit_vectors_at_midpoints, normal_unit_vectors_at_joints] = ...
 % - fixed bug where snap breaks if path is passed in as a 3D vector
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_25 - S. Brennan (drafted with Claude)
+% - Fixed 3D paths: the vectors kept the slope of the path, although their
+%   % z-component must be zero, and flag_rounding_type = 4 gave an error
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -190,17 +193,16 @@ end
 %% Find the midpoint tangent vectors for all segments in the central path
 % These are used to calculate the midpoint vectors at each segment
 % Convert these into vector form
-tangent_vectors_at_midpoints = diff(path);
-magnitudes = sum(tangent_vectors_at_midpoints.^2,2).^0.5;
-tangent_unit_vectors_at_midpoints = tangent_vectors_at_midpoints./magnitudes;
-
-if length(tangent_unit_vectors_at_midpoints(1,:))==2
-    normal_unit_vectors_at_midpoints= tangent_unit_vectors_at_midpoints*[0 1; -1 0];
-elseif  length(tangent_unit_vectors_at_midpoints(1,:))==3
-    normal_unit_vectors_at_midpoints= tangent_unit_vectors_at_midpoints*[0 1 0; -1 0 0; 0 0 1];
-else
+% Only XY is used, also for 3D paths. For these, a z-component of zero is
+% added at the end.
+path_dimension = length(path(1,:));
+if path_dimension~=2 && path_dimension~=3
     error('A 2D or 3D vector is expected');
 end
+tangent_vectors_at_midpoints = diff(path(:,1:2),1,1);
+magnitudes = sum(tangent_vectors_at_midpoints.^2,2).^0.5;
+tangent_unit_vectors_at_midpoints = tangent_vectors_at_midpoints./magnitudes;
+normal_unit_vectors_at_midpoints= tangent_unit_vectors_at_midpoints*[0 1; -1 0];
 
 %% Find the joint tangent vectors for all joints in the central path
 % The joint projection vector for each joint will depend on the input
@@ -245,6 +247,12 @@ switch flag_rounding_type
         normal_unit_vectors_at_joints = [normal_unit_vectors_at_midpoints(1,:)*[0 1; -1 0]; unit_average_vectors; normal_unit_vectors_at_midpoints(end,:)*[0 -1; 1 0]];
     otherwise
         error('Unrecognized method in flag_rounding_type.');
+end
+
+% For 3D paths, the z-component of the vectors is zero
+if path_dimension==3
+    normal_unit_vectors_at_midpoints(:,3) = 0;
+    normal_unit_vectors_at_joints(:,3)    = 0;
 end
 
 
