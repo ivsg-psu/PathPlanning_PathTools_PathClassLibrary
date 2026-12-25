@@ -27,21 +27,21 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 
 ## Commands
 None of these was run at setup; read the Gotchas first.
-- Demo: `script_demo_Path` from the repo root. It also installs the dependencies from GitHub, so it needs a network (from script_demo_Path.m:209-260).
+- Demo: `script_demo_Path` from the repo root. It also installs the dependencies from GitHub, so it needs a network (from script_demo_Path.m, "Install dependencies").
 - One function's test: `script_test_<function name>`, after the demo has set the MATLAB path (from README.md, "General Usage"; all 45 functions in `Functions/` have one).
-- Full test suite: `fcn_DebugTools_testRepoForRelease('_Path_')`, switched off in the demo by `if 1==0` (from script_demo_Path.m:277-280). It is a DebugTools function; the DebugTools copy on this computer (`Utilities/DebugTools_v2025_06_24`) does not have it.
+- Full test suite: `fcn_DebugTools_testRepoForRelease('_Path_')`, switched off in the demo by `if 1==0` (from script_demo_Path.m, "Test the repo"). It is a DebugTools function; the DebugTools copy on this computer (`Utilities/DebugTools_v2025_06_24`) does not have it.
 - No rebuild or batch command.
 
 ## Layout (only what differs from the profile's standard)
 - `Functions/DEPRECATED/`: 14 older functions and their tests. Still on the MATLAB path, and still needed (see Gotchas).
-- `OLD_CODE_TO_ADD/`: code from earlier projects, not on the path; some is meant to be brought in (from script_demo_Path.m:174-175).
+- `OLD_CODE_TO_ADD/`: code from earlier projects, not on the path; some is meant to be brought in (from script_demo_Path.m, TO-DO list).
 - `Examples/`: one extra demo, for `fcn_Path_findSensorHitOnWall`.
 - `Data/`: five `.mat` files that three test scripts load, for `cleanPathFromForwardBackwardJogs`, `equalizePathLengths` and `findAveragePath`.
 - `Utilities/`: downloaded dependencies, git-ignored, never edited here (from .gitignore:35).
 
 ## Single sources ("one list in one place")
-- Release history and the library's to-do list: the header of `script_demo_Path.m` (from script_demo_Path.m:5-186).
-- Dependencies the installer downloads: `dependencyURLs` in `script_demo_Path.m:213-234`. `dependencies.json`, written by RepoCensus, lists them for the census; the two differ today (Q003).
+- Release history and the library's to-do list: the header of `script_demo_Path.m`.
+- Dependencies the installer downloads: `dependencyURLs` in `script_demo_Path.m`, "Install dependencies". `dependencies.json`, written by RepoCensus, lists them for the census; the two differ today (Q003).
 - Which input types are valid (`path`, `paths`, `path2or3D`, `elevated_path`, `station`): `fcn_DebugTools_checkInputsToFunctions` in DebugTools, not in this repo (from fcn_Path_newPathByStationResampling.m:123-126).
 
 ## Conventions for this repo
@@ -49,12 +49,12 @@ None of these was run at setup; read the Gotchas first.
 - Axes: x east, y north, z up in the plot labels of `fcn_Path_addElevationToPath.m:222-224`; UNCONFIRMED for the rest of the library (Q002).
 - Sign: a distance to the left of the direction of travel is positive (from fcn_Path_findOrthogonalHitFromPathToPath.m:12-17, fcn_Path_fillOffsetPathsAboutPath.m:22-23).
 - The last optional input is the figure number: `[]` means no plot, `-1` means fast mode with no input checks and no plots. It counts only when every optional input is given (from fcn_Path_cleanPathFromForwardBackwardJogs.m:77-79, 142).
-- Input checks and debug output are switched for the whole library by the environment variables `MATLABFLAG_PATH_FLAG_CHECK_INPUTS` and `MATLABFLAG_PATH_FLAG_DO_DEBUG` (from script_demo_Path.m:266-267).
+- Input checks and debug output are switched for the whole library by the environment variables `MATLABFLAG_PATH_FLAG_CHECK_INPUTS` and `MATLABFLAG_PATH_FLAG_DO_DEBUG` (from script_demo_Path.m, "Set environment flags").
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - Errata_Tutorials_DebugTools: input checking in almost every function, the installer and the test runner (from dependencies.json).
-- FieldDataCollection_GPSRelatedCodes_GPSClass: installed by the demo, but no function, test or example here calls it (from script_demo_Path.m:217; Q003).
+- FieldDataCollection_GPSRelatedCodes_GPSClass: installed by the demo, but no function, test or example here calls it (from script_demo_Path.m, "Install dependencies"; Q003).
 - RepoCensus: knows which repos call this library; asked by request (see the first Gotcha).
 - Repos that use this library: not listed here. BoundedAStar is named as one (from script_demo_Path.m:94).
 
@@ -67,12 +67,12 @@ None of these was run at setup; read the Gotchas first.
 
 ## Gotchas
 - **No function is renamed, and no input or output changed, until its callers in other repos are listed through a request to RepoCensus** (skill `change-requests`). Many IVSG repos probably use this library: the Kit's assumption, not checked (from the setup request, 2026-12-24).
-- Running `script_demo_Path` changes files: the installer deletes older copies in `Utilities/`, downloads the newest releases, and overwrites the tracked `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest DebugTools copy (from that file, lines 338-370, 377-388, 426-430). It also closes all figures, changes folder and clears global `FLAG_*` variables (from script_demo_Path.m:189, 199, 240).
-- `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes all of `Utilities/`; it is off (`if 1==0`) (from script_demo_Path.m:205-207, 1725-1727).
-- Two commented-out lines would replace text in every file of the repo; leave them commented (from script_demo_Path.m:192-193).
+- Running `script_demo_Path` changes files: the installer deletes older copies in `Utilities/`, downloads the newest releases, and overwrites the tracked `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest DebugTools copy (from that file, lines 338-370, 377-388, 426-430). It also closes all figures, changes folder and clears global `FLAG_*` variables (from script_demo_Path.m, its first sections).
+- `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes all of `Utilities/`; it is off (`if 1==0`) (from script_demo_Path.m, "Clear paths and folders" and its last function).
+- Two commented-out lines would replace text in every file of the repo; leave them commented (from script_demo_Path.m, "Tool to change all variables").
 - `Functions/DEPRECATED/` cannot be deleted yet: two functions outside it call into it (from fcn_Path_findOrthogonalHitFromTraversalToTraversal.m:306, fcn_Path_plotTraversalXYWithVarianceBands.m:122).
 - Snapping onto a sloped 3D path gives the wrong place; 2D paths are not affected (B003).
 - A call with fewer than all optional inputs reads a figure number as the option in that place. Give `[]` for the options before it (from fcn_Path_cleanPathFromForwardBackwardJogs.m:128-149).
 - A test script wrapped in `if 1==0` passes without running anything; it once hid a function that did not run (B002).
-- `flag_rounding_type = 4` stops with "not coded yet" in the point-snapping functions when the nearest place is an inner corner of the path, although their headers offer it (from fcn_Path_snapPointToPathViaVectors.m:462-464; W004).
+- With `flag_rounding_type = 4`, a point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; 2D only (from fcn_Path_snapPointToPathViaVectors.m, header).
 - The README describes mostly the older traversal functions; check the function headers for the current ones.

@@ -161,8 +161,13 @@
 %   %   % matched to the reference in XY only
 % - In fcn_Path_fillPathViaUserInputs
 %   % * Fixed a missing "end" that stopped the function from running
+% - In fcn_Path_snapPointToPathViaVectors
+%   % * Added flag_rounding_type = 4, which was offered but not written
 % - In README.md
 %   % * Corrected file names and examples that did not match the code
+% - Added the LICENSE file (MIT)
+% - In script_test_fcn_Path_snapPointToPathViaVectors
+%   % * Added tests for flag_rounding_type = 4
 % - In script_test_fcn_Path_addElevationToPath
 %   % * Added tests that check the heights
 % - In script_test_fcn_Path_fillPathViaUserInputs

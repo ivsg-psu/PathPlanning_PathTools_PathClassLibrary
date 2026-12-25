@@ -7,6 +7,8 @@
 % - documented bug via test case wherein closest path not correctly found
 % in prior snap function, fcn_Path_snapPointOntoNearestPath, and copied the
 % test script from fcn_Path_snapPointOntoNearestPath into here.
+% 2026_12_24 - S. Brennan (drafted with Claude)
+% - Added cases for flag_snap_type = 4
 
 
 close all;
@@ -827,24 +829,87 @@ for ith_point = 1:length(points(:,1))
 end
 
 
-% %% BASIC example 1.04
-% % Tests the flag_snap_type = 4 case
-% points = [0.5 1.5; 1 1.5; 1.5 1.5; 2 1.5; 2.5 2; 2.5 1.5; 2.5 1; 2.5 0.5; 2.5 0; 2.5 -0.5; 2 -0.5; 1.5 -0.5; 1.5 0; 1.5 0.5; 1 0.5; 0.5 0.5; 0.5 1];
-% pathXY = [1 1; 2 1; 2 0]; % Define an XY path
-% flag_snap_type = 4;
-% 
-% 
-% for ith_point = 1:length(points(:,1))
-%     point = points(ith_point,:);
-%     fignum = 11104;
-%     [closest_path_point,s_coordinate,first_path_point_index,second_path_point_index,percent_along_length] = ...
-%         fcn_Path_snapPointToPathViaVectors(point, pathXY,flag_snap_type,fignum);
-%     axis([-1 4 -1 3]);
-%     fprintf(1,'Figure: %d,\n\t\t Closest point is: %.2f %.2f \n\t\t Matched to the path segment given by indices %d and %d, \n\t\t S-coordinate is: %.2f, \n\t\t percent_along_length is: %.2f\n',...
-%         fignum, closest_path_point(1,1),closest_path_point(1,2),...
-%         first_path_point_index,second_path_point_index, ...
-%         s_coordinate, percent_along_length);
-% end
+%% BASIC example 1.04
+% Tests the flag_snap_type = 4 case, many points at once. Converting the
+% results back into XY must give the original points
+figNum = 30004;
+fprintf(1,'Figure %.0f: flag_snap_type = 4\n',figNum);
+figure(figNum); clf;
+
+points = [0.5 1.5; 1 1.5; 1.5 1.5; 2 1.5; 2.5 2; 2.5 1.5; 2.5 1; 2.5 0.5; 2.5 0; 2.5 -0.5; 2 -0.5; 1.5 -0.5; 1.5 0; 1.5 0.5; 1 0.5; 0.5 0.5; 0.5 1];
+pathXY = [1 1; 2 1; 2 0]; % Define an XY path
+flag_snap_type = 4;
+
+[~,s_coordinates,~,~,~,distances_real,distances_imaginary] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXY,flag_snap_type,figNum);
+axis([-1 4 -1 3]);
+
+points_from_St = fcn_Path_convertSt2XY(pathXY, [s_coordinates distances_real+1i*distances_imaginary], flag_snap_type, -1);
+assert(max(abs(points_from_St-points),[],'all')<1E-10);
+
+%% BASIC example 1.05 - flag 4 on a straight path, values worked out by hand
+% The vector turns from pointing backward at the start of the path to
+% pointing left at the middle of the segment. Only the vector at station
+% sqrt(2) points at [1 1]. At the middle, the snap is straight across.
+points = [1 1; 2 1; 1 0];
+pathXY = [0 0; 4 0];
+flag_snap_type = 4;
+
+[closest_path_points,s_coordinates,first_path_point_indicies,second_path_point_indicies,percent_along_length,distances_real,distances_imaginary] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXY,flag_snap_type,[]);
+
+assert(isequal(round(closest_path_points,4),[1.4142 0; 2 0; 1 0]));
+assert(isequal(round(s_coordinates,4),[1.4142; 2; 1]));
+assert(isequal(first_path_point_indicies,[1; 1; 1]));
+assert(isequal(second_path_point_indicies,[2; 2; 2]));
+assert(isequal(round(percent_along_length,4),[0.3536; 0.5; 0.25]));
+assert(isequal(round(distances_real,4),[1.0824; 1; 0]));
+assert(isequal(distances_imaginary,[0; 0; 0]));
+
+%% BASIC example 1.06 - flag 4 at the outside of a corner
+% At a joint, the vector is the average of the two neighboring normals, so
+% this point is straight out from the corner
+points = [2.5 1.5];
+pathXY = [1 1; 2 1; 2 0];
+flag_snap_type = 4;
+
+[closest_path_points,s_coordinates,first_path_point_indicies,second_path_point_indicies,percent_along_length,distances_real] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXY,flag_snap_type,-1);
+
+assert(isequal(round(closest_path_points,4),[2 1]));
+assert(isequal(round(s_coordinates,4),1));
+assert(isequal([first_path_point_indicies second_path_point_indicies],[2 2]));
+assert(isequal(percent_along_length,0));
+assert(isequal(round(distances_real,4),0.7071));
+
+%% BASIC example 1.07 - flag 4 with a repeated path point
+% The repeated point must not change the result, and the indicies must
+% still refer to the path as it was given
+points = [2.5 0.3];
+pathXY = [1 1; 2 1; 2 1; 2 0];
+flag_snap_type = 4;
+
+[~,s_repeated,first_path_point_indicies,second_path_point_indicies,~,distance_repeated] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXY,flag_snap_type,-1);
+[~,s_single,~,~,~,distance_single] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXY([1 2 4],:),flag_snap_type,-1);
+
+assert(isequal(round([s_repeated distance_repeated],10),round([s_single distance_single],10)));
+assert(isequal([first_path_point_indicies second_path_point_indicies],[3 4]));
+
+%% BASIC example 1.08 - flag 4, where no vector points at some of the points
+% These have an imaginary distance. All points must still convert back
+[X,Y] = meshgrid(linspace(-5,13,25),linspace(-9,11,25));
+points = [X(:) Y(:)];
+pathXY = [0 0;3 0; 5 2; 8 2];
+flag_snap_type = 4;
+
+[~,s_coordinates,~,~,~,distances_real,distances_imaginary] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXY,flag_snap_type,-1);
+assert(any(distances_imaginary~=0));
+
+points_from_St = fcn_Path_convertSt2XY(pathXY, [s_coordinates distances_real+1i*distances_imaginary], flag_snap_type, -1);
+assert(max(abs(points_from_St-points),[],'all')<1E-10);
 
 %%
 

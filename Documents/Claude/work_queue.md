@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-24)
-Next IDs: Q008 · S001 · W008 · D003 · T001 · B004 · L001 · R001
+Next IDs: Q008 · S001 · W008 · D004 · T001 · B004 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,27 +16,10 @@ Next IDs: Q008 · S001 · W008 · D003 · T001 · B004 · L001 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-24 23:07*
+*As of: 2026-12-24 23:16*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 Rounding option 4 works, or is no longer offered, when snapping points to a path
-*The headers offer four ways to handle corners. The fourth is not written: a test run on 2026-12-24 confirmed that it stops with an error.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** `flag_rounding_type = 4` stops with "This method is not coded yet!" when the nearest place on the path is an inner corner (fcn_Path_snapPointToPathViaVectors.m:462-464).
-- **Why:** `fcn_Path_convertXY2St` offers it too, so a caller can pick an option that fails only at some points. Its test is commented out (script_test_fcn_Path_snapPointToPathViaVectors.m:831-834).
-- **How:** three ways, in Q005. No fix was made, because each way changes what callers get.
-- **Then:** Claude writes the choice and its test.
-- **Next by:** Sean
-- **Next:** answer Q005
-- **Sean's part:** Light: one answer
-- **Duration:** Claude 30 min, Sean 2 min
-- **Can start:** after Q005
-- **Waits on:** Q005; removing the option also waits on the callers list (W006)
-- **As of:** 2026-12-24 23:07
-- **ID:** W004
-
-### #2 Snapping to a path in 3D gives the right place
+### #1 Snapping to a path in 3D gives the right place
 *Found while fixing the elevation function. The code treats a sloped 3D path as if it were flat.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -45,15 +28,15 @@ Next IDs: Q008 · S001 · W008 · D003 · T001 · B004 · L001 · R001
 - **How:** compute the direction along each segment from the path itself; how height counts in the sideways distance needs a definition first.
 - **Then:** tests for sloped paths; the elevation function does not depend on this any more.
 - **Next by:** Sean
-- **Next:** answer Q006
-- **Sean's part:** Light: one answer
-- **Duration:** Claude 1 h, Sean 2 min
-- **Can start:** after Q006
-- **Waits on:** Q006
-- **As of:** 2026-12-24 23:07
+- **Next:** merge branch `claude/2026-12-24-kit-add`; Claude then starts a new branch (D003)
+- **Sean's part:** Light: the merge, then one answer on how height counts
+- **Duration:** Claude 1 h, Sean 5 min
+- **Can start:** after the merge
+- **Waits on:** the merge
+- **As of:** 2026-12-24 23:16
 - **ID:** W007
 
-### #3 The callers of this library in other repos are listed
+### #2 The callers of this library in other repos are listed
 *Asked of RepoCensus on 2026-12-24.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -73,9 +56,6 @@ Next IDs: Q008 · S001 · W008 · D003 · T001 · B004 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q005:** What should rounding option 4 do in the PathClassLibrary snapping functions? It is offered in their headers but stops with an error at inner corners. (W004) (A) At a corner, use the average of the two neighbouring segments, as option 3 does, and say so in the header: nothing that works today changes. (B) Write it fully, with directions blended along every segment: a new method, and results between corners change too. (C) Remove it from these functions: waits until RepoCensus lists the callers.
-- **Q006:** Should Claude fix snapping onto sloped 3D paths in PathClassLibrary now? A point already on a ramp snaps to the wrong place. (W007) (A) Yes, on its own branch after this batch is merged: 3D results change in every repo that uses them. (B) Only after RepoCensus says which repos use 3D paths. (C) No: 3D paths are refused with a clear error message instead.
-- **Q007:** Which license does PathClassLibrary have? The README says MIT and points to a `LICENSE` file that is not in the repo. (A) MIT: Claude adds the standard file, with the year and copyright holder Sean gives. (B) Another license: Sean names it. (C) None for now: the README section is changed to say so.
 - **Q002:** Which axes does PathClassLibrary use? The code says x east, y north, z up only in the plot labels of `fcn_Path_addElevationToPath.m`. (A) East, north, up for the whole library: the UNCONFIRMED mark in `CLAUDE.md` comes off. (B) Any flat XY frame, chosen by the caller: `CLAUDE.md` says so. (C) Another frame: Sean names it.
 - **Q003:** Should the PathClassLibrary demo stop downloading the GPSClass library? `script_demo_Path.m` installs it, but no function, test or example here calls it. (A) Yes, remove it: the install is shorter and matches `dependencies.json`. (B) No, keep it: Sean says what needs it, and `dependencies.json` is corrected through RepoCensus.
 - **Q004:** What should happen to the folder `OLD_CODE_TO_ADD` in PathClassLibrary? It holds code from earlier projects; the to-do list wants to bring in the lane-change functions from it. (A) Keep it as it is until those functions are brought in. (B) Bring in the lane-change functions now: Claude makes a card for it. (C) Remove it from the repo: Sean approves the removal; git history keeps the files.
@@ -100,9 +80,12 @@ Next IDs: Q008 · S001 · W008 · D003 · T001 · B004 · L001 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 - **B001 (closed 2026-12-24) Wrong heights from `fcn_Path_addElevationToPath`.** Repro: points [0.25 0; 0.5 0] on the reference [0 0 0; 1 0 1] gave heights -0.125 and -0.25; right is 0.25 and 0.5. Cause: points were matched in 3D from height 0, through B003. Fix: match in XY, then interpolate the height. Guard: test cases 90001-90004.
 - **B002 (closed 2026-12-24) `fcn_Path_fillPathViaUserInputs` did not run at all.** Cause: the `end` of an `if` was commented out, so MATLAB refused the file; its test was switched off and passed without running anything. Fix: the `end` is back. Guard: test cases 20001-20002, with simulated clicks.
-- **W003, what stays open in the README:** the `LICENSE` file (Q007); the newer path functions have no sections of their own, only a note that names the replacements.
+- **W004, how rounding option 4 works:** a point snaps to the station whose blended vector points at it, so `fcn_Path_convertXY2St` is the exact reverse of `fcn_Path_convertSt2XY`. Checked by round trips on 6 paths with 400 points each, and against a brute-force search. It refuses 3D paths, where it gave wrong answers before.
+- **W003, what stays open in the README:** the newer path functions have no sections of their own, only a note that names the replacements.
 
 ## Finished (newest first)
+- 2026-12-24 W004: rounding option 4 written in full for snapping points to a path, with tests (D003).
+- 2026-12-24 `LICENSE` file added: MIT, 2026, Sean Brennan (D003).
 - 2026-12-24 W003: README file names, folders and examples corrected against the code; the corrected examples were run.
 - 2026-12-24 W005: the click-to-draw function has a test that runs without a mouse; it uncovered B002, now fixed.
 - 2026-12-24 W002: two demo calls corrected; the demo runs from its first example to its end.
