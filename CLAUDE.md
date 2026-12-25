@@ -56,7 +56,7 @@ None of these was run at setup; read the Gotchas first.
 - Errata_Tutorials_DebugTools: input checking in almost every function, the installer and the test runner (from dependencies.json).
 - FieldDataCollection_GPSRelatedCodes_GPSClass: installed by the demo, but no function, test or example here calls it (from script_demo_Path.m, "Install dependencies"; Q003).
 - RepoCensus: knows which repos call this library; asked by request (see the first Gotcha).
-- Repos that use this library: not listed here. BoundedAStar is named as one (from script_demo_Path.m:94).
+- Repos that use this library: listed by RepoCensus on 2026-12-24, public repos only (work_queue.md, Item notes, W006).
 
 ## Glossary
 - path: N x 2 list of [X Y] points in order, N at least 2; a 3D or elevated path is N x 3 (from README.md "Definition of Path", "3D and Elevated Paths").
@@ -66,13 +66,13 @@ None of these was run at setup; read the Gotchas first.
 - jog: a place where a path jumps backward and forward again (from fcn_Path_cleanPathFromForwardBackwardJogs.m:3-7).
 
 ## Gotchas
-- **No function is renamed, and no input or output changed, until its callers in other repos are listed through a request to RepoCensus** (skill `change-requests`). Many IVSG repos probably use this library: the Kit's assumption, not checked (from the setup request, 2026-12-24).
+- **No function is renamed, and no input or output changed, until its callers in other repos are listed through a request to RepoCensus** (skill `change-requests`). The list of 2026-12-24 covers public repos only, so "no caller found" does not mean safe (work_queue.md, Item notes, W006).
 - Running `script_demo_Path` changes files: the installer deletes older copies in `Utilities/`, downloads the newest releases, and overwrites the tracked `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest DebugTools copy (from that file, lines 338-370, 377-388, 426-430). It also closes all figures, changes folder and clears global `FLAG_*` variables (from script_demo_Path.m, its first sections).
 - `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes all of `Utilities/`; it is off (`if 1==0`) (from script_demo_Path.m, "Clear paths and folders" and its last function).
 - Two commented-out lines would replace text in every file of the repo; leave them commented (from script_demo_Path.m, "Tool to change all variables").
 - `Functions/DEPRECATED/` cannot be deleted yet: two functions outside it call into it (from fcn_Path_findOrthogonalHitFromTraversalToTraversal.m:306, fcn_Path_plotTraversalXYWithVarianceBands.m:122).
-- Snapping onto a sloped 3D path gives the wrong place; 2D paths are not affected (B003).
+- 3D paths are matched from above by default, which cannot tell the levels of a bridge apart; there, use `HeightMatching='full3D'` (D004, from fcn_Path_snapPointToPathViaVectors.m, header).
 - A call with fewer than all optional inputs reads a figure number as the option in that place. Give `[]` for the options before it (from fcn_Path_cleanPathFromForwardBackwardJogs.m:128-149).
 - A test script wrapped in `if 1==0` passes without running anything; it once hid a function that did not run (B002).
-- With `flag_rounding_type = 4`, a point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; 2D only (from fcn_Path_snapPointToPathViaVectors.m, header).
+- With `flag_rounding_type = 4`, a point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; not with `HeightMatching='full3D'` (from fcn_Path_snapPointToPathViaVectors.m, header).
 - The README describes mostly the older traversal functions; check the function headers for the current ones.

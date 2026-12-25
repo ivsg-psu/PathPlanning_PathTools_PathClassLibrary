@@ -172,6 +172,19 @@
 %   % * Added tests that check the heights
 % - In script_test_fcn_Path_fillPathViaUserInputs
 %   % * Added tests that run without a mouse
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_Path_snapPointToPathViaVectors
+%   % * Fixed 3D paths, which gave wrong places and stations
+%   % * Added the HeightMatching option: 'fromAbove' (default) or 'full3D'
+% - In fcn_Path_convertXY2St
+%   % * Fixed 3D points: added the height h, missing from the output
+%   % * Added the HeightMatching option
+% - In fcn_Path_convertSt2XY
+%   % * Fixed 3D points, which stopped with an error
+% - In fcn_Path_findPathOrthogonalVectors
+%   % * Fixed 3D paths: the z-component of the vectors is now zero
+% - Added 3D cases to the test scripts of these four functions
 
 
 % TO-DO:

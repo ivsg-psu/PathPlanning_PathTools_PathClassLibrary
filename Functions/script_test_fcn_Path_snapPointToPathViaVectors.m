@@ -9,6 +9,8 @@
 % test script from fcn_Path_snapPointOntoNearestPath into here.
 % 2026_12_24 - S. Brennan (drafted with Claude)
 % - Added cases for flag_snap_type = 4
+% 2026_12_25 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 to 90005, for 3D paths and HeightMatching
 
 
 close all;
@@ -1588,9 +1590,100 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case 90001 - 3D paths, matched from above (the default)
+% A 3-4-5 ramp, then a level part. Before the 2026_12_25 fix, a point on the
+% ramp did not snap to itself, and stations had the wrong sign.
+points = [2 0 1.5; 2 1 0; -4 0 0; 5 2 9; 5 -1 1];
+pathXYZ = [0 0 0; 4 0 3; 4 4 3];
+flag_snap_type = 1;
 
+[closest_path_points,s_coordinates,first_path_point_indicies,second_path_point_indicies,percent_along_length,distances_real] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXYZ,flag_snap_type,-1);
 
+assert(isequal(round(closest_path_points,4),[2 0 1.5; 2 0 1.5; 0 0 0; 4 2 3; 4 0 3]));
+assert(isequal(round(s_coordinates,4),[2.5; 2.5; -5; 7; 5]));
+assert(isequal([first_path_point_indicies second_path_point_indicies],[1 2; 1 2; 1 1; 2 3; 2 2]));
+assert(isequal(round(percent_along_length,4),[0.5; 0.5; -1; 0.5; 0]));
+assert(isequal(round(distances_real,4),[0; 1; 0; -1; -1]));
+
+%% BUG case 90002 - on a flat 3D path, all results match the 2D results
+figNum = 90002;
+fprintf(1,'Figure: %.0f: flat 3D path\n',figNum);
+figure(figNum); clf;
+
+[X,Y] = meshgrid(linspace(-5,13,10),linspace(-9,11,10));
+points = [X(:) Y(:)];
+pathXY = [0 0;3 0; 5 2; 8 2];
+zeros_points = zeros(length(points(:,1)),1);
+for flag_snap_type = 1:4
+    results_2D = cell(1,7);
+    results_3D = cell(1,7);
+    [results_2D{:}] = fcn_Path_snapPointToPathViaVectors(points, pathXY, flag_snap_type, -1);
+    [results_3D{:}] = fcn_Path_snapPointToPathViaVectors([points zeros_points], [pathXY zeros(4,1)], flag_snap_type, figNum);
+    assert(isequal(results_3D{1}(:,3),zeros_points));
+    results_3D{1} = results_3D{1}(:,1:2);
+    for ith_result = 1:7
+        assert(max(abs(results_2D{ith_result}-results_3D{ith_result}),[],'all')<1E-10);
+    end
+end
+
+%% BUG case 90003 - HeightMatching at a bridge
+% The path goes along X on the ground, loops, and crosses above itself at a
+% height of 6 meters, along Y. The point is on the bridge, 1 m to its side.
+points = [5 0 6];
+pathXYZ = [0 0.5 0; 10 0.5 0; 20 0.5 3; 20 10 6; 6 10 6; 6 -10 6];
+
+% From above, the road on the ground is closest: 0.5 m away on the map
+closest_from_above = fcn_Path_snapPointToPathViaVectors(points, pathXYZ);
+assert(isequal(round(closest_from_above,4),[5 0.5 0]));
+
+% In full 3D, the bridge is closest
+[closest_in_3D,~,first_path_point_index] = fcn_Path_snapPointToPathViaVectors(points, pathXYZ, HeightMatching='full3D');
+assert(isequal(round(closest_in_3D,4),[6 0 6]));
+assert(isequal(first_path_point_index,5));
+
+%% BUG case 90004 - HeightMatching='full3D' on a slope, worked out by hand
+% The point is 5 m straight above the start of a 3-4-5 ramp. The nearest
+% place in 3D is 3 m up the slope. All positions of the optional inputs work.
+points = [0 0 5];
+pathXYZ = [0 0 0; 8 0 6];
+
+[closest_in_3D,s_coordinate,~,~,percent_along_length,distance_real,distance_imaginary] = ...
+    fcn_Path_snapPointToPathViaVectors(points, pathXYZ, 1, -1, 'HeightMatching', 'full3D');
+assert(isequal(round(closest_in_3D,4),[2.4 0 1.8]));
+assert(isequal(round([s_coordinate percent_along_length],4),[3 0.3]));
+assert(isequal(round([distance_real distance_imaginary],4),[0 2.4]));
+assert(isequal(round(fcn_Path_snapPointToPathViaVectors(points, pathXYZ, 1, HeightMatching='full3D'),4),[2.4 0 1.8]));
+assert(isequal(round(fcn_Path_snapPointToPathViaVectors(points, pathXYZ, 1, [], HeightMatching='full3D'),4),[2.4 0 1.8]));
+assert(isequal(round(fcn_Path_snapPointToPathViaVectors(points, pathXYZ),4),[0 0 0]));
+
+%% BUG case 90005 - HeightMatching='full3D', compared with a fine search
+% The nearest of 20001 places along the path must never be closer than the
+% result, and must be nearly as close
+rng(1);
+pathXYZ = [0 0 0; 4 0 3; 4 4 3; 0 4 6; 0 -2 8];
+points = -4 + 14*rand(50,3);
+closest_in_3D = fcn_Path_snapPointToPathViaVectors(points, pathXYZ, HeightMatching='full3D');
+stations = fcn_Path_calcPathStation(pathXYZ,-1);
+fine_places = interp1(stations,pathXYZ,linspace(0,stations(end),20001)');
+for ith_point = 1:length(points(:,1))
+    distance_found = sum((points(ith_point,:)-closest_in_3D(ith_point,:)).^2,2).^0.5;
+    distance_searched = min(sum((points(ith_point,:)-fine_places).^2,2).^0.5);
+    assert(distance_found<=distance_searched+1E-10);
+    assert(distance_searched-distance_found<1E-3);
+end
+
+%% Fail conditions
+if 1==0
+    %% A vertical segment has no direction on a map
+    fcn_Path_snapPointToPathViaVectors([1 1 1], [0 0 0; 1 0 0; 1 0 5]);
+
+    %% A value that does not exist
+    fcn_Path_snapPointToPathViaVectors([1 1 1], [0 0 0; 1 0 0], HeightMatching='sideways');
+
+    %% Rounding type 4 does not work with matching in full 3D
+    fcn_Path_snapPointToPathViaVectors([1 1 1], [0 0 0; 1 0 0], 4, HeightMatching='full3D');
+end
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

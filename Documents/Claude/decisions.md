@@ -28,3 +28,9 @@ Snapping onto sloped 3D paths: fix it now, on its own branch after this merge.  
 License: "(A) Year is 2026 (current), and copyright holder is Sean Brennan", that is, MIT.  ← Q007
 Why: not given.
 Affects: W004, W007, LICENSE, Functions/fcn_Path_snapPointToPathViaVectors.m.
+
+## D004 · 2026-12-24 or 25, between 11:54 PM and 12:03 AM ET · Sean Brennan (in this repo's chat)
+How height counts when snapping to a 3D path: "Expose both as an optional input. A is default. Of note, Sean may need B in bridge areas." A is matching from above, as on a map; B is matching by the true 3D distance.  ← Q008
+The same branch also makes both 3D coordinate conversions work: yes, both.  ← Q009
+Why: bridge areas may need B.
+Affects: W007; the HeightMatching option of fcn_Path_snapPointToPathViaVectors and fcn_Path_convertXY2St; the third output column of fcn_Path_convertXY2St for 3D points.

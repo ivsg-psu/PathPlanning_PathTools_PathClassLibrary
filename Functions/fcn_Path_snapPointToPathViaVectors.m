@@ -91,13 +91,28 @@ function [closest_path_points,...
 %          directions, respectively. The point snaps to the station whose
 %          interpolated vector points at it, which is usually NOT the
 %          nearest point on the path. This is the exact reverse of
-%          fcn_Path_convertSt2XY with the same flag. Works only in 2D.
+%          fcn_Path_convertSt2XY with the same flag. Does not work with
+%          HeightMatching='full3D'.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
 %     up code to maximize speed. As well, if given, this forces the
 %     variable types to be displayed as output and as well makes the input
 %     check process verbose.
+%
+%      (OPTIONAL NAME=VALUE INPUT, given after all the others)
+%      HeightMatching: how height counts in finding the closest place on a
+%      3D path. It has no effect in 2D. For example:
+%         fcn_Path_snapPointToPathViaVectors(points, path, HeightMatching='full3D')
+%
+%          'fromAbove' (default): finds the closest place as seen on a map,
+%          then reads the height of the path at that place. Where a path
+%          crosses over itself, such as at a bridge, it cannot tell the
+%          levels apart.
+%
+%          'full3D': finds the closest place by the true 3D distance. Use
+%          this near bridges. On a slope, a point above the path snaps to a
+%          place slightly ahead of or behind the one directly below it.
 %
 % OUTPUTS:
 %
@@ -122,6 +137,16 @@ function [closest_path_points,...
 %      zero represent locations before a path starts, and values above 1
 %      represent locations after the path ends.
 %
+%      distances_real: a scalar (Mx1) of the distance from the path to the
+%      point along the projection vector, positive to the left of the
+%      direction of travel. In 3D, this is measured horizontally.
+%
+%      distances_imaginary: a scalar (Mx1) of the horizontal distance at a
+%      right angle to the projection vector, positive toward the start of
+%      the path. It is zero if the projection vector points at the query.
+%
+%      In 3D, stations are measured along the slope of the path.
+%
 % EXAMPLES:
 %
 % See the script: script_test_fcn_Path_snapPointToPathViaVectors
@@ -145,18 +170,37 @@ function [closest_path_points,...
 % 2026_12_24 - S. Brennan (drafted with Claude)
 % - Added flag_rounding_type = 4, which stopped with an error at corners
 %   % and used the segment's own orthogonal vector elsewhere
+% 2026_12_25 - S. Brennan (drafted with Claude)
+% - Fixed 3D paths, which gave wrong places and stations
+% - Added the HeightMatching option for 3D paths
 
 % TO-DO
 % (none)
 
 %% Debugging and Input checks
 
+% Was the Name=Value input given? If so, take it off the end of the list, so
+% that the other inputs are read as usual
+HeightMatching = 'fromAbove';
+Ninputs = nargin;
+if length(varargin)>=2 && (ischar(varargin{end-1}) || isstring(varargin{end-1}))
+    if ~strcmpi(varargin{end-1},'HeightMatching')
+        error('Unknown option: %s. The only named option is HeightMatching.',varargin{end-1});
+    end
+    HeightMatching = varargin{end};
+    varargin = varargin(1:end-2);
+    Ninputs = Ninputs-2;
+end
+if ~any(strcmpi(HeightMatching,{'fromAbove','full3D'}))
+    error('HeightMatching must be ''fromAbove'' or ''full3D''.');
+end
+
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+MAX_NARGIN = 4; % The largest Number of argument inputs to the function, without the Name=Value input
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (Ninputs==MAX_NARGIN && isequal(varargin{end},-1))
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -197,7 +241,7 @@ end
 if 0==flag_max_speed
     if flag_check_inputs
         % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        narginchk(2,MAX_NARGIN+2);
 
         % Check the data input
         fcn_DebugTools_checkInputsToFunctions(path, 'path2or3D');
@@ -211,7 +255,7 @@ end
 
 % Does user want to specify the rounding type?
 flag_rounding_type = 1;
-if 3 <= nargin
+if 3 <= Ninputs
     temp = varargin{1};
     if ~isempty(temp)
         flag_rounding_type=temp;
@@ -220,7 +264,7 @@ end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
+if (0==flag_max_speed) && (MAX_NARGIN == Ninputs)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp;
@@ -252,6 +296,19 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% For 3D paths, separate the heights from the XY values
+% The steps below work in XY. The heights are put back after them.
+flag_is_3D = length(path(1,:))==3;
+if flag_is_3D
+    points_3D = points;
+    path_3D   = path;
+    points = points(:,1:2);
+    path   = path(:,1:2);
+    if any(all(diff(path,1,1)==0,2) & diff(path_3D(:,3))~=0)
+        error('The path has a vertical segment. Its direction on a map is undefined, so points cannot be snapped to it.');
+    end
+end
 
 %% Plot all the inputs
 if flag_do_debug
@@ -310,13 +367,10 @@ back_orthogonal_flag_rounding_type = 1;
 [unit_orthogonal_vectors_at_midpoints, ~] = ...
     fcn_Path_findPathOrthogonalVectors(path,back_orthogonal_flag_rounding_type, -1);
 
-if path_dimension == 2
-    unit_tangential_vectors_at_midpoints = unit_orthogonal_vectors_at_midpoints*[0 -1; 1 0];
-elseif  path_dimension == 3
-    unit_tangential_vectors_at_midpoints = unit_orthogonal_vectors_at_midpoints*[0 1 0; -1 0 0; 0 0 1];
-else
+if path_dimension ~= 2
     error('A 2D or 3D vector is expected');
 end
+unit_tangential_vectors_at_midpoints = unit_orthogonal_vectors_at_midpoints*[0 -1; 1 0];
 
 
 
@@ -362,13 +416,20 @@ distances_imaginary         = zeros(Npoints,1);
 ortho_vector_used           = zeros(Npoints,path_dimension);
 
 
-% Rounding type 4 uses vectors that change along each segment, so it is
-% solved separately, and the steps below are skipped
+% Matching in full 3D, and rounding type 4, which uses vectors that change
+% along each segment, are solved separately. The steps below are skipped
 points_to_search = 1:Npoints;
-if 4==flag_rounding_type
-    if path_dimension ~= 2
-        error('flag_rounding_type = 4 works only with 2D points and paths.');
+flag_match_full_3D = flag_is_3D && strcmpi(HeightMatching,'full3D');
+if flag_match_full_3D
+    if 4==flag_rounding_type
+        error('flag_rounding_type = 4 does not work with HeightMatching = ''full3D''.');
     end
+    [closest_path_points, s_coordinates, first_path_point_indicies, ...
+        second_path_point_indicies, percent_along_length, ...
+        distances_real, distances_imaginary, ortho_vector_used] = ...
+        fcn_INTERNAL_snapInFull3D(points_3D, path_3D, flag_rounding_type);
+    points_to_search = [];
+elseif 4==flag_rounding_type
     [closest_path_points, s_coordinates, first_path_point_indicies, ...
         second_path_point_indicies, percent_along_length, ...
         distances_real, distances_imaginary, ortho_vector_used] = ...
@@ -498,6 +559,23 @@ for ith_point = points_to_search
 
 end
 
+%% For 3D paths matched from above, put the heights back
+if flag_is_3D && ~flag_match_full_3D
+    % The percentage along each segment is the same in XY as in 3D, so only
+    % the heights and the stations need to be calculated
+    lengths_3D  = sum(diff(path_3D,1,1).^2,2).^0.5;
+    stations_3D = [0; cumsum(lengths_3D)];
+
+    % The last point of the path belongs to the last segment
+    segments = min(first_path_point_indicies,Npath-1);
+    s_coordinates = stations_3D(segments) + percent_along_length.*lengths_3D(segments);
+
+    % Before the start and after the end, the closest place is an end point
+    percent_on_path = min(max(percent_along_length,0),1);
+    heights = path_3D(segments,3) + percent_on_path.*(path_3D(segments+1,3) - path_3D(segments,3));
+    closest_path_points = [closest_path_points heights];
+end
+
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -568,7 +646,7 @@ if flag_do_plots
         %text(midpoint(1,1),midpoint(1,2),'Reference vector','LineWidth',2,'VerticalAlignment','bottom');
 
         % Label the points with distances
-        midpoint = (closest_path_points(ith_point,:) + points(ith_point,:))/2;
+        midpoint = (closest_path_points(ith_point,1:2) + points(ith_point,1:2))/2;
 
         if distances_imaginary(ith_point)==0
             distance_string = sprintf('Between points %.0d %.0d,\n distance = %.2f,\n %% on path = %.2f',...
@@ -805,6 +883,83 @@ for ith_point = 1:Npoints
 end
 end % Ends fcn_INTERNAL_snapUsingBlendedVectors
 
+%% fcn_INTERNAL_snapInFull3D
+function [closest_path_points, s_coordinates, first_path_point_indicies, ...
+    second_path_point_indicies, percent_along_length, ...
+    distances_real, distances_imaginary, ortho_vector_used] = ...
+    fcn_INTERNAL_snapInFull3D(points, path, flag_rounding_type)
+
+% This function snaps 3D points to the place on a 3D path that is closest by
+% the true 3D distance, for HeightMatching = 'full3D'. The distances are then
+% given horizontally, as they are when matching from above.
+
+Npoints   = length(points(:,1));
+Nvertices = length(path(:,1));
+segment_vectors = diff(path,1,1);
+segment_lengths = sum(segment_vectors.^2,2).^0.5;
+path_stations   = [0; cumsum(segment_lengths)];
+
+[vectors_at_midpoints, vectors_at_joints] = fcn_Path_findPathOrthogonalVectors(path(:,1:2), flag_rounding_type, -1);
+
+closest_path_points        = zeros(Npoints,3);
+s_coordinates              = zeros(Npoints,1);
+first_path_point_indicies  = zeros(Npoints,1);
+second_path_point_indicies = zeros(Npoints,1);
+percent_along_length       = zeros(Npoints,1);
+distances_real             = zeros(Npoints,1);
+distances_imaginary        = zeros(Npoints,1);
+ortho_vector_used          = zeros(Npoints,2);
+
+tolerance = 1E-10; % How close to a joint, in percent, counts as being on it
+
+for ith_point = 1:Npoints
+    % How far along each segment is the place nearest to the point? Repeated
+    % path points make segments of no length, where this is not a number
+    start_to_point = points(ith_point,:) - path(1:end-1,:);
+    fractions = sum(start_to_point.*segment_vectors,2)./(segment_lengths.^2);
+    fractions_on_segment = min(max(fractions,0),1);
+    fractions_on_segment(isnan(fractions)) = 0;
+
+    % Keep the segment with the shortest 3D distance
+    places = path(1:end-1,:) + fractions_on_segment.*segment_vectors;
+    [~,segment] = min(sum((points(ith_point,:)-places).^2,2));
+    fraction = fractions_on_segment(segment);
+
+    if fraction>tolerance && fraction<1-tolerance
+        % Within a segment
+        first_vertex  = segment;
+        second_vertex = segment+1;
+        closest_path_points(ith_point,:)  = places(segment,:);
+        s_coordinates(ith_point,1)        = path_stations(segment) + fraction*segment_lengths(segment);
+        percent_along_length(ith_point,1) = fraction;
+        ortho_vector_used(ith_point,:)    = vectors_at_midpoints(segment,:);
+    else
+        % On a joint, or on the start or end of the path
+        first_vertex  = segment + double(fraction>0.5);
+        second_vertex = first_vertex;
+        closest_path_points(ith_point,:) = path(first_vertex,:);
+        s_coordinates(ith_point,1)       = path_stations(first_vertex);
+        ortho_vector_used(ith_point,:)   = vectors_at_joints(first_vertex,:);
+
+        % If a point is before the start or after the end, need to update
+        % coordinates
+        if first_vertex==1
+            percent_along_length(ith_point,1) = fractions(1);
+            s_coordinates(ith_point,1) = fractions(1)*segment_lengths(1);
+        elseif first_vertex==Nvertices
+            percent_along_length(ith_point,1) = fractions(end);
+            s_coordinates(ith_point,1) = path_stations(end) + (fractions(end)-1)*segment_lengths(end);
+        end
+    end
+    first_path_point_indicies(ith_point,1)  = first_vertex;
+    second_path_point_indicies(ith_point,1) = second_vertex;
+
+    [distances_real(ith_point,1), distances_imaginary(ith_point,1)] = ...
+        fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber(...
+        ortho_vector_used(ith_point,:), closest_path_points(ith_point,1:2), points(ith_point,1:2));
+end
+end % Ends fcn_INTERNAL_snapInFull3D
+
 %% fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber
 function    [real_distance, imag_distance] = ...
     fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber(...
@@ -829,12 +984,7 @@ function    [real_distance, imag_distance] = ...
 % converstions from path offsets in XY to Sy representations, and vice
 % versa.
 
-point_dimension = length(unit_projection_vector_of_real_axis(1,:));
-if point_dimension == 3
-    rotation_matrix = [0 1 0; -1 0 0; 0 0 1];
-else
-    rotation_matrix = [0 1; -1 0];
-end
+rotation_matrix = [0 1; -1 0];
 
 unit_projection_vector_of_imag_axis = unit_projection_vector_of_real_axis*rotation_matrix; % Rotate by 90 degrees
 
