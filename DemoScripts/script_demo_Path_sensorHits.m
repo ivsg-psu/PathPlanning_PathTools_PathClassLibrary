@@ -25,6 +25,7 @@
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
+% - After Sean's review: no dotted lines
 
 % TO-DO:
 %
@@ -141,7 +142,7 @@ end
 sensorXY = sceneData.SensorXY;
 plot(demoAxes, sceneData.PathXY(:,1), sceneData.PathXY(:,2), 'b.-', 'LineWidth', 2, 'MarkerSize', 18, 'DisplayName', 'The path');
 if 6 == stage
-	plot(demoAxes, [sensorXY(1) sceneData.ExtendedXY(1)], [sensorXY(2) sceneData.ExtendedXY(2)], 'r:', 'LineWidth', 2, 'DisplayName', 'The beam, extended');
+	plot(demoAxes, [sensorXY(1) sceneData.ExtendedXY(1)], [sensorXY(2) sceneData.ExtendedXY(2)], '-', 'Color', [1 0.65 0.65], 'LineWidth', 2.5, 'DisplayName', 'The beam, extended');
 end
 if 5 == stage || 6 == stage
 	beamEnd = sceneData.ShortBeamEnd;

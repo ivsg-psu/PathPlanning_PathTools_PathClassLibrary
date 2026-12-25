@@ -223,7 +223,7 @@ flagShowDemoMenu = true;
 % EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
 % its title, and about how long it takes. This is the only list of demos.
 demoList = {
-	'script_demo_Path_snapPoint',          'Snap points onto a path',                              'about 15 s';
+	'script_demo_Path_snapPoint',          'Snap points onto a path',                              'about 40 s';
 	'script_demo_Path_stationCoordinates', 'Describe points by station and offset, and back',      'about 15 s';
 	'script_demo_Path_sensorHits',         'Find where a sensor beam hits a path',                 'about 15 s';
 	'script_demo_Path_offsetPaths',        'Offset a path sideways, and remove the loops',         'about 15 s';

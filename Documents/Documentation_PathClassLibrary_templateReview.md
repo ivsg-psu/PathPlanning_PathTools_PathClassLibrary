@@ -10,6 +10,17 @@
 - Do the colors and labels read well on screen? Claude has seen only still pictures, not the demos playing on a screen.
 - Is a demo missing, or one too many?
 
+**Sean's comments on T001, round 1 (2026-12-25 3:04 PM), and what Claude does about each:**
+
+| Demo | Sean's words | Change | Done |
+|---|---|---|---|
+| 1, 2, 3, 4 | "Avoid using dotted lines" | Every line is solid; color and width tell lines apart | yes |
+| 1 | "should we show other methods to snap to the path, e.g. orthogonal to nearest with real and imaginary components? Panels that expose other options might better show that there is no 'right' answer." | New panels: why a corner has no single answer; the four `flag_rounding_type` choices, each with its real and imaginary parts as arrows; the four side by side; and how choice 4 differs beside a segment | yes |
+| 6 | "can we change the view angle of the 3D curve a bit?" The crossing was hidden behind the "matched from above" line | View close to the one in Sean's picture: X nearly straight across, seen from slightly to the left | yes |
+| 6 | "arrows on the line segment from the query point (the car) to each location might better illustrate the from/to directionality" | Arrows from the car to each matched place; the same in demo 1 | yes |
+
+**T001b: watch the changed demos again:** 1 (mostly new), 6, and a glance at 2, 3 and 4. To open demo 1 at its new part: `demoStartPanel = 4; script_demo_Path_snapPoint`. Is it clear that there is no single right answer at a corner? Are panels 4 to 7 too many?
+
 **One decision, Q011:** `fcn_Path_findAveragePath` always returns zeros for three of its outputs (bug B005). The question is in `Documents/Claude/work_queue.md`.
 
 ## The demos

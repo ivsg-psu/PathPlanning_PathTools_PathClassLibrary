@@ -25,6 +25,7 @@
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
+% - After Sean's review: a clearer view angle, and arrows from the car
 
 % TO-DO:
 %
@@ -139,7 +140,7 @@ else
 	xlim(demoAxes,[-22 26]);
 	ylim(demoAxes,[-22 30]);
 	zlim(demoAxes,[0 10]);
-	view(demoAxes,[-60 28]);
+	view(demoAxes,[-12 34]); % close to the angle Sean chose, so nothing hides the crossing
 end
 if stage < 2
 	return
@@ -153,13 +154,21 @@ else
 	stepLines = {sprintf('The ground road is %.1f m from the car on the map, the bridge %.1f m', aboveGap, bridgeGap)};
 end
 if 4 == stage || 6 == stage
-	lineXYZ = [carXYZ; sceneData.AboveXYZ];
-	plot3(demoAxes, lineXYZ(:,1), lineXYZ(:,2), lineXYZ(:,3), 'r.-', 'LineWidth', 3, 'MarkerSize', 30, 'DisplayName', 'Matched from above');
+	fcn_INTERNAL_drawArrow(demoAxes, carXYZ, sceneData.AboveXYZ, [1 0 0], 'Matched from above');
 end
 if 5 == stage || 6 == stage
-	lineXYZ = [carXYZ; sceneData.FullXYZ];
-	plot3(demoAxes, lineXYZ(:,1), lineXYZ(:,2), lineXYZ(:,3), '.-', 'Color', [0 0.6 0], 'LineWidth', 3, 'MarkerSize', 30, 'DisplayName', 'Matched in full 3D');
+	fcn_INTERNAL_drawArrow(demoAxes, carXYZ, sceneData.FullXYZ, [0 0.6 0], 'Matched in full 3D');
 end
 plot3(demoAxes, carXYZ(1), carXYZ(2), carXYZ(3), 'ks', 'MarkerSize', 11, 'MarkerFaceColor', 'y', 'DisplayName', 'The car');
 legend(demoAxes);
 end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_drawArrow
+function fcn_INTERNAL_drawArrow(demoAxes, fromXYZ, toXYZ, arrowColor, arrowName)
+% An arrow from the car to the place it was matched to, whose head has the
+% same size (1.5 m) for long and short arrows, and a dot at that place
+arrowXYZ = toXYZ - fromXYZ;
+quiver3(demoAxes, fromXYZ(1), fromXYZ(2), fromXYZ(3), arrowXYZ(1), arrowXYZ(2), arrowXYZ(3), 'off', ...
+	'Color', arrowColor, 'LineWidth', 3, 'MaxHeadSize', 1.5/norm(arrowXYZ), 'DisplayName', arrowName);
+plot3(demoAxes, toXYZ(1), toXYZ(2), toXYZ(3), '.', 'Color', arrowColor, 'MarkerSize', 28, 'HandleVisibility', 'off');
+end % Ends fcn_INTERNAL_drawArrow

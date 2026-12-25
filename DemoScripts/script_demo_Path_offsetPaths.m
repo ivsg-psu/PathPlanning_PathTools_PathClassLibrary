@@ -25,6 +25,7 @@
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
+% - After Sean's review: no dotted lines
 
 % TO-DO:
 %
@@ -151,10 +152,10 @@ if stage >= 4
 	for ith_path = 1:length(sceneData.FixedPaths)
 		if 4 == stage
 			thisPath = sceneData.OffsetPaths{ith_path};
-			cutLine = plot(demoAxes, thisPath(:,1), thisPath(:,2), 'r:', 'LineWidth', 1.5, 'DisplayName', 'Before');
+			cutLine = plot(demoAxes, thisPath(:,1), thisPath(:,2), '-', 'Color', [1 0.5 0], 'LineWidth', 2, 'DisplayName', 'Cut out'); % the parts kept are drawn over it below
 		end
 		thisPath = sceneData.FixedPaths{ith_path};
-		fixedLine = plot(demoAxes, thisPath(:,1), thisPath(:,2), '-', 'Color', [0 0.6 0], 'LineWidth', 2, 'DisplayName', 'Without loops');
+		fixedLine = plot(demoAxes, thisPath(:,1), thisPath(:,2), '-', 'Color', [0 0.6 0], 'LineWidth', 3, 'DisplayName', 'Without loops');
 		if ith_path > 1
 			set(fixedLine, 'HandleVisibility', 'off');
 			if 4 == stage

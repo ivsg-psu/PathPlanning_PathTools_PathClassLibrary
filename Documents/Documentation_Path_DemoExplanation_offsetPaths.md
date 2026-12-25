@@ -20,7 +20,7 @@ demoStartPanel = 4; script_demo_Path_offsetPaths
 | 1 of 5 | The goal | |
 | 2 of 5 | A path with a tight curve | The green square is its start |
 | 3 of 5 (5 steps) | Paths 2, 4, 6, 8 and 10 m to its left | On the inside of the curve, the far ones cross themselves |
-| 4 of 5 | The loops cut out | The dotted red parts are what was removed |
+| 4 of 5 | The loops cut out | The orange parts are what was removed |
 | 5 of 5 | The summary | |
 
 ## The idea

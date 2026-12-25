@@ -20,8 +20,8 @@ demoStartPanel = 4; script_demo_Path_bridge3D
 | 1 of 6 | The goal | |
 | 2 of 6 | A road that climbs a loop and crosses above itself, 6 m up, with a car on the bridge | The grey line is the road's shadow on the ground |
 | 3 of 6 | The crossing from above | On the map, the ground road is 0.5 m from the car, the bridge 1.5 m |
-| 4 of 6 | Matched from above (the default) | The car is put on the ground, at the wrong station |
-| 5 of 6 | Matched in full 3D | The car is put on the bridge |
+| 4 of 6 | Matched from above (the default) | The arrow leads from the car to the ground, at the wrong station |
+| 5 of 6 | Matched in full 3D | The arrow leads to the bridge |
 | 6 of 6 | The summary | |
 
 ## The idea

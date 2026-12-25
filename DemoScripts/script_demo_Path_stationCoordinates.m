@@ -25,6 +25,7 @@
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
+% - After Sean's review: no dotted lines
 
 % TO-DO:
 %
@@ -127,7 +128,7 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 stepLines = {};
 grid(demoAxes,'on');
 if 4 == stage
-	plot(demoAxes, [0 sceneData.RoadLength], [0 0], 'k--', 'LineWidth', 1.5, 'DisplayName', 'The centerline');
+	plot(demoAxes, [0 sceneData.RoadLength], [0 0], '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 5, 'DisplayName', 'The centerline');
 	plot(demoAxes, sceneData.CarSt(:,1), sceneData.CarSt(:,2), 'b.-', 'LineWidth', 1.5, 'MarkerSize', 14, 'DisplayName', 'The car');
 	xlim(demoAxes,[0 sceneData.RoadLength]);
 	ylim(demoAxes,[-6 6]);
@@ -144,7 +145,7 @@ ylabel(demoAxes,'Y [m]');
 if stage < 2
 	return
 end
-plot(demoAxes, sceneData.RoadXY(:,1), sceneData.RoadXY(:,2), 'k--', 'LineWidth', 1.5, 'DisplayName', 'The centerline');
+plot(demoAxes, sceneData.RoadXY(:,1), sceneData.RoadXY(:,2), '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 5, 'DisplayName', 'The centerline');
 plot(demoAxes, sceneData.CarXY(:,1), sceneData.CarXY(:,2), 'b.-', 'LineWidth', 1.5, 'MarkerSize', 14, 'DisplayName', 'The car');
 if 3 == stage
 	for ith_shown = 1:stepIndex

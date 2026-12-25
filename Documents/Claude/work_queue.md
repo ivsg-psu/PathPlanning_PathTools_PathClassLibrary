@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-25)
-Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L001 · R001
+Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,11 +16,11 @@ Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L001 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-25 00:55*
+*As of: 2026-12-25 15:11*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The repo follows IVSG template v1.10, with demos Sean likes
-*Done as a draft overnight, on branch `claude/2026-12-24-snap-3d`. Nobody has looked at the demos on screen yet.*
+*Merged as a draft (pull request 6). Sean watched the demos on 2026-12-25; his comments are done on branch `claude/2026-12-25-demo-review`.*
 - **Status:** Waiting
 - **Goal:** G2
 - **What:** the new main demo with its menu, six draft demos, one explanation file for each, and the corrected README.
@@ -28,12 +28,12 @@ Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L001 · R001
 - **How:** Sean's review page: `Documents/Documentation_PathClassLibrary_templateReview.md`.
 - **Then:** Claude changes the demos as Sean asks and takes the "draft" marks off.
 - **Next by:** Sean
-- **Next:** T001: run `script_demo_Path` and watch the six demos
+- **Next:** T001b: watch demos 1 and 6 again, and glance at 2, 3 and 4
 - **Sean's part:** Light: 10 minutes of watching, then the merge
 - **Duration:** Claude 30 min for changes, Sean 15 min
 - **Can start:** now
-- **Waits on:** T001 and the merge
-- **As of:** 2026-12-25 00:55
+- **Waits on:** T001b and the merge
+- **As of:** 2026-12-25 15:11
 - **ID:** W009
 
 ### #2 The averaging function returns the distances its header promises
@@ -63,11 +63,11 @@ Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L001 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** (W009): the six draft demos, in `Documents/Documentation_PathClassLibrary_templateReview.md`.
+- **T001b** (W009): the demos changed after Sean's first comments (1, 2, 3, 4 and 6), in `Documents/Documentation_PathClassLibrary_templateReview.md`.
 
 ### Set aside for Sean
 *Steps that unattended work did not take, 2026-12-25.*
-- The merge of `claude/2026-12-24-snap-3d`, and then a release: other repos get the fixes only from a release.
+- A release: other repos get the fixes merged on 2026-12-25 (pull request 6) only from a release.
 - Q011: the averaging function's zero outputs.
 - `Utilities/GPSClass_v2023_06_29` is no longer used. It is git-ignored and listed in `Project_PathClassLibrary\delete_ready.txt`.
 
@@ -81,7 +81,7 @@ Next IDs: Q012 · S001 · W011 · D006 · T002 · B006 · L001 · R001
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Sean, 2026-12-25 15:04) "Avoid using dotted lines" and, for a line from a point to its match, "arrows ... might better illustrate the from/to directionality" → proposed layer: skill (the Templates repo's rules for demos)
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
