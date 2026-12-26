@@ -12,6 +12,8 @@
 % 2025_07_01 - S. Brennan
 % - Removed traversal types, redid script/function based on
 % plotTraversalXYWithVarianceBounds
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 and 90002
 
 close all
 
@@ -220,6 +222,17 @@ fh = figure(figNum); clf;
 fcn_Path_plotPathXYWithVarianceBands([0 0; 10 0],1,figNum);
 fcn_Path_plotPathXYWithVarianceBands([0 5 0; 5 6 1; 10 5 2],1,figNum);
 assert(~isempty(findobj(fh,'Type','patch')));
+
+%% BUG case 90002 - the band has its full width at both ends (bug B007)
+% Before the fix, the band shrank to a point at the start and end of the path
+figNum = 90002;
+fprintf(1,'Figure: %.0f: full width at both ends\n',figNum);
+fh = figure(figNum); clf;
+fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30],1,figNum);
+bandPieces = findobj(fh,'Type','patch');
+bandCorners = unique(round(vertcat(bandPieces.Vertices),6),'rows');
+assert(length(bandCorners(:,1))==8); % two corners beside each of the 4 points
+assert(all(ismember([0 1; 0 -1; 34 30; 36 30],bandCorners(:,1:2),'rows')));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

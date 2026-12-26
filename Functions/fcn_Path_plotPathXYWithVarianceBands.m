@@ -60,6 +60,8 @@ function fcn_Path_plotPathXYWithVarianceBands(path, varargin)
 % 2025_07_01 - S. Brennan
 % - Removed traversal types, redid script/function based on
 % plotTraversalXYWithVarianceBounds
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed the band, which shrank to a point at the start and end of the path
 
 % TO-DO
 % (none)
@@ -179,6 +181,15 @@ flag_rounding_type = 4; % This averages the projection vectors along segments
     fcn_Path_findOrthogonalPathVectorsAtStations(...
     reference_station_points(:,1),path,flag_rounding_type, (-1));
 unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
+
+% At the start and end, the vectors of this rounding type point along the
+% path, which would shrink the band to a point. So use the sideways vectors
+% of the first and last segments there.
+flags_at_ends = reference_station_points==reference_station_points(1) | reference_station_points==reference_station_points(end);
+[end_vector_start, end_vector_end] = ...
+    fcn_Path_findOrthogonalPathVectorsAtStations(...
+    reference_station_points(flags_at_ends),path,1, (-1));
+unit_vectors(flags_at_ends,:) = end_vector_end - end_vector_start;
 
 %% Calculate random path and traversal and save into final structure
 upper_path = unit_normal_vector_start + unit_vectors.*offsets_from_reference(:,1);

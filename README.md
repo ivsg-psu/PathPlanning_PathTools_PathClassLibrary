@@ -953,6 +953,11 @@ std_deviation = 1; % meters
 fcn_Path_plotPathXYWithVarianceBands(path, std_deviation, 108);
 ```
 
+<pre align="center">
+  <img src=".\Images\fcn_Path_plotPathXYWithVarianceBands.png" alt="fcn_Path_plotPathXYWithVarianceBands picture" width="500">
+  <figcaption>A path with a band of 1 meter to each side.</figcaption>
+</pre>
+
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
 ***

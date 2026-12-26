@@ -39,6 +39,9 @@
 %   % * Added a chapter on the path functions, with an example of each
 %   % * Corrected 19 picture captions that named another function
 % - In Functions
+%   % * Fixed fcn_Path_plotPathXYWithVarianceBands and
+%   %   % fcn_Path_plotTraversalXYWithVarianceBands: the band shrank to a
+%   %   % point at the start and end of the path
 %   % * Each section of the test scripts now also runs by itself
 % - In Documents
 %   % * Added a summary of the old lane-change code

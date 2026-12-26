@@ -16,30 +16,15 @@ Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 04:31*
+*As of: 2026-12-26 04:47*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The variance band is drawn at its full width at both ends of a path
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** fix B007 in `fcn_Path_plotPathXYWithVarianceBands` and the older `fcn_Path_plotTraversalXYWithVarianceBands`.
-- **Why:** the plot shows no spread at the start and end of a path, where the spread is the same as elsewhere.
-- **How:** at the two ends, use sideways vectors, as was done for random paths (D006), with a test; then put the picture of the band into the README.
-- **Then:** the fix reaches other repos with the next release.
-- **Next by:** Sean
-- **Next:** Q014
-- **Sean's part:** Light: one click
-- **Duration:** Claude 10 min
-- **Can start:** now
-- **Waits on:** Q014
-- **As of:** 2026-12-26 04:31
-- **ID:** W013
+*(no open cards; a card for the lane-change functions follows from Q015)*
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q014:** May Claude fix the variance band plot, which shrinks to nothing at both ends of a path (B007, W013)? Only the drawing changes; no values that functions return. (A) Yes, now, on the open branch. (B) Later, with the next code change.
 - **Q015:** Which lane-change functions should Claude write from the old code? The summary is `Documents/Documentation_PathClassLibrary_laneChange.md`. (A) Two new ones, for plain paths: lane-change zones and lane positions from several drives; and where two paths diverge. Claude first writes a plan for Sean. (B) Only where two paths diverge. (C) None for now.
 
 ### Tests to run
@@ -51,7 +36,7 @@ Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- **B007 The variance band shrinks to nothing at both ends of a path** (2026-12-26, found by Claude in a picture for the README). Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Expected: a band 1 m to each side everywhere. Actual: it ends in a point, about 1 m before the start and after the end. Cause (read, not yet tested by a fix): line 175 uses `flag_rounding_type = 4`, whose vectors at the two ends point along the path; the older traversal version has the same line (176). Status: open, W013.
+- (none)
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
@@ -65,11 +50,13 @@ Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
 - **B003 (closed 2026-12-25) 3D paths gave wrong places and stations.** Repro: a point on a ramp did not snap to itself; on a flat 3D path the station had the wrong sign. Cause: the sideways vectors kept the slope of the path, and the direction along the path was turned the wrong way in 3D. Fix: the search runs in XY and heights are added after, or in full 3D by choice. Guard: cases 90001-90005 of the snapping test, and 3D cases in the tests of convertXY2St, convertSt2XY and findPathOrthogonalVectors.
 - **B005 (closed 2026-12-26) `fcn_Path_findAveragePath` returned zeros for three outputs.** Cause: the calculation was commented out. Fix: each path is searched for up to 10 m to each side of the average, NaN where none is found. Guard: case 90101 of its test.
 - **B006 (closed 2026-12-26) The faults found in the release audit:** causes, fixes and tests in `release_audit.md`. For C05, the header was corrected, by Sean's choice (D006).
+- **B007 (closed 2026-12-26) The variance band shrank to a point at both ends of a path.** Found by Claude in a picture for the README; it is in the release `PathClass_v2026_12_26`. Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Cause: `flag_rounding_type = 4`, whose vectors at the two ends point along the path. Fix: the sideways vectors of the first and last segments are used there, also in the older traversal version. Guard: case 90002 of the path version's test, case 90001 of the traversal version's; both failed before the fix.
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
 - **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 25 examples of the chapter "Path Functions" and compares what they print with the README.
 - **Release check of 2026-12-26** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-26 W013: the variance band is drawn at its full width at both ends (B007; Q014 A, Sean, 4:36 AM). It reaches other repos with the next release.
 - 2026-12-26 W012: the README has a chapter on the path functions, with a checked example of each; 19 wrong picture captions corrected.
 - 2026-12-26 The template's release check was run for the first time (see Item notes), and the old lane-change code is summarized in `Documents/Documentation_PathClassLibrary_laneChange.md`.
 - 2026-12-26 W009: the repo follows IVSG template v1.10, with seven demos; Sean passed them (T001c, 4:15 AM: "all look good. Pass"), and the draft marks are off.
