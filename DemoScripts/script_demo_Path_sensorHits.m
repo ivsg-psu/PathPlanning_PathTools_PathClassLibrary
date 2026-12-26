@@ -2,8 +2,6 @@
 % Demo: find where a sensor's beam hits a path: the first hit, all hits, and
 % hits found by extending a beam that is too short.
 %
-% DRAFT, 2026_12_25: not yet seen by Sean.
-%
 % How to run: first run script_demo_Path from the repo root (it puts this
 % repo's folders on the path), then either choose this demo from its menu,
 % or type:
@@ -26,11 +24,12 @@
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
 % - After Sean's review: no dotted lines
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Reviewed by Sean: no longer a draft
 
 % TO-DO:
 %
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu
-% - Sean to review this draft
+% (none)
 
 
 %% Settings for this demo

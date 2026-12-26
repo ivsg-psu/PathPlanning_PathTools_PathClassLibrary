@@ -26,6 +26,8 @@
 % - In script_test_fcn_Path_findAveragePath
 %   % * Removed some of the assertion testing
 %   % * Some were broken from prior edits
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90101 to 90103
 
 
 %      [path_average, closestXs, closestYs, closestDistances] = ...
@@ -615,6 +617,7 @@ assert(all(isnan(closestXs),'all') && all(isnan(closestDistances),'all'));
 
 %% BUG case 90102 - weights given as a row work as those given as a column
 % Before the 2026_12_26 fix, a row weighted X and Y instead of the paths
+two_paths = {[0 0; 100 0],[0 4; 100 4]};
 average_column = fcn_Path_findAveragePath(two_paths,10,[],[],[0.25; 0.75],-1);
 average_row    = fcn_Path_findAveragePath(two_paths,10,[],[],[0.25 0.75],-1);
 assert(isequal(average_row,average_column));
@@ -622,6 +625,7 @@ assert(max(abs(average_row(end,:) - [100 3]))<1E-6);
 
 %% BUG case 90103 - 3D paths give the same average as their XY
 % These stopped with an error before the 2026_12_26 fix
+two_paths = {[0 0; 100 0],[0 4; 100 4]};
 average_2D = fcn_Path_findAveragePath(two_paths,10,[],[],[],-1);
 average_3D = fcn_Path_findAveragePath({[two_paths{1} [0; 5]],[two_paths{2} [1; 9]]},10,[],[],[],-1);
 assert(isequal(average_2D,average_3D));

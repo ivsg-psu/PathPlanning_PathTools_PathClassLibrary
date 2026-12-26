@@ -46,3 +46,17 @@ Random paths, spatial_smoothness: "Correct the header". The paths keep looking a
 Hooks at the start and end of random paths: "Yes, ends go sideways".  ← Q013
 Why: not given.
 Affects: W011; fcn_Path_fillRandomPathsAboutPath and fcn_Path_fillRandomTraversalsAboutTraversal.
+
+## D007 · 2026-12-26, between 4:17 and 4:19 AM ET · Sean Brennan (clicked in this repo's chat)
+Axes of the whole library: "East, north, up" (x east, y north, z up).  ← Q002
+How far fcn_Path_findAveragePath looks to each side for the closest points: "10 m", as released in PathClass_v2026_12_26.  ← Q011
+OLD_CODE_TO_ADD: "Keep for now", until the lane-change functions are brought in.  ← Q004
+Why: not given.
+Affects: CLAUDE.md (Conventions); no code.
+
+## D008 · 2026-12-26, between 4:55 and 5:00 AM ET · Sean Brennan (in this repo's chat)
+Lane-change code: "let's try to keep the suffix portion of the names. The reason why is because these functions were part of a previous student's thesis work, and the names are associated with documentation of that thesis. This includes branching points of paths, obtain PVIPS, calculate decision point, calculate path offset." And: "instead of trying to produce 2 functions, let's try to keep the 4 functions, even if 2 of them are essentially shells around calls to existing code." He is most interested in the branching points and decision points.  ← Q015
+Inputs: "Paths", as in the rest of the library.  ← Q016
+Branching point: "Exactly at the gap", with the 1.5 m as an optional input.  ← Q017
+Why: the names tie the functions to the thesis.
+Affects: W014; fcn_Path_calculatePathOffsets, fcn_Path_branchingPointOfPaths, fcn_Path_obtainPVIPs, fcn_Path_calculateDecisionPoint; style_exceptions.md.

@@ -1,6 +1,6 @@
 # Demo: snap to the right level at a bridge
 
-*Script `DemoScripts/script_demo_Path_bridge3D.m`; it shows the `HeightMatching` option of `fcn_Path_snapPointToPathViaVectors`. Menu option 7 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_bridge3D.m`; it shows the `HeightMatching` option of `fcn_Path_snapPointToPathViaVectors`. Menu option 7 of `script_demo_Path`.*
 
 ## How to run it
 

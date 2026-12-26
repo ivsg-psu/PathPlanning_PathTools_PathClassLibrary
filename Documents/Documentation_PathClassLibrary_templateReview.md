@@ -4,6 +4,8 @@
 
 ## Review now
 
+**Nothing left to review.** Sean, 2026-12-26 4:15 AM, on T001c: "Sean reviewed the demos, especially 1, 2 and 7. And all look good. Pass". The move is merged and released (`PathClass_v2026_12_26`), Q011 was done as option A, and the draft marks are off. What follows is the record.
+
 **T001: watch the six draft demos** (about 10 minutes). In MATLAB, from the repo's folder, type `script_demo_Path`; its menu opens. Please judge:
 - Is each story clear, and in the right order?
 - Is the pace right?
@@ -85,4 +87,4 @@ All hidden, in a separate MATLAB R2025b, on 2026-12-25:
 - No existing function changes its name, inputs or outputs.
 - `dependencies.json` keeps DebugTools: almost every function uses its input checks. Replacing about 60 functions' checks is a separate job.
 - The older functions and tests are not restyled. Only the files listed are touched.
-- `OLD_CODE_TO_ADD/`, `Functions/DEPRECATED/` and `Examples/` stay as they are (Q004 is open).
+- `OLD_CODE_TO_ADD/`, `Functions/DEPRECATED/` and `Examples/` stay as they are (Q004 A: kept for now).

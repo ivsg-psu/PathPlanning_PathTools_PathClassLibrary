@@ -1,6 +1,6 @@
 # Demo: special cases of a sensor beam and a path
 
-*Script `DemoScripts/script_demo_Path_sensorSpecialCases.m`; it shows `fcn_Path_findProjectionHitOntoPath`. Menu option 4 of `script_demo_Path`, right after the sensor beam demo. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_sensorSpecialCases.m`; it shows `fcn_Path_findProjectionHitOntoPath`. Menu option 4 of `script_demo_Path`, right after the sensor beam demo.*
 
 ## How to run it
 

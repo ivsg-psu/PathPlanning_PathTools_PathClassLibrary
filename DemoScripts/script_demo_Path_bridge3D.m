@@ -2,8 +2,6 @@
 % Demo: a road that crosses over itself on a bridge. Matching a point to it
 % from above can pick the wrong level; matching in full 3D does not.
 %
-% DRAFT, 2026_12_25: not yet seen by Sean.
-%
 % How to run: first run script_demo_Path from the repo root (it puts this
 % repo's folders on the path), then either choose this demo from its menu,
 % or type:
@@ -28,11 +26,11 @@
 % - After Sean's review: a clearer view angle, and arrows from the car
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - After Sean's second review: panel 3 shows the whole road from above first
+% - Reviewed by Sean: no longer a draft
 
 % TO-DO:
 %
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu
-% - Sean to review this draft
+% (none)
 
 
 %% Settings for this demo

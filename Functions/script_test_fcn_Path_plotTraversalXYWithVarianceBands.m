@@ -9,6 +9,8 @@
 %      traversal notation
 %      2021_01_08
 %      -- more fixes
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Added BUG case 90001
 
 close all
 
@@ -224,6 +226,19 @@ assert(~any(figHandles==figNum));
 %% BUG 
 
 
+
+%% BUG case 90001 - the band has its full width at both ends (bug B007)
+% Before the fix, the band shrank to a point at the start and end of the
+% traversal
+figNum = 90001;
+fprintf(1,'Figure: %.0f: full width at both ends\n',figNum);
+fh = figure(figNum); clf;
+bent_traversal = fcn_Path_convertPathToTraversalStructure([0 0; 20 0; 35 10; 35 30],-1);
+fcn_Path_plotTraversalXYWithVarianceBands(bent_traversal,1,figNum);
+bandPieces = findobj(fh,'Type','patch');
+bandCorners = unique(round(vertcat(bandPieces.Vertices),6),'rows');
+assert(length(bandCorners(:,1))==8); % two corners beside each of the 4 points
+assert(all(ismember([0 1; 0 -1; 34 30; 36 30],bandCorners(:,1:2),'rows')));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

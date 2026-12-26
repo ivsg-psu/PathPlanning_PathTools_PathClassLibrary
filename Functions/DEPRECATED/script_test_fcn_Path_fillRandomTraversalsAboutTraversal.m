@@ -8,6 +8,8 @@
 % - cleared up function calls for traversals vs paths
 % 2021_01_09
 % - cleared up a few function names in the script
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 and 90002
 close all
 
 
@@ -823,6 +825,7 @@ assert(isequal(size(random_traversals.traversal{1}.X),[11 1]));
 % Before the 2026_12_26 fix, offsets near the ends moved points along the
 % reference, which gave a hook there. Beside a straight one along X, sideways
 % offsets leave X unchanged.
+straight_traversal = fcn_Path_convertPathToTraversalStructure([(0:10:100)' zeros(11,1)],-1);
 random_traversals = fcn_Path_fillRandomTraversalsAboutTraversal(straight_traversal,1,5,[],0);
 for ith_traversal = 1:5
     assert(max(abs(random_traversals.traversal{ith_traversal}.X - straight_traversal.X))<1E-10);

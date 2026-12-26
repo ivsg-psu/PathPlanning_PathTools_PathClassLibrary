@@ -1,6 +1,6 @@
 # Demo: describe points by station and offset, and back
 
-*Script `DemoScripts/script_demo_Path_stationCoordinates.m`; it shows `fcn_Path_convertXY2St` and `fcn_Path_convertSt2XY`. Menu option 2 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_stationCoordinates.m`; it shows `fcn_Path_convertXY2St` and `fcn_Path_convertSt2XY`. Menu option 2 of `script_demo_Path`.*
 
 ## How to run it
 

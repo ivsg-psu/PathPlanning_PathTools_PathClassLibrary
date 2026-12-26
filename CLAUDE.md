@@ -17,7 +17,7 @@
 
 ## Purpose
 A MATLAB library of functions for paths: 2D (some 3D) lists of points that vehicles follow. It finds intersections, projections, offsets, nearest points, averages of several paths, and converts between XY and station coordinates. It is one of the first and most used libraries of the Intelligent Vehicles and Systems Group (from README.md, "About The Project").
-State: released code. In 2025-2026 the "traversal" functions were deprecated in favour of ones that take plain paths; the README still describes mostly the old ones (from Documentation_Path_ReleaseNotes.md). The repo follows IVSG template v1.10 since 2026-12-25 (W009).
+State: released code. In 2025-2026 the "traversal" functions were deprecated in favour of ones that take plain paths (from Documentation_Path_ReleaseNotes.md). The repo follows IVSG template v1.10 since 2026-12-25 (W009).
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -28,13 +28,13 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 ## Commands
 - Demo: `script_demo_Path` from the repo root. It installs DebugTools from GitHub, then opens the demo menu; read the Gotchas first. Hidden, with its menu answered in advance: `setenv('MATLABFLAG_PATH_DEMO_MENU_RESPONSES','1|2|q')` before it.
 - One function's test: `script_test_<function name>`, after the demo has set the MATLAB path (from README.md, "General Usage"; every function in `Functions/` has one).
-- Full test suite, before a release: the demo's section "Check if repo is ready for release", switched off by `if 1==0`. It was not run here.
+- Full test suite, before a release: the demo's section "Check if repo is ready for release", switched off by `if 1==0`. It takes about 4 minutes, and runs each test section by itself (work_queue.md, Item notes).
 - No rebuild or batch command.
 
 ## Layout (only what differs from the profile's standard)
 - `Functions/DEPRECATED/`: 14 older functions and their tests. Still on the MATLAB path, and still needed (see Gotchas).
 - `OLD_CODE_TO_ADD/`: code from earlier projects, not on the path; some is meant to be brought in (from script_demo_Path.m, TO-DO list).
-- `DemoScripts/`: the demos of the menu, one topic each, explained in `Documents/Documentation_Path_DemoExplanation_<topic>.md`. Drafts until Sean has seen them (T001).
+- `DemoScripts/`: the demos of the menu, one topic each, explained in `Documents/Documentation_Path_DemoExplanation_<topic>.md`.
 - `Examples/`: the old main demo's examples, word for word (`script_demo_Path_walkthrough`), and a demo of `fcn_Path_findSensorHitOnWall`.
 - `Data/`: five `.mat` files that three test scripts load, for `cleanPathFromForwardBackwardJogs`, `equalizePathLengths` and `findAveragePath`.
 - `Utilities/`: downloaded dependencies, git-ignored, never edited here (from .gitignore:35).
@@ -47,9 +47,10 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 
 ## Conventions for this repo
 - Units: meters for X, Y and station (from fcn_Path_findAveragePath.m:42, README.md "Definition of Station"); angles in radians (from fcn_Path_calcYawFromPathSegments.m:38).
-- Axes: x east, y north, z up in the plot labels of `fcn_Path_addElevationToPath.m:222-224`; UNCONFIRMED for the rest of the library (Q002).
+- Axes: x east, y north, z up, for the whole library (Sean, D007).
 - Sign: a distance to the left of the direction of travel is positive (from fcn_Path_findOrthogonalHitFromPathToPath.m:12-17, fcn_Path_fillOffsetPathsAboutPath.m:22-23).
 - The last optional input is the figure number: `[]` means no plot, `-1` means fast mode with no input checks and no plots. It counts only when every optional input is given (from fcn_Path_cleanPathFromForwardBackwardJogs.m:77-79, 142).
+- The four thesis functions for forks (`fcn_Path_branchingPointOfPaths`, `obtainPVIPs`, `calculateDecisionPoint`, `calculatePathOffsets`) keep their thesis names (D008), and take their options by name (`FigNum=1`), as the current template asks of new functions.
 - Input checks and debug output are switched for the whole library by the environment variables `MATLABFLAG_PATH_FLAG_CHECK_INPUTS` and `MATLABFLAG_PATH_FLAG_DO_DEBUG` (from script_demo_Path.m, "Set environment flags").
 
 ## Related repos
@@ -75,4 +76,4 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 - A call with fewer than all optional inputs reads a figure number as the option in that place. Give `[]` for the options before it (from fcn_Path_cleanPathFromForwardBackwardJogs.m:128-149).
 - A test script wrapped in `if 1==0` passes without running anything; it once hid a function that did not run (B002).
 - With `flag_rounding_type = 4`, a point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; not with `HeightMatching='full3D'` (from fcn_Path_snapPointToPathViaVectors.m, header).
-- The README describes mostly the older traversal functions; check the function headers for the current ones.
+- The README's chapter "Path Functions" describes the current functions; the chapters after it describe mostly the older traversal functions.

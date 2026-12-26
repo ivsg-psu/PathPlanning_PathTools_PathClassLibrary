@@ -30,13 +30,15 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Release PathClass_v2026_12_26: see Documentation_Path_ReleaseNotes.md
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Release PathClass_v2026_12_26b: see Documentation_Path_ReleaseNotes.md
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
 % - look at script_main_laneChange.m. Can clean this up by taking Guangwei's
-%    functions and adding them into these functions too
-% - add a function to find where paths diverage, based on user-defined 
-%    metric (e.g. a lane width)
+%    functions and adding them into these functions too (the four functions
+%    for forks were added on 2026_12_26; the lane-change method itself was not)
 % - add a function that finds where intersections and lange changes occur
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path
@@ -189,6 +191,7 @@ demoList = {
 	'script_demo_Path_offsetPaths',        'Offset a path sideways, and remove the loops',         'about 15 s';
 	'script_demo_Path_averagePath',        'Average several drives of the same route',             'about 25 s';
 	'script_demo_Path_bridge3D',           'Snap to the right level at a bridge (3D paths)',       'about 15 s';
+	'script_demo_Path_decisionPoint',      'Where a driver must choose between two routes',        'about 25 s';
 	};
 
 if flagShowDemoMenu
