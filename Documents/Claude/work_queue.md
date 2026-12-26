@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q018 · S001 · W016 · D009 · T004 · B008 · L002 · R001
+Next IDs: Q018 · S001 · W017 · D009 · T004 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,24 +16,24 @@ Next IDs: Q018 · S001 · W016 · D009 · T004 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 06:08*
+*As of: 2026-12-26 06:22*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The thesis functions for forks agree with the thesis
-- **Status:** Waiting
+### #1 Look for the thesis data on forks (minor)
+- **Status:** Someday
 - **Goal:** G1
-- **What:** T002: compare the decision points of the new functions with numbers or figures printed in the thesis.
-- **Why:** the new functions match the thesis code on made-up forks; real drives were not checked, since the thesis data are not in this repo.
-- **How:** `Documents/Documentation_PathClassLibrary_laneChange.md`, "Review now".
-- **Then:** Claude adds a real fork to the tests, or explains the difference.
+- **What:** look for the drives behind the student thesis, and compare one real fork's decision point with the thesis.
+- **Why:** the four thesis functions match the thesis code on made-up forks only. No thesis data are available at present (Sean, 2026-12-26 6:22 AM).
+- **How:** needed are the two average routes of one fork, their standard deviations, and the thesis's decision point for it. Run `fcn_Path_calculateDecisionPoint` with `SearchDistance=30`, which is closest to the thesis. The scripts in `OLD_CODE_TO_ADD` load `MappingVan_DecisionMaking_03132020.mat` and `IntersectionGPSData.mat`; neither is in this repo.
+- **Then:** Claude adds the fork to the tests, or explains the difference.
 - **Next by:** Sean
-- **Next:** T002
-- **Sean's part:** Medium: find the two routes of one fork, with a known decision point
-- **Duration:** Sean 20 min, Claude 20 min
-- **Can start:** now
-- **Waits on:** T002
-- **As of:** 2026-12-26 05:35
-- **ID:** W014
+- **Next:** if the data turn up, tell Claude where they are
+- **Sean's part:** Light
+- **Duration:** Claude 20 min
+- **Can start:** when the data are found
+- **Waits on:** the thesis data
+- **As of:** 2026-12-26 06:22
+- **ID:** W016
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -43,7 +43,7 @@ Next IDs: Q018 · S001 · W016 · D009 · T004 · B008 · L002 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T002** (W014): does the decision point of a real fork match the thesis? Needed: the two average routes of one fork with their standard deviations, and the thesis's decision point for it. Then run `fcn_Path_calculateDecisionPoint(path_1, sigma_1, path_2, sigma_2, FigNum=1)`; `SearchDistance=30` is closest to the thesis. A code test cannot do this: the thesis data are not in this repo.
+- (none)
 
 ### Set aside for Sean
 - (none)
@@ -71,7 +71,7 @@ Next IDs: Q018 · S001 · W016 · D009 · T004 · B008 · L002 · R001
 
 ## Finished (newest first)
 - 2026-12-26 W015: demo 8, the decision point between two routes; Sean passed it (T003, 6:08 AM: "Pass").
-- 2026-12-26 W014, first part: the four thesis functions for forks are in the library, with tests and README sections (D008). Open: T002.
+- 2026-12-26 W014: the four thesis functions for forks are in the library, with tests and README sections (D008). T002, a comparison with the thesis data, was removed by Sean: no data at present; it is now the someday item W016.
 - 2026-12-26 W013: the variance band is drawn at its full width at both ends (B007; Q014 A, Sean, 4:36 AM). It reaches other repos with the next release.
 - 2026-12-26 W012: the README has a chapter on the path functions, with a checked example of each; 19 wrong picture captions corrected.
 - 2026-12-26 The template's release check was run for the first time (see Item notes), and the old lane-change code is summarized in `Documents/Documentation_PathClassLibrary_laneChange.md`.
