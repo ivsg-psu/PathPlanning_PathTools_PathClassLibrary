@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
+Next IDs: Q014 · S001 · W012 · D008 · T002 · B007 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 04:14*
+*As of: 2026-12-26 04:19*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 *(no open cards)*
@@ -25,9 +25,7 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q002:** Which axes does PathClassLibrary use? The code says x east, y north, z up only in the plot labels of `fcn_Path_addElevationToPath.m`. (A) East, north, up for the whole library: the UNCONFIRMED mark in `CLAUDE.md` comes off. (B) Any flat XY frame, chosen by the caller: `CLAUDE.md` says so. (C) Another frame: Sean names it.
-- **Q011:** Claude used (A) on 2026-12-26, since Sean wants no known bugs in the release; Sean can still choose otherwise. Should `fcn_Path_findAveragePath` return real values for closestXs, closestYs and closestDistances? They were always zero, although its header promises each path's distance from the average. (W010) (A) Yes, looking up to 10 m to each side, the radius the averaging demo uses. (B) Yes, with another radius: Sean gives it. (C) No: the header is changed to say they are not calculated.
-- **Q004:** What should happen to the folder `OLD_CODE_TO_ADD` in PathClassLibrary? It holds code from earlier projects; the to-do list wants to bring in the lane-change functions from it. (A) Keep it as it is until those functions are brought in. (B) Bring in the lane-change functions now: Claude makes a card for it. (C) Remove it from the repo: Sean approves the removal; git history keeps the files.
+- (none; Q002, Q004 and Q011 were answered on 2026-12-26, D007)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*

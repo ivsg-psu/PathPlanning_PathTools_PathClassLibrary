@@ -47,7 +47,7 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 
 ## Conventions for this repo
 - Units: meters for X, Y and station (from fcn_Path_findAveragePath.m:42, README.md "Definition of Station"); angles in radians (from fcn_Path_calcYawFromPathSegments.m:38).
-- Axes: x east, y north, z up in the plot labels of `fcn_Path_addElevationToPath.m:222-224`; UNCONFIRMED for the rest of the library (Q002).
+- Axes: x east, y north, z up, for the whole library (Sean, D007).
 - Sign: a distance to the left of the direction of travel is positive (from fcn_Path_findOrthogonalHitFromPathToPath.m:12-17, fcn_Path_fillOffsetPathsAboutPath.m:22-23).
 - The last optional input is the figure number: `[]` means no plot, `-1` means fast mode with no input checks and no plots. It counts only when every optional input is given (from fcn_Path_cleanPathFromForwardBackwardJogs.m:77-79, 142).
 - Input checks and debug output are switched for the whole library by the environment variables `MATLABFLAG_PATH_FLAG_CHECK_INPUTS` and `MATLABFLAG_PATH_FLAG_DO_DEBUG` (from script_demo_Path.m, "Set environment flags").

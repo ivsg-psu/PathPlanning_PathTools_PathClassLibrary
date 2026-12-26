@@ -46,3 +46,10 @@ Random paths, spatial_smoothness: "Correct the header". The paths keep looking a
 Hooks at the start and end of random paths: "Yes, ends go sideways".  ← Q013
 Why: not given.
 Affects: W011; fcn_Path_fillRandomPathsAboutPath and fcn_Path_fillRandomTraversalsAboutTraversal.
+
+## D007 · 2026-12-26, between 4:17 and 4:19 AM ET · Sean Brennan (clicked in this repo's chat)
+Axes of the whole library: "East, north, up" (x east, y north, z up).  ← Q002
+How far fcn_Path_findAveragePath looks to each side for the closest points: "10 m", as released in PathClass_v2026_12_26.  ← Q011
+OLD_CODE_TO_ADD: "Keep for now", until the lane-change functions are brought in.  ← Q004
+Why: not given.
+Affects: CLAUDE.md (Conventions); no code.

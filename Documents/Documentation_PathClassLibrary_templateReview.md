@@ -87,4 +87,4 @@ All hidden, in a separate MATLAB R2025b, on 2026-12-25:
 - No existing function changes its name, inputs or outputs.
 - `dependencies.json` keeps DebugTools: almost every function uses its input checks. Replacing about 60 functions' checks is a separate job.
 - The older functions and tests are not restyled. Only the files listed are touched.
-- `OLD_CODE_TO_ADD/`, `Functions/DEPRECATED/` and `Examples/` stay as they are (Q004 is open).
+- `OLD_CODE_TO_ADD/`, `Functions/DEPRECATED/` and `Examples/` stay as they are (Q004 A: kept for now).
