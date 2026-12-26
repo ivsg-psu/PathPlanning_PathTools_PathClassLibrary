@@ -35,6 +35,7 @@
 % (release in progress)
 % - In DemoScripts
 %   % * Sean reviewed the seven demos: they are no longer drafts
+%   % * Added a draft of demo 8, the decision point between two routes
 % - In README.md
 %   % * Added a chapter on the path functions, with an example of each
 %   % * Corrected 19 picture captions that named another function
@@ -206,6 +207,7 @@ demoList = {
 	'script_demo_Path_offsetPaths',        'Offset a path sideways, and remove the loops',         'about 15 s';
 	'script_demo_Path_averagePath',        'Average several drives of the same route',             'about 25 s';
 	'script_demo_Path_bridge3D',           'Snap to the right level at a bridge (3D paths)',       'about 15 s';
+	'script_demo_Path_decisionPoint',      'Where a driver must choose between two routes',        'about 25 s';
 	};
 
 if flagShowDemoMenu

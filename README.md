@@ -1137,7 +1137,7 @@ fprintf(1,'%.1f standard deviations: (%.2f, %.2f)\n', [sigma_multiples([1 2 end]
 
 #### fcn_Path_calculateDecisionPoint
 
-Estimates where a driver must have decided between two routes that split apart. It fits a line to how the PVIPs move as the bands get wider, and follows it back to bands of no width. The result is usually after the first small difference between the routes, and before they are visibly apart. It depends on how much the drives vary, so sigma_1 and sigma_2 should come from real drives.
+Estimates where a driver must have decided between two routes that split apart. It fits a line to how the PVIPs move as the bands get wider, and follows it back to bands of no width. The result is usually after the first small difference between the routes, and before they are visibly apart. It depends on how much the drives vary, so sigma_1 and sigma_2 should come from real drives. Demo 8 shows the method step by step.
 
 ```MATLAB
 X = (0:200)';

@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q018 · S001 · W015 · D009 · T003 · B008 · L002 · R001
+Next IDs: Q018 · S001 · W016 · D009 · T004 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q018 · S001 · W015 · D009 · T003 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 05:35*
+*As of: 2026-12-26 06:04*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The thesis functions for forks agree with the thesis
@@ -35,6 +35,22 @@ Next IDs: Q018 · S001 · W015 · D009 · T003 · B008 · L002 · R001
 - **As of:** 2026-12-26 05:35
 - **ID:** W014
 
+### #2 A demo of the decision point that Sean likes
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** demo 8 of the menu, `script_demo_Path_decisionPoint`, a draft.
+- **Why:** the method has several steps, which are easier to follow drawn than read.
+- **How:** `Documents/Documentation_Path_DemoExplanation_decisionPoint.md`.
+- **Then:** Claude changes it as Sean asks, and takes the "draft" marks off.
+- **Next by:** Sean
+- **Next:** T003
+- **Sean's part:** Light: 2 minutes of watching
+- **Duration:** Claude 15 min for changes
+- **Can start:** now
+- **Waits on:** T003
+- **As of:** 2026-12-26 06:04
+- **ID:** W015
+
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
@@ -43,6 +59,7 @@ Next IDs: Q018 · S001 · W015 · D009 · T003 · B008 · L002 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
+- **T003** (W015): watch demo 8: `script_demo_Path`, then 8. Is the step from the PVIPs to the decision point (panels 5 to 7) clear? Is the stretched Y axis fine? Is the pace right?
 - **T002** (W014): does the decision point of a real fork match the thesis? Needed: the two average routes of one fork with their standard deviations, and the thesis's decision point for it. Then run `fcn_Path_calculateDecisionPoint(path_1, sigma_1, path_2, sigma_2, FigNum=1)`; `SearchDistance=30` is closest to the thesis. A code test cannot do this: the thesis data are not in this repo.
 
 ### Set aside for Sean
