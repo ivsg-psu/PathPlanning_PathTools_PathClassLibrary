@@ -2,6 +2,28 @@
 
 *The full notes of past releases, moved word for word out of the header of `script_demo_Path.m` on 2026-12-25. The demo keeps the notes of the release in progress. At each release, its notes are cut from the demo and pasted here, newest first.*
 
+## PathClass_v2026_12_26b
+
+```
+2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+- In DemoScripts
+  % * Sean reviewed the seven demos: they are no longer drafts
+  % * Added demo 8, the decision point between two routes
+- In README.md
+  % * Added a chapter on the path functions, with an example of each
+  % * Corrected 19 picture captions that named another function
+- In Functions
+  % * Added four functions of an earlier student thesis, for forks between
+  %   % two routes: fcn_Path_branchingPointOfPaths, fcn_Path_obtainPVIPs,
+  %   % fcn_Path_calculateDecisionPoint and fcn_Path_calculatePathOffsets
+  % * Fixed fcn_Path_plotPathXYWithVarianceBands and
+  %   % fcn_Path_plotTraversalXYWithVarianceBands: the band shrank to a
+  %   % point at the start and end of the path
+  % * Each section of the test scripts now also runs by itself
+- In Documents
+  % * Added a summary of the old lane-change code
+```
+
 ## PathClass_v2026_12_26
 
 ```

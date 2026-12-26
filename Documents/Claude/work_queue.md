@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q018 · S001 · W017 · D009 · T004 · B008 · L002 · R001
+Next IDs: Q018 · S001 · W018 · D009 · T004 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,10 +16,26 @@ Next IDs: Q018 · S001 · W017 · D009 · T004 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 06:22*
+*As of: 2026-12-26 06:28*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 Look for the thesis data on forks (minor)
+### #1 The release PathClass_v2026_12_26b
+- **Status:** Waiting
+- **Goal:** G3
+- **What:** the four thesis functions, demo 8, the variance band fix and the README chapter reach other repos.
+- **Why:** other repos install the latest release, not the branch.
+- **How:** checked on the branch before the merge: see Item notes, W017. The notes are in `Documents/Documentation_Path_ReleaseNotes.md`.
+- **Then:** Claude checks that the release is marked Latest.
+- **Next by:** Sean
+- **Next:** merge, then publish the release with the notes Claude posted
+- **Sean's part:** Light: the merge and the release
+- **Duration:** Sean 10 min
+- **Can start:** now
+- **Waits on:** the merge
+- **As of:** 2026-12-26 06:28
+- **ID:** W017
+
+### #2 Look for the thesis data on forks (minor)
 - **Status:** Someday
 - **Goal:** G1
 - **What:** look for the drives behind the student thesis, and compare one real fork's decision point with the thesis.
@@ -67,7 +83,8 @@ Next IDs: Q018 · S001 · W017 · D009 · T004 · B008 · L002 · R001
 - **B007 (closed 2026-12-26) The variance band shrank to a point at both ends of a path.** Found by Claude in a picture for the README; it is in the release `PathClass_v2026_12_26`. Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Cause: `flag_rounding_type = 4`, whose vectors at the two ends point along the path. Fix: the sideways vectors of the first and last segments are used there, also in the older traversal version. Guard: case 90002 of the path version's test, case 90001 of the traversal version's; both failed before the fix.
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
 - **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 29 examples of the chapter "Path Functions" and compares what they print with the README.
-- **Release check of 2026-12-26** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
+- **W017, checks before the release PathClass_v2026_12_26b** (2026-12-26, 6:24 to 6:28 AM, MATLAB R2025b, DebugTools_2026_12_24): the release check passed, 925 of 925 test sections, no warnings about dependencies or history; the tests in `DEPRECATED/`, which it skips, 169 of 169 sections; all 29 README examples. Clean install: the tracked files copied into an empty folder, DebugTools installed from GitHub, demos 2 and 8 played from the menu. Template v1.10 is the current one (read on GitHub). No known bugs. Not checked: real drives for the four thesis functions, other MATLAB releases, Mac and Linux.
+- **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
 - 2026-12-26 W015: demo 8, the decision point between two routes; Sean passed it (T003, 6:08 AM: "Pass").
