@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
+Next IDs: Q018 · S001 · W015 · D009 · T003 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,20 +16,34 @@ Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 04:47*
+*As of: 2026-12-26 05:35*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-*(no open cards; a card for the lane-change functions follows from Q015)*
+### #1 The thesis functions for forks agree with the thesis
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** T002: compare the decision points of the new functions with numbers or figures printed in the thesis.
+- **Why:** the new functions match the thesis code on made-up forks; real drives were not checked, since the thesis data are not in this repo.
+- **How:** `Documents/Documentation_PathClassLibrary_laneChange.md`, "Review now".
+- **Then:** Claude adds a real fork to the tests, or explains the difference.
+- **Next by:** Sean
+- **Next:** T002
+- **Sean's part:** Medium: find the two routes of one fork, with a known decision point
+- **Duration:** Sean 20 min, Claude 20 min
+- **Can start:** now
+- **Waits on:** T002
+- **As of:** 2026-12-26 05:35
+- **ID:** W014
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q015:** Which lane-change functions should Claude write from the old code? The summary is `Documents/Documentation_PathClassLibrary_laneChange.md`. (A) Two new ones, for plain paths: lane-change zones and lane positions from several drives; and where two paths diverge. Claude first writes a plan for Sean. (B) Only where two paths diverge. (C) None for now.
+- (none; Q015 to Q017 were answered on 2026-12-26, D008)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- (none)
+- **T002** (W014): does the decision point of a real fork match the thesis? Needed: the two average routes of one fork with their standard deviations, and the thesis's decision point for it. Then run `fcn_Path_calculateDecisionPoint(path_1, sigma_1, path_2, sigma_2, FigNum=1)`; `SearchDistance=30` is closest to the thesis. A code test cannot do this: the thesis data are not in this repo.
 
 ### Set aside for Sean
 - (none)
@@ -52,10 +66,11 @@ Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
 - **B006 (closed 2026-12-26) The faults found in the release audit:** causes, fixes and tests in `release_audit.md`. For C05, the header was corrected, by Sean's choice (D006).
 - **B007 (closed 2026-12-26) The variance band shrank to a point at both ends of a path.** Found by Claude in a picture for the README; it is in the release `PathClass_v2026_12_26`. Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Cause: `flag_rounding_type = 4`, whose vectors at the two ends point along the path. Fix: the sideways vectors of the first and last segments are used there, also in the older traversal version. Guard: case 90002 of the path version's test, case 90001 of the traversal version's; both failed before the fix.
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
-- **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 25 examples of the chapter "Path Functions" and compares what they print with the README.
+- **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 29 examples of the chapter "Path Functions" and compares what they print with the README.
 - **Release check of 2026-12-26** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-26 W014, first part: the four thesis functions for forks are in the library, with tests and README sections (D008). Open: T002.
 - 2026-12-26 W013: the variance band is drawn at its full width at both ends (B007; Q014 A, Sean, 4:36 AM). It reaches other repos with the next release.
 - 2026-12-26 W012: the README has a chapter on the path functions, with a checked example of each; 19 wrong picture captions corrected.
 - 2026-12-26 The template's release check was run for the first time (see Item notes), and the old lane-change code is summarized in `Documents/Documentation_PathClassLibrary_laneChange.md`.

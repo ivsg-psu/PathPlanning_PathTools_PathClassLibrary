@@ -1,13 +1,13 @@
 # Handoff — 2026-12-26
-Was doing: after the release PathClass_v2026_12_26: draft marks off the demos (W009), a README chapter on the path functions (W012), the template's release check, and a summary of the old lane-change code (Documents/Documentation_PathClassLibrary_laneChange.md). All done, and B007 (the variance band plot) is fixed (W013).
-Branch: claude/2026-12-26-after-release, from main. Not merged. Two plotting functions changed (B007); the rest is documents, comments and tests.
+Was doing: bringing four functions of a student thesis into the library (W014, D008): fcn_Path_branchingPointOfPaths, fcn_Path_obtainPVIPs, fcn_Path_calculateDecisionPoint, fcn_Path_calculatePathOffsets. Done, with tests, README sections and a comparison with the thesis code: Documents/Documentation_PathClassLibrary_laneChange.md. Earlier on the same branch, after the release PathClass_v2026_12_26: draft marks off the demos, a README chapter on the path functions, and B007 (the variance band plot) fixed.
+Branch: claude/2026-12-26-after-release, from main. Not merged.
 Files touched (uncommitted): see git status
 Running now: nothing
-Next step: after Sean's answer to Q015, write a plan for the lane-change functions.
-Open questions: Q015 (which lane-change functions to write)
-Waiting on the user: the merge of this branch, Q015. The fix of B007 reaches other repos only with a next release.
-Not checked: MATLAB releases other than R2025b, Mac and Linux.
-Gotchas found this session: the release check runs each section of a test script by itself, so a section must set up its own data; running the whole script does not show this. The check skips Functions/DEPRECATED. Look at the pictures: B007 was found in one, and no test checks how a plot looks.
-How it was tested: in Project_PathClassLibrary\scratch: claudeRun_releaseCheck.m runs the release check (4 minutes); sectionTests.m runs chosen test scripts section by section; claudeRun_readme.m checks the README's examples; claudeRun_part1.m to part3.m run the full suite in three hidden MATLABs at the same time.
+Next step: Sean merges; then T002, a comparison with a real fork from the thesis. The lane-change method itself is still only a script in OLD_CODE_TO_ADD.
+Open questions: none
+Waiting on the user: the merge of this branch, T002. The new functions and the fix of B007 reach other repos only with a next release.
+Not checked: real drives; MATLAB releases other than R2025b, Mac and Linux.
+Gotchas found this session: the release check runs each section of a test script by itself, so a section must set up its own data. The check skips Functions/DEPRECATED. Look at the pictures: B007 was found in one, and no test checks how a plot looks.
+How it was tested: in Project_PathClassLibrary\scratch: claudeRun_forks.m runs the thesis code and a draft of the new code on seven forks; claudeRun_forkTests.m runs the tests of the four functions section by section; claudeRun_readme.m checks the README's examples; claudeRun_part1.m to part3.m run the full suite in three hidden MATLABs; claudeRun_releaseCheck.m runs the release check (4 minutes).
 Commit message ready: none
 Context not carried over: none

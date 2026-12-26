@@ -1,17 +1,34 @@
 # The lane-change code in OLD_CODE_TO_ADD: what it does, and what is worth keeping
 
-*For Sean Brennan. Written by Claude, 2026-12-26, from reading the code; nothing was run. The data files the scripts load were not found in this repo, so no copy can run as it is.*
+*For Sean Brennan. Written by Claude, 2026-12-26. Sections 1 to 3 come from reading the code; the four fork functions were also run, on made-up forks. The data files the scripts load were not found in this repo, so no script can run as it is.*
 
 ## Review now
 
-1. **The lane-change method is not in a function.** It is written out inside `OLD_CODE_TO_ADD/Code/script_main_laneChange.m`, lines 354 to 494. Section 1 gives its inputs and outputs as if it were one.
-2. **Most of the functions beside it solve another problem:** where two routes fork, and where a driver decides between them (section 2).
-3. **Claude's suggestion:** write two new functions that take plain paths, and leave the old code where it is.
-   - 3.1 Find lane-change zones and lane positions from several drives (from the script, section 1).
-   - 3.2 Find where two paths diverge (from `fcn_branchingPointOfPaths`, section 2). The to-do list in `script_demo_Path.m` asks for both.
-   - 3.3 Perhaps later: the decision point at a fork (section 2).
+**The four fork functions of the thesis are in the library, with their thesis names** (Sean, 2026-12-26: "let's try to keep the 4 functions, even if 2 of them are essentially shells around calls to existing code"):
 
-The weakest point of 3.1: its limits (section 1, step 3) were tuned on one test track. Drives with known lane changes are needed to show that it works elsewhere.
+| Thesis | Library | What it is now |
+|---|---|---|
+| `fcn_calculatePathOffsets` | `fcn_Path_calculatePathOffsets` | a shell around `fcn_Path_findOrthogonalPathVectorsAtStations` |
+| `fcn_branchingPointOfPaths` | `fcn_Path_branchingPointOfPaths` | rewritten, on top of `fcn_Path_snapPointToPathViaVectors` |
+| `fcn_obtainPVIPs` | `fcn_Path_obtainPVIPs` | rewritten, on top of the two above and `fcn_Path_findIntersectionsBetweenPaths` |
+| `fcn_calculateDecisionPoint` | `fcn_Path_calculateDecisionPoint` | the same method, on top of `fcn_Path_obtainPVIPs` |
+
+They take paths (Q016 A), and each has a section in the README and a test script.
+
+**Compared with the thesis code,** on forks whose answer is known (path 1 straight, path 2 leaving on an arc of radius 200 m, standard deviation 0.5 m):
+1. **Decision point:** 13.73 m after the split with the thesis code, 13.8 m with the library.
+2. **Branching point:** 24.4 m after the split instead of 29.9 m: exactly where the gap is 1.5 m (Q017 A). The thesis code checked every 10th point only.
+3. **Forks that now work:** the thesis code gave an answer for 2 of 7 test forks. It stopped with an error when path 1 ran exactly east or west, when path 2 left to the right, and when the paths were swapped. The library gives the right answer for all 7.
+4. **Anywhere on the map:** the thesis code measures from X = 1053 m. With both paths moved 3000 m west, its decision point was 6.6 km off. The library's moves with the paths.
+
+**What a reader of the thesis will see differently**
+- PVIPs are looked for up to 100 m along the paths from a fork, not 30 m; this can add PVIPs, and so move a decision point, where routes split gently. `SearchDistance=30` comes closer to the thesis.
+- The number of forks is found, not given.
+- The circle in the plot has the radius the thesis circle had for 1 standard deviation. The thesis also drew circles for 0.5, 1.5 and 2.
+
+**Not checked:** real drives. The thesis data are not in this repo, so the numbers printed in the thesis were not compared. Two real routes with known results would settle it.
+
+**Not brought in:** the lane-change method itself (section 1). It is not in a function: it is written out inside `OLD_CODE_TO_ADD/Code/script_main_laneChange.m`, lines 354 to 494. Its limits (section 1, step 3) are fixed numbers, so drives with known lane changes are needed to show that it works elsewhere.
 
 ## 1. The lane-change method (inline in the script)
 
@@ -46,7 +63,9 @@ The weakest point of 3.1: its limits (section 1, step 3) were tuned on one test 
 
 **Use:** two routes share a road and then split, for example at an intersection. Where do they split, and where must a driver (or an automated vehicle) have decided?
 
-| Function | Inputs | Outputs | Problems | Same thing in `Functions/` now |
+*This table describes the thesis code, as it was before the library versions were written.*
+
+| Function | Inputs | Outputs | Problems | Same thing in `Functions/` before 2026-12-26 |
 |---|---|---|---|---|
 | `fcn_branchingPointOfPaths` | `x1`, `y1`, `x2`, `y2`: two paths, columns, m | `x_branch`, `y_branch`: the points where they split, m | Limits are fixed in the code: a gap over 1.5 m that keeps growing for 10 points; splits at least 100 m apart. With three or more splits it compares with all earlier ones at once | nothing |
 | `fcn_findIntersectionsOfPaths` | the same | where the paths cross, m | needs the Mapping Toolbox | `fcn_Path_findIntersectionsBetweenPaths` |

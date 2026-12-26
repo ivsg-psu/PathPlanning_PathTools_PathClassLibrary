@@ -39,6 +39,9 @@
 %   % * Added a chapter on the path functions, with an example of each
 %   % * Corrected 19 picture captions that named another function
 % - In Functions
+%   % * Added four functions of an earlier student thesis, for forks between
+%   %   % two routes: fcn_Path_branchingPointOfPaths, fcn_Path_obtainPVIPs,
+%   %   % fcn_Path_calculateDecisionPoint and fcn_Path_calculatePathOffsets
 %   % * Fixed fcn_Path_plotPathXYWithVarianceBands and
 %   %   % fcn_Path_plotTraversalXYWithVarianceBands: the band shrank to a
 %   %   % point at the start and end of the path
@@ -49,9 +52,8 @@
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
 % - look at script_main_laneChange.m. Can clean this up by taking Guangwei's
-%    functions and adding them into these functions too
-% - add a function to find where paths diverage, based on user-defined 
-%    metric (e.g. a lane width)
+%    functions and adding them into these functions too (the four functions
+%    for forks were added on 2026_12_26; the lane-change method itself was not)
 % - add a function that finds where intersections and lange changes occur
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path

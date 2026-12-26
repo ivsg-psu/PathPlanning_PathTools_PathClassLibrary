@@ -77,6 +77,10 @@ This repo supports mathematical operations for paths and trajectories.
             <li><a href="#fcn_path_findaveragepath">fcn_Path_findAveragePath - finds the average of several paths.</a></li>
             <li><a href="#fcn_path_findcenterlinevotefrompathtopath">fcn_Path_findCenterlineVoteFromPathToPath - finds the points halfway from one path to another.</a></li>
             <li><a href="#fcn_path_calculatetransitioncurves">fcn_Path_calculateTransitionCurves - joins two crossing paths with an arc.</a></li>
+            <li><a href="#fcn_path_calculatepathoffsets">fcn_Path_calculatePathOffsets - finds the edges of a band around a path that can change in width.</a></li>
+            <li><a href="#fcn_path_branchingpointofpaths">fcn_Path_branchingPointOfPaths - finds where two paths split apart.</a></li>
+            <li><a href="#fcn_path_obtainpvips">fcn_Path_obtainPVIPs - finds where the bands around two routes stop overlapping.</a></li>
+            <li><a href="#fcn_path_calculatedecisionpoint">fcn_Path_calculateDecisionPoint - estimates where a driver must have decided between two routes.</a></li>
             <li><a href="#fcn_path_convertpera2perb">fcn_Path_convertPerA2PerB - converts a fraction along one vector into a fraction along another.</a></li>
           </ul>
         <li><a href="#basic-getting-started-functions">Basic Getting Started Functions</li>
@@ -469,7 +473,7 @@ These functions take plain paths: N x 2 lists of [X Y] points, or N x 3 lists of
 Every example below can be copied into MATLAB and run by itself, after script_demo_Path has set up the MATLAB path once. In all of these functions:
 
 * Inputs in parentheses are optional. To skip one, give [] in its place.
-* The last input is a figure number. If it is given, the result is plotted. If it is left out or [], there is no plot. If it is -1, the function runs in its fastest mode, with no input checks and no plot.
+* The last input is a figure number. If it is given, the result is plotted. If it is left out or [], there is no plot. If it is -1, the function runs in its fastest mode, with no input checks and no plot. (The newest functions take it, and their other optional inputs, by name: FigNum=1.)
 * A distance to the left of the direction of travel is positive, and to the right is negative.
 
 The older functions and their replacements:
@@ -1053,6 +1057,108 @@ The arc runs from (20.00, 0.00) to (30.00, 10.00)
 <pre align="center">
   <img src=".\Images\fcn_Path_calculateTransitionCurves.png" alt="fcn_Path_calculateTransitionCurves picture" width="500">
   <figcaption>The arc (red) leaves the first path (green) and joins the second (blue).</figcaption>
+</pre>
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
+#### fcn_Path_calculatePathOffsets
+
+The next four functions come from an earlier student thesis on where drivers decide between two routes, and keep their names from it. Their optional inputs are given by name, such as FigNum=1.
+
+This one finds the left and right edges of the band around a path, a given number of standard deviations to each side. The standard deviation can be different at each point. (For the same distance everywhere, use [fcn_Path_fillOffsetPathsAboutPath](#fcn_path_filloffsetpathsaboutpath).)
+
+```MATLAB
+path  = [0 0; 10 0; 20 0];
+sigma = [1; 2; 3]; % standard deviation at each point, meters
+[path_left, path_right] = fcn_Path_calculatePathOffsets(path, sigma, SigmaMultiple=2);
+fprintf(1,'Left: (%.2f, %.2f)  right: (%.2f, %.2f)\n', [path_left, path_right]');
+```
+
+```text
+Left: (0.00, 2.00)  right: (0.00, -2.00)
+Left: (10.00, 4.00)  right: (10.00, -4.00)
+Left: (20.00, 6.00)  right: (20.00, -6.00)
+```
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
+#### fcn_Path_branchingPointOfPaths
+
+Finds where two paths that run together split apart: where the gap between them grows past a limit (1.5 meters unless GapLimit is given), and the paths then really separate. There can be several such places.
+
+```MATLAB
+X = (0:200)';
+path_1 = [X, 0*X];                    % goes straight on
+path_2 = [X, max(X-100,0).^2/400];    % leaves it to the left, after X = 100
+[branching_points, stations_1] = fcn_Path_branchingPointOfPaths(path_1, path_2);
+fprintf(1,'The paths split at (%.2f, %.2f), station %.2f of path 1\n', branching_points, stations_1);
+```
+
+```text
+The paths split at (124.49, 0.74), station 124.58 of path 1
+```
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
+#### fcn_Path_obtainPVIPs
+
+Finds the Path Variance Intersection Points (PVIPs) of two routes that split apart. Each route is the average of many drives, with a band around it that shows how much the drives vary. A PVIP is where the two bands stop overlapping. Wider bands stop overlapping later, so there is one PVIP for each width: 0.5, 1, ... 5 standard deviations.
+
+```MATLAB
+X = (0:200)';
+path_1 = [X, 0*X];
+path_2 = [X, max(X-100,0).^2/400];
+sigma_1 = 0.5; % the drives' standard deviation about each route, meters
+sigma_2 = 0.5;
+[PVIPs, ~, sigma_multiples] = fcn_Path_obtainPVIPs(path_1, sigma_1, path_2, sigma_2, FigNum=110);
+fprintf(1,'%.1f standard deviations: (%.2f, %.2f)\n', [sigma_multiples([1 2 end]), PVIPs([1 2 end],:)]');
+```
+
+```text
+0.5 standard deviations: (114.15, 0.25)
+1.0 standard deviations: (120.02, 0.50)
+5.0 standard deviations: (144.99, 2.50)
+```
+
+<pre align="center">
+  <img src=".\Images\fcn_Path_obtainPVIPs.png" alt="fcn_Path_obtainPVIPs picture" width="500">
+  <figcaption>The edges of the bands (thin lines), and where they cross: the PVIPs.</figcaption>
+</pre>
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
+#### fcn_Path_calculateDecisionPoint
+
+Estimates where a driver must have decided between two routes that split apart. It fits a line to how the PVIPs move as the bands get wider, and follows it back to bands of no width. The result is usually after the first small difference between the routes, and before they are visibly apart. It depends on how much the drives vary, so sigma_1 and sigma_2 should come from real drives.
+
+```MATLAB
+X = (0:200)';
+path_1 = [X, 0*X];
+path_2 = [X, max(X-100,0).^2/400];
+sigma_1 = 0.5;
+sigma_2 = 0.5;
+[decision_points, meters_per_sigma, branching_points] = ...
+    fcn_Path_calculateDecisionPoint(path_1, sigma_1, path_2, sigma_2, FigNum=111);
+fprintf(1,'Decision point:  (%.2f, %.2f)\n', decision_points);
+fprintf(1,'Branching point: (%.2f, %.2f)\n', branching_points);
+```
+
+```text
+Decision point:  (113.73, 0.00)
+Branching point: (124.49, 0.74)
+```
+
+<pre align="center">
+  <img src=".\Images\fcn_Path_calculateDecisionPoint.png" alt="fcn_Path_calculateDecisionPoint picture" width="500">
+  <figcaption>The decision point (star) is found from the PVIPs. The circle shows how far the PVIPs move for each standard deviation.</figcaption>
 </pre>
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
