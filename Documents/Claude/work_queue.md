@@ -16,11 +16,11 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 00:32*
+*As of: 2026-12-26 04:14*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The repo follows IVSG template v1.10, with demos Sean likes
-*Merged as a draft (pull request 6). Sean's comments of 2026-12-25 and 2026-12-26 are done on branch `claude/2026-12-25-demo-review`.*
+*Merged and released (pull requests 6 and 7, `PathClass_v2026_12_26`), with Sean's comments of 2026-12-25 and 2026-12-26 done. The demos are still marked as drafts.*
 - **Status:** Waiting
 - **Goal:** G2
 - **What:** the new main demo with its menu, seven draft demos, one explanation file for each, and the corrected README.
@@ -29,29 +29,12 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 - **Then:** Claude changes the demos as Sean asks and takes the "draft" marks off.
 - **Next by:** Sean
 - **Next:** T001c: watch the changed panels of demos 1, 2 and 7, and the new demo 4
-- **Sean's part:** Light: 5 minutes of watching, then the merge
+- **Sean's part:** Light: 5 minutes of watching, then say whether the "draft" marks come off
 - **Duration:** Claude 30 min for changes, Sean 10 min
 - **Can start:** now
-- **Waits on:** T001c and the merge
-- **As of:** 2026-12-26 00:32
+- **Waits on:** T001c
+- **As of:** 2026-12-26 04:14
 - **ID:** W009
-
-### #2 A release without known bugs
-*Sean, 2026-12-25 11:58 PM: "avoid any known bugs in any release", right after the next merge.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** all functions were checked, and the faults found are fixed with tests (B005, B006). No known bug is open. The release notes are moved for `PathClass_v2026_12_26`.
-- **Why:** other repos get the fixes only from a release.
-- **How:** everything found, and what was done: `Documents/Claude/release_audit.md`.
-- **Then:** after the merge, Sean publishes the release with the notes Claude gives.
-- **Next by:** Sean
-- **Next:** merge, then publish the release
-- **Sean's part:** Light: the merge and the release
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **Waits on:** the merge
-- **As of:** 2026-12-26 01:14
-- **ID:** W011
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -67,7 +50,6 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 
 ### Set aside for Sean
 *Steps that unattended work did not take, 2026-12-25.*
-- A release: other repos get the fixes merged on 2026-12-25 (pull request 6) only from a release.
 - `Utilities/GPSClass_v2023_06_29` is no longer used. It is git-ignored and listed in `Project_PathClassLibrary\delete_ready.txt`.
 
 ## Bugs (open)
@@ -90,6 +72,7 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 - **W003, what stays open in the README:** the newer path functions have no sections of their own, only a note that names the replacements.
 
 ## Finished (newest first)
+- 2026-12-26 W011: all functions checked, the faults found fixed (B005, B006, `release_audit.md`); merged by Sean as pull request 7 and released as `PathClass_v2026_12_26`.
 - 2026-12-26 W010: the averaging function returns real distances (B005; Q011 option A, used by Claude).
 - 2026-12-25 W008: cutting a path exactly at a corner works (B004: the figure number was given in place of the rounding option; guard: case 90001 of its test).
 - 2026-12-25 W007: 3D paths work in snapping and in both St conversions, with a choice of how height counts (D004, B003).
