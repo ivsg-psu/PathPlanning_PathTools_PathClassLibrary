@@ -1,6 +1,6 @@
 # Demo: where a driver must choose between two routes
 
-*Script `DemoScripts/script_demo_Path_decisionPoint.m`; it shows `fcn_Path_branchingPointOfPaths`, `fcn_Path_obtainPVIPs` and `fcn_Path_calculateDecisionPoint`. Menu option 8 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_decisionPoint.m`; it shows `fcn_Path_branchingPointOfPaths`, `fcn_Path_obtainPVIPs` and `fcn_Path_calculateDecisionPoint`. Menu option 8 of `script_demo_Path`.*
 
 ## How to run it
 

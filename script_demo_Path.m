@@ -35,7 +35,7 @@
 % (release in progress)
 % - In DemoScripts
 %   % * Sean reviewed the seven demos: they are no longer drafts
-%   % * Added a draft of demo 8, the decision point between two routes
+%   % * Added demo 8, the decision point between two routes
 % - In README.md
 %   % * Added a chapter on the path functions, with an example of each
 %   % * Corrected 19 picture captions that named another function

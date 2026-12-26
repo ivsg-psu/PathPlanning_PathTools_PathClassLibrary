@@ -2,8 +2,6 @@
 % Demo: two routes share a road and then split. Find where they split, and
 % where a driver must have decided between them, from several drives of each.
 %
-% DRAFT, 2026_12_26: not yet seen by Sean.
-%
 % How to run: first run script_demo_Path from the repo root (it puts this
 % repo's folders on the path), then either choose this demo from its menu,
 % or type:
@@ -25,11 +23,11 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
+% - Reviewed by Sean: no longer a draft
 
 % TO-DO:
 %
-% 2026_12_26 by Sean Brennan, sbrennan@psu.edu
-% - Sean to review this draft
+% (none)
 
 
 %% Settings for this demo
