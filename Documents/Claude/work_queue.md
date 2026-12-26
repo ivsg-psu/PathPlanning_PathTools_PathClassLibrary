@@ -19,22 +19,7 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 *As of: 2026-12-26 04:14*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The repo follows IVSG template v1.10, with demos Sean likes
-*Merged and released (pull requests 6 and 7, `PathClass_v2026_12_26`), with Sean's comments of 2026-12-25 and 2026-12-26 done. The demos are still marked as drafts.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** the new main demo with its menu, seven draft demos, one explanation file for each, and the corrected README.
-- **Why:** a new user gets the same start as in every other IVSG repo, and sees what the library does in a few minutes.
-- **How:** Sean's review page: `Documents/Documentation_PathClassLibrary_templateReview.md`.
-- **Then:** Claude changes the demos as Sean asks and takes the "draft" marks off.
-- **Next by:** Sean
-- **Next:** T001c: watch the changed panels of demos 1, 2 and 7, and the new demo 4
-- **Sean's part:** Light: 5 minutes of watching, then say whether the "draft" marks come off
-- **Duration:** Claude 30 min for changes, Sean 10 min
-- **Can start:** now
-- **Waits on:** T001c
-- **As of:** 2026-12-26 04:14
-- **ID:** W009
+*(no open cards)*
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -46,11 +31,10 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001c** (W009): the demos changed after Sean's second comments (1, 2 and 7, and the new 4), in `Documents/Documentation_PathClassLibrary_templateReview.md`.
+- (none)
 
 ### Set aside for Sean
-*Steps that unattended work did not take, 2026-12-25.*
-- `Utilities/GPSClass_v2023_06_29` is no longer used. It is git-ignored and listed in `Project_PathClassLibrary\delete_ready.txt`.
+- (none)
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -72,6 +56,7 @@ Next IDs: Q014 · S001 · W012 · D007 · T002 · B007 · L002 · R001
 - **W003, what stays open in the README:** the newer path functions have no sections of their own, only a note that names the replacements.
 
 ## Finished (newest first)
+- 2026-12-26 W009: the repo follows IVSG template v1.10, with seven demos; Sean passed them (T001c, 4:15 AM: "all look good. Pass"), and the draft marks are off.
 - 2026-12-26 W011: all functions checked, the faults found fixed (B005, B006, `release_audit.md`); merged by Sean as pull request 7 and released as `PathClass_v2026_12_26`.
 - 2026-12-26 W010: the averaging function returns real distances (B005; Q011 option A, used by Claude).
 - 2026-12-25 W008: cutting a path exactly at a corner works (B004: the figure number was given in place of the rounding option; guard: case 90001 of its test).

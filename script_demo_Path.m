@@ -30,6 +30,11 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Release PathClass_v2026_12_26: see Documentation_Path_ReleaseNotes.md
+%
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% (release in progress)
+% - In DemoScripts
+%   % * Sean reviewed the seven demos: they are no longer drafts
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu

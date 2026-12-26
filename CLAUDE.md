@@ -34,7 +34,7 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 ## Layout (only what differs from the profile's standard)
 - `Functions/DEPRECATED/`: 14 older functions and their tests. Still on the MATLAB path, and still needed (see Gotchas).
 - `OLD_CODE_TO_ADD/`: code from earlier projects, not on the path; some is meant to be brought in (from script_demo_Path.m, TO-DO list).
-- `DemoScripts/`: the demos of the menu, one topic each, explained in `Documents/Documentation_Path_DemoExplanation_<topic>.md`. Drafts until Sean has seen them (T001).
+- `DemoScripts/`: the demos of the menu, one topic each, explained in `Documents/Documentation_Path_DemoExplanation_<topic>.md`.
 - `Examples/`: the old main demo's examples, word for word (`script_demo_Path_walkthrough`), and a demo of `fcn_Path_findSensorHitOnWall`.
 - `Data/`: five `.mat` files that three test scripts load, for `cleanPathFromForwardBackwardJogs`, `equalizePathLengths` and `findAveragePath`.
 - `Utilities/`: downloaded dependencies, git-ignored, never edited here (from .gitignore:35).

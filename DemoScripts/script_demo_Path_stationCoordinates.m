@@ -2,8 +2,6 @@
 % Demo: describe a car's track by how far along a road it is (station) and
 % how far to the side (offset), then turn that back into XY.
 %
-% DRAFT, 2026_12_25: not yet seen by Sean.
-%
 % How to run: first run script_demo_Path from the repo root (it puts this
 % repo's folders on the path), then either choose this demo from its menu,
 % or type:
@@ -29,11 +27,11 @@
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - After Sean's second review: the same three positions are marked in XY and
 %   % in station coordinates, and the axes name S and t
+% - Reviewed by Sean: no longer a draft
 
 % TO-DO:
 %
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu
-% - Sean to review this draft
+% (none)
 
 
 %% Settings for this demo

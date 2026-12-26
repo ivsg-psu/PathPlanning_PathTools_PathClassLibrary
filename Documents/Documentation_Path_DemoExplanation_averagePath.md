@@ -1,6 +1,6 @@
 # Demo: average several drives of the same route
 
-*Script `DemoScripts/script_demo_Path_averagePath.m`; it shows `fcn_Path_findAveragePath`. Menu option 6 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_averagePath.m`; it shows `fcn_Path_findAveragePath`. Menu option 6 of `script_demo_Path`.*
 
 ## How to run it
 

@@ -1,6 +1,6 @@
 # Demo: find where a sensor beam hits a path
 
-*Script `DemoScripts/script_demo_Path_sensorHits.m`; it shows `fcn_Path_findProjectionHitOntoPath`. Menu option 3 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_sensorHits.m`; it shows `fcn_Path_findProjectionHitOntoPath`. Menu option 3 of `script_demo_Path`.*
 
 ## How to run it
 

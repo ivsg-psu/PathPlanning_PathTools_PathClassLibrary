@@ -1,6 +1,6 @@
 # Demo: find the place on a path closest to a point
 
-*Script `DemoScripts/script_demo_Path_snapPoint.m`; it shows `fcn_Path_snapPointToPathViaVectors`. Menu option 1 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_snapPoint.m`; it shows `fcn_Path_snapPointToPathViaVectors`. Menu option 1 of `script_demo_Path`.*
 
 ## How to run it
 

@@ -3,8 +3,6 @@
 % through a point of the path, only just reaches the path, starts on the
 % path, or runs along it.
 %
-% DRAFT, 2026_12_26: not yet seen by Sean.
-%
 % How to run: first run script_demo_Path from the repo root (it puts this
 % repo's folders on the path), then either choose this demo from its menu,
 % or type:
@@ -26,11 +24,11 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script, after Sean's review of the sensor beam demo
+% - Reviewed by Sean: no longer a draft
 
 % TO-DO:
 %
-% 2026_12_26 by Sean Brennan, sbrennan@psu.edu
-% - Sean to review this draft
+% (none)
 
 
 %% Settings for this demo
