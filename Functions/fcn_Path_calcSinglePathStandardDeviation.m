@@ -56,6 +56,8 @@ function std_deviation = fcn_Path_calcSinglePathStandardDeviation(path, varargin
 % - Updated debugging and input checks
 % 2025_07_01 - S. Brennan
 % - Rewrote function without traversal type inputs
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed 3D paths and paths with 2 points, which stopped with an error
 
 % TO-DO
 % (none)
@@ -150,12 +152,17 @@ end
 % each segment. This is a good first guess to produce paths of similar
 % curviness to the original path.
 
-% Fill in useful variables
-Station_reference = fcn_Path_calcPathStation(path,-1);
+% Fill in useful variables. The offsets are lateral, so 3D paths are measured
+% as seen from above
+Station_reference = fcn_Path_calcPathStation(path(:,1:2),-1);
 
 % Calculate angle changes between points
-diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(path);
-std_angles = std(diff_angles);
+if length(path(:,1))>2
+    diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(path(:,1:2),-1);
+    std_angles = std(diff_angles);
+else
+    std_angles = 0; % A path with only 2 points is one straight line
+end
 mean_segment_length = mean(diff(Station_reference));
 std_deviation = std_angles*mean_segment_length;
 

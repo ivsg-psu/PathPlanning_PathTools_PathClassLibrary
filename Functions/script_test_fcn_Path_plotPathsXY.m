@@ -187,6 +187,12 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 
 
+%% BUG case 90001 - fast mode (-1) opens no figure
+% It opened one before the 2026_12_26 fix
+Nfigures = length(findall(groot,'Type','figure'));
+h = fcn_Path_plotPathsXY({[0 0; 1 1]},-1);
+assert(isempty(h) && Nfigures==length(findall(groot,'Type','figure')));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

@@ -355,6 +355,18 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - plotting more traversals than stations
+% This stopped with an error before the 2026_12_26 fix
+figNum = 90001;
+fprintf(1,'Figure: %.0f: more traversals than stations\n',figNum);
+figure(figNum); clf;
+clear two_traversals
+two_traversals.traversal{1} = fcn_Path_convertPathToTraversalStructure([0 1; 10 1],-1);
+two_traversals.traversal{2} = fcn_Path_convertPathToTraversalStructure([0 2; 10 2],-1);
+[closestXs, closestYs, closestDistances] = fcn_Path_convertTraversalXYtoSy(...
+    5,fcn_Path_convertPathToTraversalStructure([0 0; 10 0],-1),two_traversals,[],[],figNum);
+assert(isequal(closestXs,[5 5]) && isequal(closestYs,[1 2]) && isequal(closestDistances,[1 2]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

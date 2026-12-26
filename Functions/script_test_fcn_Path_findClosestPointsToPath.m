@@ -600,6 +600,28 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - several paths of equal length
+% These stopped with an error before the 2026_12_26 fix
+[closestXs, closestYs] = fcn_Path_findClosestPointsToPath([0 0; 10 0],{[0 1; 10 1],[0 2; 10 2]});
+assert(isequal(closestXs,[0 0; 10 10]) && isequal(closestYs,[1 2; 1 2]));
+[closestXs, closestYs] = fcn_Path_findClosestPointsToPath([0 0; 3 0; 10 0],{[0 1; 5 1; 10 1],[0 2; 8 2; 10 2]});
+assert(max(abs(closestXs - [0 0; 3 3; 10 10]),[],'all')<1E-12 && isequal(closestYs,[1 2; 1 2; 1 2]));
+
+%% BUG case 90002 - yaw on 3D paths does not include the slope
+% It was 0.7854 on the climb before the 2026_12_26 fix
+climbing_path = [0 0 0; 10 0 0; 20 0 10];
+[closestXs, ~, closestZs, closestYaws] = fcn_Path_findClosestPointsToPath([15 1 0; 16 1 0],{climbing_path},1,0);
+assert(max(abs(closestXs - [15; 16]))<1E-10 && max(abs(closestZs - [5; 6]))<1E-10 && max(abs(closestYaws))<1E-10);
+
+%% BUG case 90003 - flag_3D = 1 finds the closest point by the 3D distance
+% This stopped with "not yet implemented" before the 2026_12_26 fix. On a
+% 3-4-5 ramp, a point 5 m above its start is closest to a place 3 m up.
+figNum = 90003;
+fprintf(1,'Figure: %.0f: closest points in 3D\n',figNum);
+figure(figNum); clf;
+[closestXs, closestYs, closestZs] = fcn_Path_findClosestPointsToPath([0 0 5; 1 0 5],{[0 0 0; 40 0 30]},0,1,figNum);
+assert(max(abs([closestXs(1) closestYs(1) closestZs(1)] - [2.4 0 1.8]))<1E-10);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

@@ -805,6 +805,29 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - references that gave NaN or stopped with an error
+% Before the 2026_12_26 fix: straight (NaN), 2 to 6 points, and num_points
+% given while the reference's own stations are used
+straight_traversal = fcn_Path_convertPathToTraversalStructure([(0:10:100)' zeros(11,1)],-1);
+random_traversals = fcn_Path_fillRandomTraversalsAboutTraversal(straight_traversal);
+assert(~any(isnan([random_traversals.traversal{1}.X; random_traversals.traversal{1}.Y])));
+for Npoints = 2:7
+    short_traversal = fcn_Path_convertPathToTraversalStructure([(1:Npoints)'*50 mod((1:Npoints)',2)],-1);
+    random_traversals = fcn_Path_fillRandomTraversalsAboutTraversal(short_traversal,1);
+    assert(isequal(size(random_traversals.traversal{1}.X),[Npoints 1]) && ~any(isnan(random_traversals.traversal{1}.X)));
+end
+random_traversals = fcn_Path_fillRandomTraversalsAboutTraversal(straight_traversal,1,1,50,0);
+assert(isequal(size(random_traversals.traversal{1}.X),[11 1]));
+
+%% BUG case 90002 - all points move sideways, also near the start and end
+% Before the 2026_12_26 fix, offsets near the ends moved points along the
+% reference, which gave a hook there. Beside a straight one along X, sideways
+% offsets leave X unchanged.
+random_traversals = fcn_Path_fillRandomTraversalsAboutTraversal(straight_traversal,1,5,[],0);
+for ith_traversal = 1:5
+    assert(max(abs(random_traversals.traversal{ith_traversal}.X - straight_traversal.X))<1E-10);
+end
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

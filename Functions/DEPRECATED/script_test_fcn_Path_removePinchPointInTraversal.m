@@ -593,6 +593,12 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - a closed loop
+% This stopped with an error before the 2026_12_26 fix. It must not change.
+square_loop = [0 0; 4 0; 4 4; 0 0];
+traversal_no_pinch_point = fcn_Path_removePinchPointInTraversal(fcn_Path_convertPathToTraversalStructure(square_loop,-1));
+assert(isequal([traversal_no_pinch_point.X traversal_no_pinch_point.Y], square_loop));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

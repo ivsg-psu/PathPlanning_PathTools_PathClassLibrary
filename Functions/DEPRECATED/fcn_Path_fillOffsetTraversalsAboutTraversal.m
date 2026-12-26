@@ -53,7 +53,8 @@ end
 % OUTPUTS:
 %
 %      offset_traversals: a structure containing the resulting traversals
-%      that are generated, one for each given offset
+%      that are generated, one for each given offset. Heights are not
+%      included: Z is zero, also if the reference traversal has heights
 %
 % DEPENDENCIES:
 %

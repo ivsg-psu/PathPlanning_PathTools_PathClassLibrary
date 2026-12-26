@@ -106,6 +106,8 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 % 2025_07_06 - S. Brennan
 % - Added test to see if station is strictly increasing. Otherwise,
 % interpolation will fail.
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed NaN vectors near a straight reversal, for flag_rounding_type = 4
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -342,6 +344,13 @@ if flag_rounding_type == 4 % Always do averaging, but need to calculate ratios
             + (1-fraction_to_midpoint).*normal_unit_vectors_at_joints(segment_numbers(round_up_indicies)+1,:);
         mags = sum(normal_unit_vectors_at_stations(round_up_indicies,:).^2,2).^0.5;
         normal_unit_vectors_at_stations(round_up_indicies,:) = normal_unit_vectors_at_stations(round_up_indicies,:)./mags;
+    end
+
+    % After a straight reversal, the blended vector turns around by passing
+    % through zero, where it has no direction. Use the segment's own vector.
+    undefined_indicies = find(any(isnan(normal_unit_vectors_at_stations),2) & ~isnan(segment_numbers));
+    if ~isempty(undefined_indicies)
+        normal_unit_vectors_at_stations(undefined_indicies,:) = normal_unit_vectors_at_midpoints(segment_numbers(undefined_indicies),:);
     end
 end
 

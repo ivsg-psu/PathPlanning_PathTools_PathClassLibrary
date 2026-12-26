@@ -20,7 +20,7 @@ demoStartPanel = 4; script_demo_Path_stationCoordinates
 | 1 of 6 | The goal | |
 | 2 of 6 | A road with a curve, and a car that weaves about its centerline | |
 | 3 of 6 (3 steps) | Station S and offset t of three car positions | Left of the direction of travel is positive |
-| 4 of 6 | The same track, drawn as offset against station | The road's curve is gone; only the weaving is left |
+| 4 of 6 | The same track, drawn as transverse offset t against station S | The road's curve is gone; only the weaving is left. A, B and C are the three positions of panel 3 |
 | 5 of 6 | The track turned back into XY | It lies on the original |
 | 6 of 6 | The summary | |
 

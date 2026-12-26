@@ -60,6 +60,9 @@ function [changeInAngles, edgeLengths] = fcn_Path_calcDiffAnglesBetweenPathSegme
 %   % * renamed variables for clarity
 %   % * updated docstrings
 %   % * Removed fill of debug_figNum, as this is in the new header
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed complex angles on some straight paths, caused by rounding
+% - Fixed repeated points, which gave NaN and a wrong angle at reversals
 
 % TO-DO
 % (none)
@@ -153,28 +156,34 @@ end
 edgeVectors = pathVerticesXY(2:end,:)-pathVerticesXY(1:end-1,:);
 edgeLengths = sum(edgeVectors.^2,2).^0.5;
 
-incoming_vector = edgeVectors(1:end-1,:);
-outgoing_vector = edgeVectors(2:end,:);
+% A repeated point makes an edge of no length, which has no direction. Give it
+% the direction of the edge before it (or, at the start of the path, of the
+% first edge that has a length), so that it adds no change in angle.
+edgeDirections = edgeVectors;
+flags_has_length = edgeLengths>0;
+if any(flags_has_length) && ~all(flags_has_length)
+    edge_to_use = cummax((1:length(edgeLengths))'.*flags_has_length);
+    edge_to_use(edge_to_use==0) = find(flags_has_length,1);
+    edgeDirections = edgeVectors(edge_to_use,:);
+end
+
+incoming_vector = edgeDirections(1:end-1,:);
+outgoing_vector = edgeDirections(2:end,:);
 % OLD VERSION:
 % incoming_vector = pathVerticesXY(2:end-1,:)-pathVerticesXY(1:end-2,:);
 % outgoing_vector = pathVerticesXY(3:end,:)-pathVerticesXY(2:end-1,:);
 incoming_dot_outgoing = sum(incoming_vector.*outgoing_vector,2); % Do the dot product
 incoming_cross_outgoing = crossProduct(incoming_vector,outgoing_vector);
 
-zeroCross = find(0==incoming_cross_outgoing);
-if incoming_dot_outgoing(zeroCross)~=0
-    incoming_cross_outgoing(zeroCross) = 1*sign(incoming_dot_outgoing(zeroCross));
-end
+% Calculate the change in angle from the cross and dot products. They are
+% proportional to the sine and cosine of the angle CHANGE, so there is no
+% rollover problem. (An earlier version used acos of the dot product. Rounding
+% can make its input slightly larger than 1, which gives a complex angle.)
+changeInAngles = atan2(incoming_cross_outgoing,incoming_dot_outgoing);
 
-incoming_mag = edgeLengths(1:end-1,:);
-outgoing_mag = edgeLengths(2:end,:);
-% OLD VERSION:
-% incoming_mag = sum(incoming_vector.^2,2).^0.5;
-% outgoing_mag = sum(outgoing_vector.^2,2).^0.5;
-
-% Calculate the change in angle using the dot product
-%changeInAngles = [acos(incoming_dot_outgoing./(incoming_mag.*outgoing_mag)); 0];
-changeInAngles = sign(incoming_cross_outgoing).*(acos(incoming_dot_outgoing./(incoming_mag.*outgoing_mag)));
+% If the path turns straight back on itself, left and right are equally
+% correct. By convention, this is -pi.
+changeInAngles(0==incoming_cross_outgoing & incoming_dot_outgoing<0) = -pi;
 
 
 %% Any debugging?

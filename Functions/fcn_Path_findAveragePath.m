@@ -34,7 +34,9 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 %      other. Each path is a N x 2 or N x 3 set of coordinates
 %      representing the [X Y] or [X Y Z] coordinates, in sequence, of a
 %      path. The averaging works best if each path starts and stops in
-%      approximately the same area and with similar orientations.
+%      approximately the same area and with similar orientations. The paths
+%      are averaged as seen from above: heights are not used, and the
+%      average is always N x 2, [X Y].
 %
 %      (OPTIONAL INPUTS)
 %
@@ -86,13 +88,17 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 %      reference_trajectory to the intersection is positive, negative
 %      distances are in the opposite direction
 %
+%      For the last three outputs, a path is searched for up to 10 meters
+%      to each side of the average. Where none is found, the values are NaN.
+%
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Path_equalizePathLengths
-%      fcn_Path_findOrthoScatterFromTraversalToTraversals
+%      fcn_Path_calcPathStation
+%      fcn_Path_convertXY2St
+%      fcn_Path_findOrthogonalHitFromPathToPath
 %      fcn_Path_cleanPathFromForwardBackwardJogs
-%      fcn_Path_convertPathToTraversalStructure
 %
 % EXAMPLES:
 %      
@@ -145,6 +151,11 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 % - Forced path to have unique values
 % - Added averaging weights input and iteration
 % - Improved functionalization of code (slightly)
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed closestXs, closestYs and closestDistances, which were always zero
+% - Fixed averaging_weights given as a row, which weighted X and Y instead of
+%   % the paths
+% - Fixed 3D paths, which stopped with an error: their XY is averaged
 
 % TO DO
 % Need to clean up the code - lots of code "lint"
@@ -258,6 +269,7 @@ if nargin>=5
             if 1==flag_check_inputs && (length(averaging_weights)~=length(cellArrayOfPaths))
                 error('averaging_weights must have same length as paths');
             end
+            averaging_weights = averaging_weights(:); % Rows work as columns do
         end
     end
 end
@@ -290,6 +302,11 @@ end
 
 % Set decimation interval and averaging type
 Npaths = length(cellArrayOfPaths); % the number of paths we will be averaging
+
+% The averaging is done as seen from above, so only XY is used
+for ith_path = 1:Npaths
+    cellArrayOfPaths{ith_path} = cellArrayOfPaths{ith_path}(:,1:2);
+end
 
 % Set up debug figure by plotting the inputs
 if flag_do_debug
@@ -371,15 +388,24 @@ else
     end
 end
 
-% traversal_average = fcn_Path_convertPathToTraversalStructure(path_average, -1);  
-% Calculate final results
-% [closestXs, closestYs, closestDistances] = ...
-%     fcn_Path_findOrthoScatterFromTraversalToTraversals(...
-%     traversal_average.Station, traversal_average, data,...
-%     [], [], -1);
-closestXs = zeros(length(path_average(:,1)),Npaths);
-closestYs = zeros(length(path_average(:,1)),Npaths);
-closestDistances = zeros(length(path_average(:,1)),Npaths);
+% Find where each path is, looking straight sideways from each point of the
+% average. This takes time, so it is only done if the outputs are used.
+if nargout>1
+    searchDistance = 10; % meters, to each side
+    flag_rounding_type = 3; % At a corner, look along the average direction
+    averageStations = fcn_Path_calcPathStation(path_average,-1);
+    NaverageStations = length(averageStations);
+    closestXs = nan(NaverageStations,Npaths);
+    closestYs = nan(NaverageStations,Npaths);
+    closestDistances = nan(NaverageStations,Npaths);
+    for ith_path = 1:Npaths
+        [closestPoints, closestDistances(:,ith_path)] = ...
+            fcn_Path_findOrthogonalHitFromPathToPath(averageStations, path_average, ...
+            cellArrayOfPaths{ith_path}, flag_rounding_type, searchDistance, -1);
+        closestXs(:,ith_path) = closestPoints(:,1);
+        closestYs(:,ith_path) = closestPoints(:,2);
+    end
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

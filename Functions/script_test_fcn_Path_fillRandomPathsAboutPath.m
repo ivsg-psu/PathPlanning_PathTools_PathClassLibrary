@@ -575,6 +575,37 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - references that gave NaN or stopped with an error
+% Before the 2026_12_26 fix: straight (NaN), 2 to 6 points, 3D, and
+% num_points given while the reference's own stations are used
+straightPath = [(0:10:100)' zeros(11,1)];
+random_paths = fcn_Path_fillRandomPathsAboutPath(straightPath);
+assert(~any(isnan(random_paths{1}),'all') && max(abs(random_paths{1}(:,2)))<1E-12);
+for Npoints = 2:7
+    random_paths = fcn_Path_fillRandomPathsAboutPath([(1:Npoints)'*50 mod((1:Npoints)',2)],1,3);
+    for ith_path = 1:3
+        assert(isequal(size(random_paths{ith_path}),[Npoints 2]) && ~any(isnan(random_paths{ith_path}),'all'));
+    end
+end
+random_paths = fcn_Path_fillRandomPathsAboutPath([straightPath straightPath(:,1)/10],1);
+assert(isequal(size(random_paths{1}),[11 2]) && ~any(isnan(random_paths{1}),'all'));
+random_paths = fcn_Path_fillRandomPathsAboutPath(straightPath,1,1,20,0);
+assert(isequal(size(random_paths{1}),[11 2]));
+
+%% BUG case 90002 - all points move sideways, also near the start and end
+% Before the 2026_12_26 fix, offsets near the ends moved points along the
+% path, which gave a hook there. Beside a straight path along X, sideways
+% offsets leave X unchanged, whether its own stations are used or random ones.
+random_paths = fcn_Path_fillRandomPathsAboutPath(straightPath,1,5,[],0);
+for ith_path = 1:5
+    assert(max(abs(random_paths{ith_path}(:,1) - straightPath(:,1)))<1E-10);
+end
+random_paths = fcn_Path_fillRandomPathsAboutPath(straightPath,1,5,200,1);
+for ith_path = 1:5
+    X_values = random_paths{ith_path}(:,1);
+    assert(all(diff(X_values)>=-1E-10) && abs(X_values(1))<1E-10 && abs(X_values(end)-100)<1E-10);
+end
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

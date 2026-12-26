@@ -85,6 +85,9 @@ function [path_trimmed, flag_outside_start, flag_outside_end] = ...
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with path types
 % - Renamed function from fcn_Path_findTraversalStationSegment
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed the flags: a query exactly at the first or last station was
+%   % reported as outside the path
 
 % TO-DO
 % (none)
@@ -200,11 +203,13 @@ path_segment_end_index   = find(long_path_Stations >s_coord_end,1,'first');
 % Check if we've gone past the ends of the path
 if isempty(path_segment_start_index) % There is no s-coordinate in the path smaller than the start
     path_segment_start_index = 1;
-    flag_outside_start = 1;
+    % Exactly at the first station is not outside
+    flag_outside_start = double(s_coord_start<long_path_Stations(1));
 end
 if isempty(path_segment_end_index) % There is no s-coordinate in the path larger than the end
     path_segment_end_index = Npoints_in_path;
-    flag_outside_end   = 1;
+    % Exactly at the last station is not outside
+    flag_outside_end   = double(s_coord_end>long_path_Stations(end));
 end
 
 % Check to see if start index is the end of path

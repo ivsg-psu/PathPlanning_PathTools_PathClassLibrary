@@ -441,6 +441,12 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - heights are resampled also
+% They became zero before the 2026_12_26 fix
+input_traversal = fcn_Path_convertPathToTraversalStructure([0 0 0; 4 0 3; 8 0 6],-1);
+new_traversal = fcn_Path_newTraversalByStationResampling(input_traversal,[0; 2.5; 10]);
+assert(max(abs([new_traversal.X new_traversal.Y new_traversal.Z] - [0 0 0; 2 0 1.5; 8 0 6]),[],'all')<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

@@ -156,6 +156,15 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 
 
+%% BUG case 90001 - fast mode (-1) opens no figure
+% It opened one before the 2026_12_26 fix
+middle_traversal = fcn_Path_convertPathToTraversalStructure([0 0; 1 0],-1);
+upper_traversal  = fcn_Path_convertPathToTraversalStructure([0 1; 1 1],-1);
+lower_traversal  = fcn_Path_convertPathToTraversalStructure([0 -1; 1 -1],-1);
+Nfigures = length(findall(groot,'Type','figure'));
+fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal,upper_traversal,lower_traversal,-1);
+assert(Nfigures==length(findall(groot,'Type','figure')));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

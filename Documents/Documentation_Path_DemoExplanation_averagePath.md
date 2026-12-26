@@ -1,6 +1,6 @@
 # Demo: average several drives of the same route
 
-*Script `DemoScripts/script_demo_Path_averagePath.m`; it shows `fcn_Path_findAveragePath`. Menu option 5 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_averagePath.m`; it shows `fcn_Path_findAveragePath`. Menu option 6 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
 
 ## How to run it
 
@@ -25,13 +25,12 @@ demoStartPanel = 4; script_demo_Path_averagePath
 
 ## The idea
 
-The paths are compared straight sideways from each other, and each is moved toward the others, again and again, until they agree. The distances in panel 4 come from `fcn_Path_findOrthogonalHitFromPathToPath`, with a search radius small enough not to reach the other part of the route at the crossing.
+The paths are compared straight sideways from each other, and each is moved toward the others, again and again, until they agree. The distances in panel 4 are the function's fourth output, one column per drive. A drive is searched for up to 10 meters to each side of the average; where none is found, the distance is `NaN`.
 
 ```
-averageXY = fcn_Path_findAveragePath(drives, stationInterval, [], [], [], -1);
+[averageXY, closestXs, closestYs, closestDistances] = ...
+    fcn_Path_findAveragePath(drives, stationInterval, [], [], [], -1);
 ```
-
-`fcn_Path_findAveragePath` also has outputs for these distances, but they are always zero at present (bug B005 in the work queue), so the demo does not use them.
 
 ## The last panel
 

@@ -94,6 +94,10 @@ end
 % - added flag_do_plots
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed the flags: a query exactly at the first or last station was
+%   % reported as outside
+% - Fixed heights of 3D traversals, which became zero
 
 % TO-DO
 % (none)
@@ -208,11 +212,13 @@ path_segment_end_index   = find(long_traversal.Station >s_coord_end,1,'first');
 % Check if we've gone past the ends of the path
 if isempty(path_segment_start_index) % There is no s-coordinate in the path smaller than the start
     path_segment_start_index = 1;
-    flag_outside_start = 1;
+    % Exactly at the first station is not outside
+    flag_outside_start = double(s_coord_start<long_traversal.Station(1));
 end
 if isempty(path_segment_end_index) % There is no s-coordinate in the path larger than the end
     path_segment_end_index = Npoints_in_path;
-    flag_outside_end   = 1;
+    % Exactly at the last station is not outside
+    flag_outside_end   = double(s_coord_end>long_traversal.Station(end));
 end
 
 % Check to see if start index is the end of path
@@ -237,6 +243,12 @@ end
 traversal_trimmed_path = ...
     [long_traversal.X(path_segment_start_index:path_segment_end_index,:),...
     long_traversal.Y(path_segment_start_index:path_segment_end_index,:)];
+
+% Keep the heights, if there are any
+if isfield(long_traversal,'Z') && any(long_traversal.Z~=0)
+    traversal_trimmed_path = [traversal_trimmed_path, ...
+        long_traversal.Z(path_segment_start_index:path_segment_end_index,:)];
+end
 
 traversal_trimmed = fcn_Path_convertPathToTraversalStructure(traversal_trimmed_path,-1);
 

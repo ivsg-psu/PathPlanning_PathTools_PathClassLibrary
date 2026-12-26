@@ -61,6 +61,9 @@ function B_values = ...
 % Revision history:
 %      2025_06_19 - S. Brennan
 %      - wrote the code
+%      2026_12_26 - S. Brennan (drafted with Claude)
+%      - Fixed the check that A and B point along the same line, which missed
+%        B vectors turned clockwise from A
 
 
 %% Debugging and Input checks
@@ -192,7 +195,7 @@ end
 % Check the cross product?
 if (0==flag_max_speed)
     A_cross_B = fcn_INTERNAL_crossProduct(vector_A,vector_B);
-    if any(A_cross_B>(eps*1000))
+    if any(abs(A_cross_B)>(eps*1000))
         warning('on','backtrace');
         warning('Expecting a A and B vectors to be collinear, but their cross procudt is: %.5f',A_cross_B);
         error('Cross product must be zero!');

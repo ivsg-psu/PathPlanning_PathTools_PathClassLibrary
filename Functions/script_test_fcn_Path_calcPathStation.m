@@ -329,6 +329,18 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - plotting a cell array of paths
+% Three 2D paths stopped with an error before the 2026_12_26 fix, and the Z
+% of 3D paths was not shown
+figNum = 90001;
+fprintf(1,'Figure: %.0f: cell array of paths\n',figNum);
+fh = figure(figNum); clf;
+fcn_Path_calcPathStation({[0 0; 1 0],[0 0; 1 1],[0 0; 2 0]},figNum);
+assert(9==length(findobj(fh,'Type','line'))); % station, X, and Y for each
+clf(fh);
+fcn_Path_calcPathStation({[0 0 0; 1 0 1],[0 0 0; 1 1 1]},figNum);
+assert(8==length(findobj(fh,'Type','line'))); % station, X, Y, and Z for each
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

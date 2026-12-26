@@ -40,8 +40,8 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 %
 %      num_points: an integer to specify the number of points to produce in
 %      each random trajectory. (default is same as the reference_trajectory)
-%      Note: num_points is not used if flag_gnerate_random_stations is
-%      equal to 1, as this flag forces the station points and their number
+%      Note: num_points is not used if flag_generate_random_stations is
+%      equal to 0, as this flag forces the station points and their number
 %      to match the reference.
 %
 %      flag_generate_random_stations: a flag to specify whether or not to
@@ -50,15 +50,16 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 %            0: Use the station distances projected at vertices of the
 %            reference path
 %
-%      spatial_smoothness: a distance variable representing the 1/length of
-%      expected frequency variation in the data. This represents the cutoff
-%      frequency of random swerving. For example: if the spatial smoothness
-%      is 20 meters, then swerves tighter than 20 meters would be
-%      increasingly rare. This smoothness is implemented via a zero-phase
+%      spatial_smoothness: a distance that sets how smooth the random
+%      swerving is. Swerves shorter than about 4 times this distance are
+%      increasingly rare. For example: if the spatial smoothness is 20
+%      meters, then swerves shorter than about 80 meters (from one side to
+%      the other and back) would be increasingly rare. This smoothness is implemented via a zero-phase
 %      filtering of the random output that maintains the desired standard
 %      deviation. Default value is 40 meters. Note: if the reference
 %      trajectory is too corsely sampled for a desired spatial smoothness,
-%      a warning will be given.
+%      a warning will be given. Paths of 6 points or fewer are too short to
+%      be smoothed, and are not.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -68,8 +69,9 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 %
 % OUTPUTS:
 %
-%      random_paths: a structure containing the resulting paths
-%      that are randomly generated about the reference_path
+%      random_paths: a cell array containing the resulting paths
+%      that are randomly generated about the reference_path. Each is N x 2,
+%      [X Y], also if the reference path is 3D: heights are not included
 %
 % DEPENDENCIES:
 %
@@ -100,6 +102,13 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 % - Updated debugging and input checks
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed straight reference paths, which gave NaN with the default deviation
+% - Fixed errors for reference paths that are 3D, or have 6 points or fewer,
+%   % and for num_points given with flag_generate_random_stations = 0
+% - Fixed the hooks at the start and end of the paths, where offsets moved
+%   % points along the reference path instead of sideways
+% - Corrected the header: the paths are about 4 times smoother than it said
 
 % TO-DO
 % (none)
@@ -208,6 +217,9 @@ if 5 <= nargin
         flag_generate_random_stations = temp;
     end
 end
+if ~flag_generate_random_stations
+    num_points = Nstations; % The stations of the reference path are used
+end
 
 % Does user want to specify spatial_smoothness?
 spatial_smoothness = 40; % the default spatial smoothness Units are meters
@@ -273,7 +285,9 @@ offsets_from_reference = std_deviation*randn(num_points,num_paths);
 spatial_sampling_frequency = Nstations/maxStation; % Units are samples/meter
 spatial_smoothness_frequency = 1/spatial_smoothness;  % Units are 1/meter
 freq_ratio = spatial_smoothness_frequency/(2*spatial_sampling_frequency);
-if freq_ratio>1
+if num_points<=6
+    % The filter needs more than 6 points, so the offsets are not smoothed
+elseif freq_ratio>=1
     fprintf(1,'Spatial smoothness not possible with this reference trajectory,\n');
     fprintf(1,'which has a Nyquist sampling equivalent to a spatial smoothness \n');
     fprintf(1,'calculated to be approximately: %.2f meters.\n',1/(2*spatial_sampling_frequency));
@@ -297,7 +311,9 @@ else
 
         % Fix the amplitude to match desired standard deviation
         filt_std = std(filtered_offsets);
-        filtered_offsets = std_deviation/filt_std * filtered_offsets;
+        if filt_std>0 % It is zero if the desired standard deviation is zero
+            filtered_offsets = std_deviation/filt_std * filtered_offsets;
+        end
 
         % Save results
         offsets_from_reference(:,ith_path) = filtered_offsets;
@@ -332,6 +348,18 @@ for ith_path =1:num_paths
         fcn_Path_findOrthogonalPathVectorsAtStations(...
         reference_station_points(:,ith_path),reference_path,flag_rounding_type, -1);
     unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
+
+    % From the middle of the first segment back to the start, and from the
+    % middle of the last segment to the end, the vectors of this rounding
+    % type turn until they point along the path. An offset would then move
+    % points along the path, not sideways. So use the segment's own sideways
+    % vector there. (At the middle of a segment, the two are the same.)
+    these_stations = reference_station_points(:,ith_path);
+    different_stations = unique(Station_reference);
+    flags_near_ends = these_stations<=mean(different_stations(1:2)) | these_stations>=mean(different_stations(end-1:end));
+    [segment_vector_start, segment_vector_end] = ...
+        fcn_Path_findOrthogonalPathVectorsAtStations(these_stations(flags_near_ends),reference_path,1, -1);
+    unit_vectors(flags_near_ends,:) = segment_vector_end - segment_vector_start;
 
     %% Calculate random path and path and save into final structure
     random_path = unit_normal_vector_start + unit_vectors.*offsets_from_reference(:,ith_path);

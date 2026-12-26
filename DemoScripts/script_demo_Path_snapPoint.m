@@ -27,6 +27,9 @@
 % - First write of the script
 % - After Sean's review: arrows and solid lines, and new panels that show
 %   % the four choices of flag_rounding_type
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - After Sean's second review: grey arrows show how choice 4's direction
+%   % turns along the path
 
 % TO-DO:
 %
@@ -88,7 +91,14 @@ for flag_rounding_type = 1:4
 	besideOffsets(flag_rounding_type) = realPart + 1i*imaginaryPart;
 end
 
+% The sideways direction that choice 4 uses, at places along the first two
+% segments. It turns gradually from one segment to the next
+turningStations = (1.6:0.3:7.5)';
+[turningStarts, turningEnds] = fcn_Path_findOrthogonalPathVectorsAtStations(turningStations, pathXY, 4, -1);
+
 % What the drawing function needs, in one structure
+sceneData.TurningStarts = turningStarts;
+sceneData.TurningVectors = turningEnds - turningStarts;
 sceneData.PathXY = pathXY;
 sceneData.QueryXY = queryXY;
 sceneData.QueryNames = queryNames;
@@ -215,6 +225,9 @@ end
 
 % The choices, one at a time
 if 5 == stage
+	if 4 == stepIndex
+		fcn_INTERNAL_drawTurning(demoAxes, sceneData, -1); % Q2 is to the right of the path
+	end
 	fcn_INTERNAL_drawParts(demoAxes, sceneData.CornerPlaces(stepIndex,:), sceneData.QueryXY(2,:), sceneData.CornerOffsets(stepIndex));
 	fcn_INTERNAL_drawPoint(demoAxes, sceneData.QueryXY(2,:), 'Q2');
 	stepLines = {sprintf('Choice %s. Offset = %s m', sceneData.ChoiceNames{stepIndex}, fcn_INTERNAL_offsetText(sceneData.CornerOffsets(stepIndex)))};
@@ -225,6 +238,7 @@ elseif 7 == stage
 	else
 		choice = 4;
 		choiceText = 'Choice 4';
+		fcn_INTERNAL_drawTurning(demoAxes, sceneData, 1); % Q4 is to the left of the path
 	end
 	fcn_INTERNAL_drawParts(demoAxes, sceneData.BesidePlaces(choice,:), sceneData.BesideXY, sceneData.BesideOffsets(choice));
 	fcn_INTERNAL_drawPoint(demoAxes, sceneData.BesideXY, 'Q4');
@@ -258,6 +272,15 @@ for choice = 1:4
 		'FontWeight', 'normal', 'FontSize', 9);
 end
 end % Ends fcn_INTERNAL_drawTiles
+
+%% fcn_INTERNAL_drawTurning
+function fcn_INTERNAL_drawTurning(thisAxes, sceneData, side)
+% Light grey arrows along the path, in the direction that choice 4 uses at
+% each place. Side: 1 for the left of the path, -1 for the right
+arrows = 0.8*side*sceneData.TurningVectors;
+quiver(thisAxes, sceneData.TurningStarts(:,1), sceneData.TurningStarts(:,2), arrows(:,1), arrows(:,2), 'off', ...
+	'Color', [0.75 0.75 0.75], 'LineWidth', 1.5, 'MaxHeadSize', 0.05, 'DisplayName', 'The direction at each place');
+end % Ends fcn_INTERNAL_drawTurning
 
 %% fcn_INTERNAL_drawParts
 function fcn_INTERNAL_drawParts(thisAxes, placeXY, queryXY, offset)

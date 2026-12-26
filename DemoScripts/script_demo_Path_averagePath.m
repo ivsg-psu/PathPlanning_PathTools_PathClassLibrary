@@ -68,20 +68,12 @@ drives = fcn_Path_fillSamplePaths;
 drives = drives(1:3);
 numDrives = length(drives);
 
-% Their average, with a point every stationInterval meters
+% Their average, with a point every stationInterval meters. Also, how far each
+% drive is from the average, to the left or right, looking straight sideways
+% from each point of the average: one column per drive
 stationInterval = 1;
-averageXY = fcn_Path_findAveragePath(drives, stationInterval, [], [], [], -1);
+[averageXY, ~, ~, distancesOfDrives] = fcn_Path_findAveragePath(drives, stationInterval, [], [], [], -1);
 averageStations = fcn_Path_calcPathStation(averageXY, -1);
-
-% How far each drive is from the average, to the left or right, looking
-% straight sideways from each point of the average: one column per drive
-flag_rounding_type = 3; % at a corner, average the two segments
-search_radius = 10; % meters; small enough not to reach other parts of the route
-distancesOfDrives = zeros(length(averageStations), numDrives);
-for ith_drive = 1:numDrives
-	[~, distancesOfDrives(:,ith_drive)] = fcn_Path_findOrthogonalHitFromPathToPath(...
-		averageStations, averageXY, drives{ith_drive}, flag_rounding_type, search_radius, -1);
-end
 typicalDistance = median(abs(distancesOfDrives), 1, 'omitnan');
 
 % What the drawing function needs, in one structure

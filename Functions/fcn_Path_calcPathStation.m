@@ -57,6 +57,9 @@ function [stations, differences] = fcn_Path_calcPathStation(path,varargin)
 % Revision history:
 % 2025_06_29
 % - first write of the code. Moving code out of traversals types
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed plotting of a cell array of paths: three 2D paths stopped with an
+%   % error, and the Z of 3D paths was not shown
 
 % TO-DO
 % (none)
@@ -302,7 +305,7 @@ if flag_do_plots
     % Find size of plotting domain
     allPointsBeingPlotted = [];
     for ith_cell = 1:Npaths
-        if length(path(1,:))==3
+        if pointDimension==3
             allPointsBeingPlotted = [allPointsBeingPlotted; cellIndices{ith_cell,1} cellDifferences{ith_cell,1}(:,1); cellIndices{ith_cell,1} cellDifferences{ith_cell,1}(:,2); cellIndices{ith_cell,1} cellDifferences{ith_cell,1}(:,3)]; %#ok<AGROW>
         else
             allPointsBeingPlotted = [allPointsBeingPlotted; cellIndices{ith_cell,1} cellDifferences{ith_cell,1}(:,1); cellIndices{ith_cell,1} cellDifferences{ith_cell,1}(:,2)]; %#ok<AGROW>
@@ -354,7 +357,7 @@ if flag_do_plots
 
     % Plot the differences
     for ith_cell = Npaths:-1:1
-        if length(path(1,:))==3
+        if pointDimension==3
             plot(cellIndices{ith_cell,1}, cellDifferences{ith_cell,1}(:,1),'.-','Linewidth',1+ith_cell*2,'Markersize',25,'DisplayName',sprintf('Path %.0d X',ith_cell), 'Color',plotColors(ith_cell,:));
             plot(cellIndices{ith_cell,1}, cellDifferences{ith_cell,1}(:,2),'.--','Linewidth',1+ith_cell*2,'Markersize',25,'DisplayName',sprintf('Path %.0d Y',ith_cell), 'Color',plotColors(ith_cell,:));
             plot(cellIndices{ith_cell,1}, cellDifferences{ith_cell,1}(:,3),'.:','Linewidth',1+ith_cell*2,'Markersize',25,'DisplayName',sprintf('Path %.0d Z',ith_cell), 'Color',plotColors(ith_cell,:));

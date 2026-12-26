@@ -614,6 +614,17 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90101 - plotting with empty options
+% This stopped with an error before the 2026_12_26 fix
+figNum = 90101;
+fprintf(1,'Figure: %.0f: empty options\n',figNum);
+figure(figNum); clf;
+clear one_traversal
+one_traversal.traversal{1} = fcn_Path_convertPathToTraversalStructure([0 1; 10 1],-1);
+[closestXs, closestYs, closestDistances] = fcn_Path_findOrthoScatterFromTraversalToTraversals(...
+    5,fcn_Path_convertPathToTraversalStructure([0 0; 10 0],-1),one_traversal,[],[],figNum);
+assert(isequal([closestXs closestYs closestDistances],[5 1 1]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

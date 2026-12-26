@@ -26,6 +26,9 @@
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
 % - After Sean's review: no dotted lines
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - After Sean's second review: the same three positions are marked in XY and
+%   % in station coordinates, and the axes name S and t
 
 % TO-DO:
 %
@@ -95,7 +98,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(1)); ...
 	fcn_INTERNAL_makePanel({'Panel 2 (setup): a road with a curve, and a car that weaves about its centerline'}, ...
 	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({'Panel 3: each car position gets a station (along the road) and an offset (left is positive)'}, ...
+	fcn_INTERNAL_makePanel({'Panel 3: each car position gets a station S (along the road) and a transverse offset t (left is positive)'}, ...
 	3, secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({'Panel 4: the same track drawn in station coordinates: the curve is gone, and the weaving is easy to see'}, ...
 	1, 1.5*secondsPerStep, drawStage(4)); ...
@@ -132,8 +135,13 @@ if 4 == stage
 	plot(demoAxes, sceneData.CarSt(:,1), sceneData.CarSt(:,2), 'b.-', 'LineWidth', 1.5, 'MarkerSize', 14, 'DisplayName', 'The car');
 	xlim(demoAxes,[0 sceneData.RoadLength]);
 	ylim(demoAxes,[-6 6]);
-	xlabel(demoAxes,'Station [m]');
-	ylabel(demoAxes,'Offset [m], left is positive');
+	xlabel(demoAxes,'Station, S [m]');
+	ylabel(demoAxes,'Transverse offset, t [m], left is positive');
+	% The same three positions as in panel 3, with the same colors and labels
+	for ith_shown = 1:length(sceneData.Shown)
+		thisSt = sceneData.CarSt(sceneData.Shown(ith_shown),:);
+		fcn_INTERNAL_drawPosition(demoAxes, sceneData, ith_shown, thisSt, thisSt + [0 1.6*sign(thisSt(2))], 'center');
+	end
 	legend(demoAxes);
 	return
 end
@@ -149,11 +157,8 @@ plot(demoAxes, sceneData.RoadXY(:,1), sceneData.RoadXY(:,2), '-', 'Color', [0.6 
 plot(demoAxes, sceneData.CarXY(:,1), sceneData.CarXY(:,2), 'b.-', 'LineWidth', 1.5, 'MarkerSize', 14, 'DisplayName', 'The car');
 if 3 == stage
 	for ith_shown = 1:stepIndex
-		k = sceneData.Shown(ith_shown);
-		plot(demoAxes, sceneData.CarXY(k,1), sceneData.CarXY(k,2), 'ro', 'MarkerSize', 10, 'LineWidth', 2, 'HandleVisibility', 'off');
-		text(demoAxes, sceneData.CarXY(k,1)-2, sceneData.CarXY(k,2)+3.5, ...
-			sprintf('S = %.1f, t = %.1f', sceneData.CarSt(k,1), sceneData.CarSt(k,2)), ...
-			'BackgroundColor', 'w', 'EdgeColor', [0.4 0.4 0.4], 'HorizontalAlignment', 'right');
+		thisXY = sceneData.CarXY(sceneData.Shown(ith_shown),:);
+		fcn_INTERNAL_drawPosition(demoAxes, sceneData, ith_shown, thisXY, thisXY + [-2 3.5], 'right');
 	end
 	k = sceneData.Shown(stepIndex);
 	stepLines = {sprintf('The car at (%.1f, %.1f) is %.1f m along the road and %.1f m to the side', ...
@@ -164,3 +169,15 @@ if stage >= 5
 end
 legend(demoAxes);
 end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_drawPosition
+function fcn_INTERNAL_drawPosition(demoAxes, sceneData, whichOne, markerPlace, labelPlace, alignment)
+% One of the three chosen car positions: a circle, and a label with its
+% station and transverse offset. The color and the letter are the same in XY
+% and in station coordinates, so that a reader can match them.
+positionColors = [0.85 0 0; 0 0.55 0; 0.6 0 0.8];
+thisSt = sceneData.CarSt(sceneData.Shown(whichOne),:);
+plot(demoAxes, markerPlace(1), markerPlace(2), 'o', 'Color', positionColors(whichOne,:), 'MarkerSize', 11, 'LineWidth', 3, 'HandleVisibility', 'off');
+text(demoAxes, labelPlace(1), labelPlace(2), sprintf('%s: S = %.1f, t = %.1f', char('A'+whichOne-1), thisSt(1), thisSt(2)), ...
+	'Color', positionColors(whichOne,:), 'BackgroundColor', 'w', 'EdgeColor', positionColors(whichOne,:), 'HorizontalAlignment', alignment);
+end % Ends fcn_INTERNAL_drawPosition

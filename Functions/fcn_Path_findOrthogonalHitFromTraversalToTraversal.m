@@ -140,6 +140,9 @@ end
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
 % - Fixed bug where empty input arguments do not use defaults
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed fast mode for stations outside the traversal: it gave NaN, while
+%   % normal mode rounds to the closest station. Now both round
 
 % TO-DO
 % (none)
@@ -211,15 +214,14 @@ if 0==flag_max_speed
             fprintf(1,'Max of central_traversal stations: %.2f\n',central_traversal.Station(end,1));
             fprintf(1,'Max of query stations: %.2f\n',max(query_stations));
             warning('The station query locations should be within the full range of stations within the central_traversal. Rounding to closest station.');
-            bad_queries = (query_stations<central_traversal.Station(1,1));
-            query_stations(bad_queries) = central_traversal.Station(1,1);
-            bad_queries = (query_stations>central_traversal.Station(end,1));
-            query_stations(bad_queries) = central_traversal.Station(end,1);
-
-
         end
     end
 end
+
+% Round stations outside the traversal to its first or last station (also in
+% fast mode, so that both modes give the same results)
+query_stations(query_stations<central_traversal.Station(1,1))   = central_traversal.Station(1,1);
+query_stations(query_stations>central_traversal.Station(end,1)) = central_traversal.Station(end,1);
 
 % Does the user want to give a rounding type?
 flag_rounding_type = 1;

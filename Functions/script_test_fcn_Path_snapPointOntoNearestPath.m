@@ -406,7 +406,19 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - 3D path: yaw is the heading from above, without the slope
+% The path goes straight along X, then climbs. Before the 2026_12_26 fix, the
+% yaw on the climb was 0.7854, and an [X Y] point stopped with an error.
+path = [0 0 0; 1 0 0; 2 0 1];
+[closest_path_point, s_coordinate, path_point_yaw] = fcn_Path_snapPointOntoNearestPath([1.5 1 7], path, -1);
+assert(max(abs(closest_path_point - [1.5 0 0.5]))<1E-12);
+assert(abs(s_coordinate - (1+2^0.5/2))<1E-12);
+assert(abs(path_point_yaw)<1E-12);
+
+[closest_path_point, s_coordinate, path_point_yaw] = fcn_Path_snapPointOntoNearestPath([1.5 1], path);
+assert(max(abs(closest_path_point - [1.5 0 0.5]))<1E-12);
+assert(abs(s_coordinate - (1+2^0.5/2))<1E-12);
+assert(abs(path_point_yaw)<1E-12);
 
 
 

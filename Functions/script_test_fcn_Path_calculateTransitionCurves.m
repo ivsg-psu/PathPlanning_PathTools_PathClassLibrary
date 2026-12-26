@@ -765,6 +765,21 @@ if 1==0
 end
 
 
+%% BUG case 90101 - paths that cross more than once
+% Path 1 goes to the left, and crosses path 2 first at X = 8, then at X = 2.
+% Before the 2026_12_26 fix, the crossing with the smallest X was used.
+[transition_curve, curve_start, curve_end] = fcn_Path_calculateTransitionCurves([10 0; 0 0],[8 -5; 8 5; 2 5; 2 -5],1);
+assert(max(abs(curve_start - [9 0]))<1E-10 && max(abs(curve_end - [8 1]))<1E-10);
+assert(max(abs(sum((transition_curve - [9 1]).^2,2).^0.5 - 1))<1E-10); % on the circle around [9 1]
+
+%% BUG case 90102 - a negative radius, for a right turn
+% This stopped with an error before the 2026_12_26 fix, although the header
+% asks for it
+[curve_negative, curve_start, curve_end] = fcn_Path_calculateTransitionCurves([0 0; 10 0],[10 5; 10 -5],-2);
+curve_positive = fcn_Path_calculateTransitionCurves([0 0; 10 0],[10 5; 10 -5],2);
+assert(max(abs(curve_start - [8 0]))<1E-10 && max(abs(curve_end - [10 -2]))<1E-10);
+assert(isequal(curve_negative,curve_positive));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

@@ -26,6 +26,8 @@
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script
 % - After Sean's review: a clearer view angle, and arrows from the car
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - After Sean's second review: panel 3 shows the whole road from above first
 
 % TO-DO:
 %
@@ -94,8 +96,8 @@ panels = [ ...
 	1, secondsPerStep, drawStage(1)); ...
 	fcn_INTERNAL_makePanel({'Panel 2 (setup): the road climbs a loop to a bridge 6 m up. The car is on the bridge'}, ...
 	1, 1.5*secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({'Panel 3: seen from above, near the bridge, the road on the ground is closer to the car'}, ...
-	1, 1.5*secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({'Panel 3: the same road seen from above, then close to the crossing: the road on the ground is closer to the car'}, ...
+	2, 1.5*secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({sprintf('Panel 4: matched from above (the default), the car is put on the ground: station %.0f m, %.1f m away', aboveStation, aboveDistance)}, ...
 	1, 1.5*secondsPerStep, drawStage(4)); ...
 	fcn_INTERNAL_makePanel({sprintf('Panel 5: matched in full 3D, the car is put on the bridge: station %.0f m, %.1f m away', fullStation, fullDistance)}, ...
@@ -132,9 +134,17 @@ xlabel(demoAxes,'X [m]');
 ylabel(demoAxes,'Y [m]');
 zlabel(demoAxes,'Height [m]');
 if 3 == stage
+	% First the whole road, with a box around the crossing, then that box
+	closeUpX = [-9 1];
+	closeUpY = [-5 5];
 	axis(demoAxes,'equal');
-	xlim(demoAxes,[-9 1]);
-	ylim(demoAxes,[-5 5]);
+	if 1 == stepIndex
+		xlim(demoAxes,[-22 26]);
+		ylim(demoAxes,[-22 30]);
+	else
+		xlim(demoAxes,closeUpX);
+		ylim(demoAxes,closeUpY);
+	end
 	view(demoAxes,2);
 else
 	xlim(demoAxes,[-22 26]);
@@ -148,6 +158,9 @@ end
 plot3(demoAxes, roadXYZ(:,1), roadXYZ(:,2), roadXYZ(:,3), 'b-', 'LineWidth', 4, 'DisplayName', 'The road');
 if 3 ~= stage
 	plot3(demoAxes, roadXYZ(:,1), roadXYZ(:,2), 0*roadXYZ(:,3), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 2, 'DisplayName', 'Its shadow on the ground');
+elseif 1 == stepIndex
+	plot3(demoAxes, closeUpX([1 2 2 1 1]), closeUpY([1 1 2 2 1]), 10*ones(1,5), '-', 'Color', [0.85 0 0], 'LineWidth', 2, 'DisplayName', 'The next view');
+	stepLines = {'The whole road, with its loop. The box is around the crossing'};
 else
 	aboveGap = abs(carXYZ(2) - sceneData.AboveXYZ(2));
 	bridgeGap = abs(carXYZ(1) - sceneData.FullXYZ(1));

@@ -898,6 +898,13 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90101 - stations outside the traversal, in fast mode
+% These gave NaN before the 2026_12_26 fix, while normal mode rounds them
+central_traversal = fcn_Path_convertPathToTraversalStructure([0 0; 10 0],-1);
+nearby_traversal  = fcn_Path_convertPathToTraversalStructure([0 1; 20 1],-1);
+[closest_point, distance] = fcn_Path_findOrthogonalHitFromTraversalToTraversal(12,central_traversal,nearby_traversal,[],[],-1);
+assert(isequal(closest_point,[10 1]) && 1==distance);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

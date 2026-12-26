@@ -643,6 +643,16 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90101 - stations on 3D traversals are measured along the slope
+% Before the 2026_12_26 fix, the slope of traversal 2 was ignored. The ramp is
+% a 3-4-5 ramp, crossed halfway: at a station of 5.
+level_traversal = fcn_Path_convertPathToTraversalStructure([4 -3 0; 4 3 0],-1);
+ramp_traversal  = fcn_Path_convertPathToTraversalStructure([0 0 0; 8 0 6],-1);
+[~, s_1, s_2] = fcn_Path_findIntersectionsBetweenTraversals(level_traversal,ramp_traversal);
+assert(abs(s_1-3)<1E-12 && abs(s_2-5)<1E-12);
+[~, s_1, s_2] = fcn_Path_findIntersectionsBetweenTraversals(ramp_traversal,level_traversal);
+assert(abs(s_1-5)<1E-12 && abs(s_2-3)<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

@@ -125,7 +125,10 @@ assert(isnumeric(closestYs));
 assert(isnumeric(closestDistances));
 
 % Check variable sizes
-NreferencePoints = 330;
+% (330 before the 2026_12_26 fix of fcn_Path_cleanPathFromForwardBackwardJogs.
+% Where the average changed, near station 285, the paths' distances from it
+% now average out better: within 0.21 m of zero, instead of 0.36 m)
+NreferencePoints = 331;
 assert(isequal(size(path_average),[NreferencePoints 2]));
 assert(isequal(size(closestXs),[NreferencePoints length(cellArrayOfPaths)]));
 assert(isequal(size(closestYs),[NreferencePoints length(cellArrayOfPaths)]));
@@ -593,6 +596,35 @@ Y = [slow_method fast_method ]/Niterations;
 bar(X,Y)
 ylabel('Execution time (Seconds)')
 
+
+%% BUG case 90101 - the closest points and distances of each path
+% These were always zero before the 2026_12_26 fix (bug B005). The average of
+% two straight lines at Y = 0 and Y = 4 is at Y = 2. The first is 2 meters to
+% its right (negative), the second 2 meters to its left.
+two_paths = {[0 0; 100 0],[0 4; 100 4]};
+[path_average, closestXs, closestYs, closestDistances] = fcn_Path_findAveragePath(two_paths,10,[],[],[],-1);
+Npoints = length(path_average(:,1));
+assert(max(abs(path_average(:,2)-2))<1E-6);
+assert(max(abs(closestXs - path_average(:,1)*[1 1]),[],'all')<1E-6);
+assert(max(abs(closestYs - ones(Npoints,1)*[0 4]),[],'all')<1E-6);
+assert(max(abs(closestDistances - ones(Npoints,1)*[-2 2]),[],'all')<1E-6);
+
+% A path more than 10 meters away is not found
+[~, closestXs, ~, closestDistances] = fcn_Path_findAveragePath({[0 0; 100 0],[0 30; 100 30]},10,[],[],[],-1);
+assert(all(isnan(closestXs),'all') && all(isnan(closestDistances),'all'));
+
+%% BUG case 90102 - weights given as a row work as those given as a column
+% Before the 2026_12_26 fix, a row weighted X and Y instead of the paths
+average_column = fcn_Path_findAveragePath(two_paths,10,[],[],[0.25; 0.75],-1);
+average_row    = fcn_Path_findAveragePath(two_paths,10,[],[],[0.25 0.75],-1);
+assert(isequal(average_row,average_column));
+assert(max(abs(average_row(end,:) - [100 3]))<1E-6);
+
+%% BUG case 90103 - 3D paths give the same average as their XY
+% These stopped with an error before the 2026_12_26 fix
+average_2D = fcn_Path_findAveragePath(two_paths,10,[],[],[],-1);
+average_3D = fcn_Path_findAveragePath({[two_paths{1} [0; 5]],[two_paths{2} [1; 9]]},10,[],[],[],-1);
+assert(isequal(average_2D,average_3D));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

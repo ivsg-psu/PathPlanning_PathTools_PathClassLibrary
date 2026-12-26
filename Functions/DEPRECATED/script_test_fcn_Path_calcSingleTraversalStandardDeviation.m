@@ -189,6 +189,10 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - a traversal with 2 points
+% This stopped with an error before the 2026_12_26 fix. A line has none.
+assert(0==fcn_Path_calcSingleTraversalStandardDeviation(fcn_Path_convertPathToTraversalStructure([0 0; 100 0],-1)));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

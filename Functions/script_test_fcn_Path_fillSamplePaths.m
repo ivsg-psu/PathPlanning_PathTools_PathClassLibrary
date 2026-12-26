@@ -194,6 +194,12 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - plotting leaves the user's other figures open
+% They were all closed before the 2026_12_26 fix
+fh_other = figure(90002);
+fcn_Path_fillSamplePaths([],90001);
+assert(ishandle(fh_other));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

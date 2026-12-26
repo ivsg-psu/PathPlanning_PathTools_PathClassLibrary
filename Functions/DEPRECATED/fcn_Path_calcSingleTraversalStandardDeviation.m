@@ -66,6 +66,8 @@ end
 % - fixed typos in comments, and in header
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed traversals with 2 points, which stopped with an error
 
 % TO-DO
 % (none)
@@ -167,8 +169,12 @@ Station_reference = reference_traversal.Station;
 reference_path = [X_reference Y_reference];
 
 % Calculate angle changes between points
-diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(reference_path);
-std_angles = std(diff_angles);
+if length(reference_path(:,1))>2
+    diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(reference_path,-1);
+    std_angles = std(diff_angles);
+else
+    std_angles = 0; % A traversal with only 2 points is one straight line
+end
 mean_segment_length = mean(diff(Station_reference));
 std_deviation = std_angles*mean_segment_length;
 

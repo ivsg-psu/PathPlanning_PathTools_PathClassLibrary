@@ -92,6 +92,9 @@ end
 % - fixed bug where it can call a yaw value larger than the array
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed stations on 3D traversals, which ignored the slope
+% - The Yaw field is no longer required, as the header says
 
 % TO-DO
 % Allow multiple points, e.g.
@@ -194,15 +197,28 @@ end
 path = [traversal.X, traversal.Y];
 % Npoints = length(path(:,1));
 % path_station = traversal.Station;
-path_yaw = traversal.Yaw;
+if isfield(traversal,'Yaw')
+    path_yaw = traversal.Yaw;
+else
+    path_yaw = fcn_Path_calcYawFromPathSegments(path,-1);
+end
+
+% If the traversal has heights, include them, so that stations are measured
+% along the slope. The point is matched from above, so its height has no
+% effect.
+if isfield(traversal,'Z') && any(traversal.Z~=0)
+    path  = [path, traversal.Z];
+    point = [point(1,1:2) 0];
+end
 
 [closest_path_point,s_coordinate,...
     first_path_point_index,...
     second_path_point_index,...
     percent_along_length] = ...
     fcn_Path_snapPointToPathViaVectors(point, path);
+closest_path_point = closest_path_point(:,1:2);
 
-path_point_yaw     = path_yaw(min(first_path_point_index,length(path_yaw)));
+path_point_yaw    = path_yaw(min(first_path_point_index,length(path_yaw)));
 
 %
 % % Find square of the distance from a point to every point on the path

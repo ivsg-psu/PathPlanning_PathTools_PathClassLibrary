@@ -884,6 +884,16 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - stations outside the path, in normal and in fast mode
+% Before the 2026_12_26 fix, fast mode gave NaN. Both modes must round to the
+% first or last station.
+warning('off','all');
+[points_normal, distances_normal] = fcn_Path_findOrthogonalHitFromPathToPath([-1; 11],[0 0; 10 0],[0 1; 10 1],[],[],[]);
+warning('on','all');
+[points_fast, distances_fast] = fcn_Path_findOrthogonalHitFromPathToPath([-1; 11],[0 0; 10 0],[0 1; 10 1],[],[],-1);
+assert(isequal(points_normal,[0 1; 10 1]) && isequal(distances_normal,[1; 1]));
+assert(isequal(points_fast,points_normal) && isequal(distances_fast,distances_normal));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

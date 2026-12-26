@@ -50,6 +50,8 @@ function h = fcn_Path_plotPathsXY(cellArrayOfPaths,varargin)
 % 2025_07_01 - S. Brennan
 % - removed traversal type to convert function to path type, using
 % fcn_Path_plotTraversalsXY as template
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed figNum = -1, which opened a figure although the header says not to
 
 % TO-DO
 % (none)
@@ -131,7 +133,10 @@ else
         flag_do_plots = 1;
     end
 end
-if isempty(figNum)
+if flag_max_speed
+    flag_do_plots = 0; % Fast mode makes no figures
+    h = [];
+elseif isempty(figNum)
     temp = figure;
     figNum = temp.Number;
 end

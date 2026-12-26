@@ -141,6 +141,9 @@ end
 % converter to use.
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed plotting of more traversals than stations, which stopped with an
+%   % error, and empty options, which now use the defaults
 
 % TO-DO
 % (none)
@@ -216,13 +219,19 @@ Station_central = reference_traversal.Station;
 flag_rounding_type = 1;
 % Does the user want to give a rounding type?
 if 4 <= nargin
-    flag_rounding_type = varargin{1};
+    temp = varargin{1};
+    if ~isempty(temp)
+        flag_rounding_type = temp;
+    end
 end
 
 % Define search radius?
 search_radius = max(Station_central)*3;
 if 5 <= nargin
-    search_radius = varargin{2};
+    temp = varargin{2};
+    if ~isempty(temp)
+        search_radius = temp;
+    end
 end
 
 % Does user want to show the plots?
@@ -350,7 +359,7 @@ if flag_do_plots
     % Plot the results
     for ith_traversal = 1:length(closestDistances(1,:))
         plot(reference_station_points, closestDistances(:, ith_traversal),'.-','Markersize',15,'Linewidth',3,'Color',colors(ith_traversal,:));
-        for ith_point = 1:length(closestDistances)
+        for ith_point = 1:length(closestDistances(:,1))
             text(reference_station_points(ith_point,1),closestDistances(ith_point,ith_traversal),sprintf('%.0d',ith_point),...
                 'FontSize',12,'VerticalAlignment','bottom','Color',colors(ith_traversal,:));
         end

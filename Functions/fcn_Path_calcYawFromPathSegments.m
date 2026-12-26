@@ -58,6 +58,8 @@ function yaw_angles_in_radians = fcn_Path_calcYawFromPathSegments(Path,varargin)
 % - minor comment clean-ups
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed paths with repeated points, where all later angles were NaN
 
 % TO-DO
 % (none)
@@ -147,7 +149,12 @@ end
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-starting_angle = atan2(Path(2,2)-Path(1,2),Path(2,1)-Path(1,1));
+% Use the first segment that has a length, in case the first point is repeated
+first_segment = find(any(diff(Path(:,1:2),1,1)~=0,2),1);
+if isempty(first_segment)
+    first_segment = 1;
+end
+starting_angle = atan2(Path(first_segment+1,2)-Path(first_segment,2),Path(first_segment+1,1)-Path(first_segment,1));
 
 Nangles = length(Path(:,1)) - 1;
 if Nangles>1

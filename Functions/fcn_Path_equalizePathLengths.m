@@ -63,7 +63,11 @@ function [cellArrayOfEqualizedPaths, leastExtensionIndex, bestStartIndex, bestEn
 % Revision history:
 %     
 % 2025_06_26  - S. Brennan
-% - wrote the code originally 
+% - wrote the code originally
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed paths that must be shortened: they got a new end behind their old
+%   % one, so they doubled back. They are now cut at the new end
+% - Fixed closed loops, which lost their closing point
 
 % TO DO
 % (none)
@@ -169,10 +173,12 @@ if flag_do_debug
     legend
 end  
 
-% Make sure each cell array is unique
+% Remove any points that repeat the one just before them. (Points that are
+% visited again later, such as the end of a closed loop, are kept.)
 goodCellArrayOfUnequalPaths = cell(Npaths,1);
 for ith_path = 1:Npaths
-    goodCellArrayOfUnequalPaths{ith_path,1} = unique(cellArrayOfUnequalPaths{ith_path},'rows','stable');
+    thisPath = cellArrayOfUnequalPaths{ith_path};
+    goodCellArrayOfUnequalPaths{ith_path,1} = thisPath([true; any(diff(thisPath,1,1)~=0,2)],:);
 end
 
 % Project paths to be exactly as long as the longest one
@@ -502,6 +508,18 @@ orthoToEnd = longest_pathVector*[0 1; -1 0];
 cellArrayOfEqualizedPaths = cell(Npaths,1);
 for ith_wall = 1:Npaths
     this_wall = wall_segment(ith_wall);
+
+    % Does the path already reach past the new end line? If so, cut it where
+    % it crosses that line. Adding the new end would make it double back.
+    if ith_wall~=index_of_longest
+        [cutPath, flag_was_cut] = fcn_INTERNAL_cutAtLine(cellArrayOfUnequalPaths{this_wall}, longest_pathPoint, longest_pathVector);
+        if flag_was_cut
+            cellArrayOfEqualizedPaths{this_wall} = cutPath;
+            newEndLocations(this_wall,:) = cutPath(end,:);
+            continue
+        end
+    end
+
     % Make path longer? or replace end?
     % If flag_ExtendPaths is equal to 1, then we need to make the path
     % longer. If it is equal to 0, we're cutting the path down.
@@ -527,3 +545,35 @@ end
 
 distanceExtended = sum((allEndPositions-newEndLocations).^2,2).^0.5;
 end % Ends fcn_INTERNAL_extendPaths
+
+%% fcn_INTERNAL_cutAtLine
+function [cutPath, flag_was_cut] = fcn_INTERNAL_cutAtLine(path, linePoint, forwardVector)
+% If the end of the path is past a line, cuts the path at the place, nearest
+% to its end, where it crosses the line. The line goes through linePoint, at
+% a right angle to forwardVector.
+cutPath = path;
+flag_was_cut = false;
+
+% How far each point is ahead of the line (negative: before it)
+aheadOfLine = (path-linePoint)*forwardVector';
+if aheadOfLine(end)<=0
+    return % The end is not past the line
+end
+
+lastPointBefore = find(aheadOfLine<=0,1,'last');
+if isempty(lastPointBefore)
+    return % The path never crosses the line
+end
+fraction = -aheadOfLine(lastPointBefore)/(aheadOfLine(lastPointBefore+1)-aheadOfLine(lastPointBefore));
+crossing = path(lastPointBefore,:) + fraction*(path(lastPointBefore+1,:)-path(lastPointBefore,:));
+if fraction>0
+    cutPath = [path(1:lastPointBefore,:); crossing];
+else
+    cutPath = path(1:lastPointBefore,:); % The crossing is a point of the path
+end
+if length(cutPath(:,1))<2
+    cutPath = path; % Too little would be left
+    return
+end
+flag_was_cut = true;
+end % Ends fcn_INTERNAL_cutAtLine

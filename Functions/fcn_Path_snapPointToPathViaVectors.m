@@ -173,6 +173,9 @@ function [closest_path_points,...
 % 2026_12_25 - S. Brennan (drafted with Claude)
 % - Fixed 3D paths, which gave wrong places and stations
 % - Added the HeightMatching option for 3D paths
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed paths with repeated points, which gave NaN or a wrong station for
+%   % flag_rounding_type = 1, 2 and 3, and for HeightMatching = 'full3D'
 
 % TO-DO
 % (none)
@@ -310,6 +313,18 @@ if flag_is_3D
     end
 end
 
+%% Remove repeated points, as segments with no length have no direction
+% The row numbers are changed back to those of the user's path at the end
+flags_keep = [true; any(diff(path,1,1)~=0,2)];
+original_indicies = find(flags_keep);
+if length(original_indicies)<2
+    error('All points of the path are the same, so it has no direction to snap to.');
+end
+path = path(flags_keep,:);
+if flag_is_3D
+    path_3D = path_3D(flags_keep,:);
+end
+
 %% Plot all the inputs
 if flag_do_debug
     figure(fig_debug)
@@ -366,6 +381,9 @@ path_dimension = length(path(1,:));
 back_orthogonal_flag_rounding_type = 1;
 [unit_orthogonal_vectors_at_midpoints, ~] = ...
     fcn_Path_findPathOrthogonalVectors(path,back_orthogonal_flag_rounding_type, -1);
+if 3==flag_rounding_type
+    [~, average_vectors_at_joints] = fcn_Path_findPathOrthogonalVectors(path, 3, -1);
+end
 
 if path_dimension ~= 2
     error('A 2D or 3D vector is expected');
@@ -530,11 +548,7 @@ for ith_point = points_to_search
                     unit_orthogonal_projection_vector = unit_orthogonal_vectors_at_midpoints(min_vertex_distance_index,:);
 
                 case 3 % Use the average of the front and rear vectors
-                    average_vector = ...
-                        (unit_orthogonal_vectors_at_midpoints(min_vertex_distance_index-1,:) + ...
-                        unit_orthogonal_vectors_at_midpoints(min_vertex_distance_index,:))/2;
-                    mag_average_vector = sum(average_vector.^2,2).^0.5;
-                    unit_orthogonal_projection_vector = average_vector./mag_average_vector;
+                    unit_orthogonal_projection_vector = average_vectors_at_joints(min_vertex_distance_index,:);
 
                 otherwise
                     error('Unknown flag_rounding_type');
@@ -576,6 +590,13 @@ if flag_is_3D && ~flag_match_full_3D
     closest_path_points = [closest_path_points heights];
 end
 
+%% Give the rows of the path as the user gave it
+% On a segment, the first row is always the one just before the second, even
+% if it is a repeat.
+flags_on_segment = first_path_point_indicies~=second_path_point_indicies;
+second_path_point_indicies = original_indicies(second_path_point_indicies);
+first_path_point_indicies  = second_path_point_indicies - double(flags_on_segment);
+
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -603,7 +624,7 @@ if flag_do_plots
 
     % Label the path points
     for ith_point = 1:Npath
-        text(path(ith_point,1),path(ith_point,2),sprintf('%.0d',ith_point),'Color',[1 0 0],'FontSize',12,'VerticalAlignment','bottom');
+        text(path(ith_point,1),path(ith_point,2),sprintf('%.0d',original_indicies(ith_point)),'Color',[1 0 0],'FontSize',12,'VerticalAlignment','bottom');
     end
 
     % Plot the query points
@@ -772,12 +793,9 @@ function [closest_path_points, s_coordinates, first_path_point_indicies, ...
 % so the cross product is a quadratic equation in r, solved exactly. Of all
 % the solutions, the one with the shortest distance to Q is kept.
 
-% Remove repeated points, as segments with no length have no direction
-flags_keep = [true; any(diff(path,1,1)~=0,2)];
-original_indicies = find(flags_keep);
-path = path(flags_keep,:);
+% The path must have no repeated points (the main code removes them).
 
-Npoints   = length(points(:,1));
+Npoints  = length(points(:,1));
 Nvertices = length(path(:,1));
 Nsegments = Nvertices - 1;
 segment_vectors = diff(path,1,1);
@@ -785,11 +803,6 @@ segment_lengths = sum(segment_vectors.^2,2).^0.5;
 path_stations   = [0; cumsum(segment_lengths)];
 
 [vectors_at_midpoints, vectors_at_joints] = fcn_Path_findPathOrthogonalVectors(path, 4, -1);
-
-% If the path turns straight back on itself, the average vector at that
-% joint is undefined. Use the vector of the prior segment.
-undefined_joints = find(any(isnan(vectors_at_joints),2));
-vectors_at_joints(undefined_joints,:) = vectors_at_midpoints(undefined_joints-1,:);
 
 % List the first halves of all segments, then the second halves
 segment_numbers = [(1:Nsegments)'; (1:Nsegments)'];
@@ -837,6 +850,10 @@ for ith_point = 1:Npoints
         P = half_starts(halves,:) + r.*half_vectors(halves,:);
         w = w0(halves,:) + r.*w1(halves,:);
         w = w./(sum(w.^2,2).^0.5);
+        % Where the blended vector is zero (after a straight reversal), use
+        % the segment's own vector, as fcn_Path_convertSt2XY does
+        flags_undefined = any(isnan(w),2);
+        w(flags_undefined,:) = vectors_at_midpoints(segment_numbers(halves(flags_undefined)),:);
         distances = dotProduct(points(ith_point,:) - P, w);
 
         % Keep the shortest
@@ -876,10 +893,8 @@ for ith_point = 1:Npoints
             fcn_INTERNAL_convertOffsetCoordinateToImaginaryNumber(...
             vectors_at_joints(first_vertex,:), path(first_vertex,:), points(ith_point,:));
     end
-    % Give the rows of the path as the user gave it. On a segment, the first
-    % row is always the one just before the second, even if it is a repeat.
-    second_path_point_indicies(ith_point,1) = original_indicies(second_vertex);
-    first_path_point_indicies(ith_point,1)  = original_indicies(second_vertex) - double(first_vertex~=second_vertex);
+    first_path_point_indicies(ith_point,1)  = first_vertex;
+    second_path_point_indicies(ith_point,1) = second_vertex;
 end
 end % Ends fcn_INTERNAL_snapUsingBlendedVectors
 

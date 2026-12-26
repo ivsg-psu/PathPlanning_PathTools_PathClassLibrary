@@ -1,14 +1,12 @@
-# Handoff — 2026-12-25
-Was doing: changing the demos after Sean's comments of 2026-12-25 3:04 PM (T001 round 1, W009). The comments, the plan and what is done: the table at the top of Documents/Documentation_PathClassLibrary_templateReview.md.
-Branch: claude/2026-12-25-demo-review, from main. The night's work (W007 to W009) is in main (pull request 6).
-All its rows are done, played hidden, and seen in pictures.
-Files touched (uncommitted): none
+# Handoff — 2026-12-26
+Was doing: a check of all functions before the release (W011), and Sean's second round of demo comments (T001b, W009). Both are done; what was found and fixed: Documents/Claude/release_audit.md; the comments: the tables at the top of Documents/Documentation_PathClassLibrary_templateReview.md.
+Branch: claude/2026-12-25-demo-review, from main. Not merged. The night's work of 12-25 (W007 to W009) is in main (pull request 6).
+Files touched (uncommitted): see git status
 Running now: nothing
-Next step: Sean watches demos 1, 2, 3, 4 and 6 again (T001b), then merges. When he is content, take the "DRAFT" marks out of DemoScripts and the explanation files.
-Open questions: Q002 axes, Q004 OLD_CODE_TO_ADD, Q011 the averaging function's zero outputs (full text in work_queue.md)
-Waiting on the user: Q011, and a release: other repos get the merged fixes only through a release.
-Gotchas found this session: the demo's installer replaces the DebugTools copy in Utilities/ with the newest release; it is now DebugTools_2026_12_24.
-How it was tested: see "How it was checked" in the review page. Test runner (not in git): Project_PathClassLibrary\scratch\claudeRun_fullSuite.m, one MATLAB, about 10 minutes.
-To change a demo, edit its file in DemoScripts directly; Project_PathClassLibrary\scratch\demoParts is out of date. claudeRun_review1.m there plays the changed demos and pictures every panel (for demo 1 it first copies in snapPoint_new.txt: take that step out before editing demo 1).
+Next step: Sean watches the changed demos (T001c), merges, and publishes the release PathClass_v2026_12_26. Its notes are already in Documents/Documentation_Path_ReleaseNotes.md; if the release gets another date, change its name there and in the header of script_demo_Path.m. When Sean is content with the demos, take the "DRAFT" marks out of DemoScripts and the explanation files.
+Open questions: Q002 axes, Q004 OLD_CODE_TO_ADD; Q011 was done as option A by Claude (full text in work_queue.md)
+Waiting on the user: T001c, the merge, the release.
+Gotchas found this session: a demo's number in the menu changes when a demo is put in before it; its explanation file names the number too.
+How it was tested: Project_PathClassLibrary\scratch\claudeRun_part1.m to part3.m run the full suite in three hidden MATLABs at the same time (about 3 minutes); part4 repeats the mechanical audit, plays all demos, and runs the walk-through. newTests.txt holds the new test cases; claudeRun_oldnew2.m runs them on the functions of commit 1908d09.
 Commit message ready: none
 Context not carried over: none

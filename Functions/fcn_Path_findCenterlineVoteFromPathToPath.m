@@ -90,9 +90,9 @@ function [centerline_points_projected,unit_vectors_orthogonal] = ...
 %
 % OUTPUTS:
 %
-%      centerline_points_projected: a Mx2 or Mx3 vector containing the [X
-%      Y (Z)] locations of the projected centerline, one for each station
-%      point in the "from" path.
+%      centerline_points_projected: a Mx2 vector containing the [X Y]
+%      locations of the projected centerline, one for each station
+%      point in the "from" path. For 3D paths, heights are not included.
 %
 %      unit_vectors_orthogonal: vectors at each centerline point that are
 %      unit vectors orthogonal to the projection used in the "from"
@@ -126,6 +126,8 @@ function [centerline_points_projected,unit_vectors_orthogonal] = ...
 % - Removed traversal input type and replaced with cell array of paths
 % - Renamed function from
 % fcn_Path_findCenterlineVoteFromTraversalToTraversal
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed 3D paths, which stopped with an error
 
 % TO-DO
 % (none)
@@ -279,9 +281,9 @@ full_distances_between = fillmissing(distances_between, 'nearest');
 unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
 
 if 0==flag_project_full_distance
-    centerline_points_projected = from_path  + (unit_vectors/2).*full_distances_between;
+    centerline_points_projected = from_path(:,1:2)  + (unit_vectors/2).*full_distances_between;
 else
-    centerline_points_projected = from_path  + (unit_vectors).*full_distances_between;
+    centerline_points_projected = from_path(:,1:2)  + (unit_vectors).*full_distances_between;
 end
 
 unit_vectors_orthogonal = unit_vectors*[0 -1; 1 0];

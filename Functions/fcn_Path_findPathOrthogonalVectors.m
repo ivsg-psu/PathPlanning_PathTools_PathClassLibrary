@@ -93,6 +93,10 @@ function [normal_unit_vectors_at_midpoints, normal_unit_vectors_at_joints] = ...
 % 2026_12_25 - S. Brennan (drafted with Claude)
 % - Fixed 3D paths: the vectors kept the slope of the path, although their
 %   % z-component must be zero, and flag_rounding_type = 4 gave an error
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed NaN vectors where a path turns straight back on itself, for
+%   % flag_rounding_type = 3 and 4: the prior segment's vector is used
+% - Fixed debug mode, which stopped if no figure number was given
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -172,7 +176,8 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 else
     if flag_do_debug
-        fig_debug = 818181; %#ok<NASGU,*UNRCH>
+        fig = figure;
+        figNum = fig.Number;
         flag_do_plots = 1;
     end
 end
@@ -236,14 +241,10 @@ switch flag_rounding_type
     case 2  % Use orthogonal projection of subsequent segment
         normal_unit_vectors_at_joints = [normal_unit_vectors_at_midpoints; normal_unit_vectors_at_midpoints(end,:)];
     case 3  % Average the two segments but only at the endpoints
-        average_vectors = (normal_unit_vectors_at_midpoints(1:end-1,:)+normal_unit_vectors_at_midpoints(2:end,:))/2;
-        magnitudes = sum(average_vectors.^2,2).^0.5;
-        unit_average_vectors = average_vectors./magnitudes;
+        unit_average_vectors = fcn_INTERNAL_averageNeighbors(normal_unit_vectors_at_midpoints);
         normal_unit_vectors_at_joints = [normal_unit_vectors_at_midpoints(1,:); unit_average_vectors; normal_unit_vectors_at_midpoints(end,:)];
     case 4 % Average the two segments along all points
-        average_vectors = (normal_unit_vectors_at_midpoints(1:end-1,:)+normal_unit_vectors_at_midpoints(2:end,:))/2;
-        magnitudes = sum(average_vectors.^2,2).^0.5;
-        unit_average_vectors = average_vectors./magnitudes;
+        unit_average_vectors = fcn_INTERNAL_averageNeighbors(normal_unit_vectors_at_midpoints);
         normal_unit_vectors_at_joints = [normal_unit_vectors_at_midpoints(1,:)*[0 1; -1 0]; unit_average_vectors; normal_unit_vectors_at_midpoints(end,:)*[0 -1; 1 0]];
     otherwise
         error('Unrecognized method in flag_rounding_type.');
@@ -318,4 +319,18 @@ end % Ends the function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_averageNeighbors
+function unit_average_vectors = fcn_INTERNAL_averageNeighbors(unit_vectors)
+% Averages each vector with the one after it, and makes the length 1. If the
+% path turns straight back on itself, the two cancel and the average has no
+% direction. The vector of the prior segment is then used.
+average_vectors = (unit_vectors(1:end-1,:)+unit_vectors(2:end,:))/2;
+magnitudes = sum(average_vectors.^2,2).^0.5;
+unit_average_vectors = average_vectors./magnitudes;
+
+flags_cancel = magnitudes<1E-10;
+prior_vectors = unit_vectors(1:end-1,:);
+unit_average_vectors(flags_cancel,:) = prior_vectors(flags_cancel,:);
+end % Ends fcn_INTERNAL_averageNeighbors
 

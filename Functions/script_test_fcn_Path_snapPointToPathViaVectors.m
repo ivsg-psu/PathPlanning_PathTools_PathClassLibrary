@@ -1685,6 +1685,41 @@ if 1==0
     fcn_Path_snapPointToPathViaVectors([1 1 1], [0 0 0; 1 0 0], 4, HeightMatching='full3D');
 end
 
+%% BUG case 90006 - repeated path points do not change the results
+% Before the 2026_12_26 fix, they gave NaN or wrong stations. The same path
+% without the repeats must give the same places, stations and distances.
+rng(1);
+path_once     = [0 0 0; 4 0 3; 4 4 3; 0 4 6];
+path_repeated = path_once([1 1 2 2 2 3 4 4],:);
+rows_repeated = [1; 3; 6; 7]; % Where each point of path_once first appears
+points = -4 + 12*rand(300,3);
+for ith_case = 1:8
+    if ith_case<=4      % 2D, all rounding types
+        columns = 1:2; options = {ith_case, -1};
+    elseif ith_case<=7  % Full 3D, rounding types 1 to 3
+        columns = 1:3; options = {ith_case-4, -1, 'HeightMatching', 'full3D'};
+    else                % 3D from above
+        columns = 1:3; options = {1, -1};
+    end
+    results_once     = cell(1,7);
+    results_repeated = cell(1,7);
+    [results_once{:}]     = fcn_Path_snapPointToPathViaVectors(points(:,columns), path_once(:,columns), options{:});
+    [results_repeated{:}] = fcn_Path_snapPointToPathViaVectors(points(:,columns), path_repeated(:,columns), options{:});
+    for ith_result = [1 2 5 6 7]
+        assert(max(abs(results_once{ith_result} - results_repeated{ith_result}),[],'all')<1E-10);
+    end
+    assert(isequal(results_repeated{4}, rows_repeated(results_once{4})));
+    assert(isequal(results_repeated{4}-results_repeated{3}, results_once{4}-results_once{3}));
+end
+
+%% BUG case 90007 - a path that turns straight back on itself
+% Beyond the turn, rounding type 3 gave NaN before the 2026_12_26 fix
+for flag_rounding_type = 1:4
+    [~, s_coordinate, ~, ~, ~, distance_real, distance_imaginary] = ...
+        fcn_Path_snapPointToPathViaVectors([1.5 0.2], [0 0; 1 0; 0 0], flag_rounding_type, -1);
+    assert(all(isfinite([s_coordinate distance_real distance_imaginary])));
+end
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

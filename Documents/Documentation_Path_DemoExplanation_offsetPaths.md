@@ -1,6 +1,6 @@
 # Demo: offset a path sideways, and remove the loops
 
-*Script `DemoScripts/script_demo_Path_offsetPaths.m`; it shows `fcn_Path_fillOffsetPathsAboutPath` and `fcn_Path_removePinchPointInPath`. Menu option 4 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
+*Script `DemoScripts/script_demo_Path_offsetPaths.m`; it shows `fcn_Path_fillOffsetPathsAboutPath` and `fcn_Path_removePinchPointInPath`. Menu option 5 of `script_demo_Path`. DRAFT, not yet seen by Sean.*
 
 ## How to run it
 

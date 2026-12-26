@@ -51,8 +51,8 @@ end
 %
 %      num_points: an integer to specify the number of points to produce in
 %      each random trajectory. (default is same as the reference_trajectory)
-%      Note: num_points is not used if flag_gnerate_random_stations is
-%      equal to 1, as this flag forces the station points and their number
+%      Note: num_points is not used if flag_generate_random_stations is
+%      equal to 0, as this flag forces the station points and their number
 %      to match the reference.
 %
 %      flag_generate_random_stations: a flag to specify whether or not to
@@ -61,11 +61,11 @@ end
 %            0: Use the station distances projected at vertices of the
 %            reference traversal
 %
-%      spatial_smoothness: a distance variable representing the 1/length of
-%      expected frequency variation in the data. This represents the cutoff
-%      frequency of random swerving. For example: if the spatial smoothness
-%      is 20 meters, then swerves tighter than 20 meters would be
-%      increasingly rare. This smoothness is implemented via a zero-phase
+%      spatial_smoothness: a distance that sets how smooth the random
+%      swerving is. Swerves shorter than about 4 times this distance are
+%      increasingly rare. For example: if the spatial smoothness is 20
+%      meters, then swerves shorter than about 80 meters (from one side to
+%      the other and back) would be increasingly rare. This smoothness is implemented via a zero-phase
 %      filtering of the random output that maintains the desired standard
 %      deviation. Default value is 40 meters. Note: if the reference
 %      trajectory is too corsely sampled for a desired spatial smoothness,
@@ -109,6 +109,13 @@ end
 % - updated dependencies
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed straight references, which gave NaN with the default deviation
+% - Fixed errors for references of 6 points or fewer (not smoothed), and for
+%   % num_points given with flag_generate_random_stations = 0
+% - Fixed the hooks at the start and end, where offsets moved points along
+%   % the reference instead of sideways
+% - Corrected the header: the results are about 4 times smoother than it said
 
 % TO-DO
 % (none)
@@ -217,6 +224,9 @@ if 5 <= nargin
         flag_generate_random_stations = temp;
     end
 end
+if ~flag_generate_random_stations
+    num_points = Nstations; % The stations of the reference are used
+end
 
 % Does user want to specify spatial_smoothness?
 spatial_smoothness = 40; % the default spatial smoothness Units are meters
@@ -282,7 +292,9 @@ offsets_from_reference = std_deviation*randn(num_points,num_trajectories);
 spatial_sampling_frequency = Nstations/maxStation; % Units are samples/meter
 spatial_smoothness_frequency = 1/spatial_smoothness;  % Units are 1/meter
 freq_ratio = spatial_smoothness_frequency/(2*spatial_sampling_frequency);
-if freq_ratio>1
+if num_points<=6
+    % The filter needs more than 6 points, so the offsets are not smoothed
+elseif freq_ratio>=1
     fprintf(1,'Spatial smoothness not possible with this reference trajectory,\n');
     fprintf(1,'which has a Nyquist sampling equivalent to a spatial smoothness \n');
     fprintf(1,'calculated to be approximately: %.2f meters.\n',1/(2*spatial_sampling_frequency));
@@ -306,7 +318,9 @@ else
 
         % Fix the amplitude to match desired standard deviation
         filt_std = std(filtered_offsets);
-        filtered_offsets = std_deviation/filt_std * filtered_offsets;
+        if filt_std>0 % It is zero if the desired standard deviation is zero
+            filtered_offsets = std_deviation/filt_std * filtered_offsets;
+        end
 
         % Save results
         offsets_from_reference(:,ith_trajectory) = filtered_offsets;
@@ -341,6 +355,17 @@ for ith_trajectory =1:num_trajectories
         fcn_Path_findOrthogonalTraversalVectorsAtStations(...
         reference_station_points(:,ith_trajectory),reference_traversal,flag_rounding_type, -1);
     unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
+
+    % From the middle of the first segment back to the start, and from the
+    % middle of the last segment to the end, the vectors of this rounding
+    % type turn until they point along the path. An offset would then move
+    % points along the path, not sideways. So use the segment's own sideways
+    % vector there. (At the middle of a segment, the two are the same.)
+    these_stations = reference_station_points(:,ith_trajectory);
+    flags_near_ends = these_stations<=mean(Station_reference(1:2)) | these_stations>=mean(Station_reference(end-1:end));
+    [segment_vector_start, segment_vector_end] = ...
+        fcn_Path_findOrthogonalTraversalVectorsAtStations(these_stations(flags_near_ends),reference_traversal,1, -1);
+    unit_vectors(flags_near_ends,:) = segment_vector_end - segment_vector_start;
 
     %% Calculate random path and traversal and save into final structure
     random_path = unit_normal_vector_start + unit_vectors.*offsets_from_reference(:,ith_trajectory);

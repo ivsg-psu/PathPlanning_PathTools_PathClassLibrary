@@ -12,8 +12,8 @@ function paths_array = fcn_Path_fillSamplePaths(varargin)
 %     (OPTIONAL INPUTS)
 %
 %     path_number - an input asking for a specific path. If left empty,
-%     only paths 1 to 3 will be filled. The paths beyond this are for
-%     very specific debugging operations.
+%     all 4 paths are filled. Paths 1 to 3 are three drives of the same
+%     route. Path 4 is a small path for testing the snap functions.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -46,6 +46,9 @@ function paths_array = fcn_Path_fillSamplePaths(varargin)
 % - fixed errors in the header definition example
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Plotting no longer closes the user's other figures
+% - Corrected the header: 4 paths are returned by default, not 3
 
 % TO-DO
 % (none)
@@ -531,7 +534,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
     % Prep a figure location
-    close all
     figure(figNum);
     clf;
     hold on;

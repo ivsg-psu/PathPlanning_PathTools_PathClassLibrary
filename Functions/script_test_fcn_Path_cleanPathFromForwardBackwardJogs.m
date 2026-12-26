@@ -854,6 +854,22 @@ startPoints = [...
 jogAngleThreshold = 120*pi/180;
 startPoints = fcn_Path_cleanPathFromForwardBackwardJogs(startPoints, (jogAngleThreshold), (figNum));
 
+%% BUG case 90101 - a jog early in a path does not change results further on
+% Before the 2026_12_26 fix, the second pass compared points of the original
+% path instead of the cleaned one
+later_part = [0 0; 1 0; 2 0; 2 5; 3 5; 4 5; 4 0; 5 0; 6 0; 7 0];
+early_jog  = [-8 0; -7 0; -6 0; -5 3; -4 0; -3 0; -2 0; -1 0];
+cleaned_alone    = fcn_Path_cleanPathFromForwardBackwardJogs(later_part, [], -1);
+cleaned_with_jog = fcn_Path_cleanPathFromForwardBackwardJogs([early_jog; later_part], [], -1);
+assert(isequal(cleaned_alone, cleaned_with_jog(cleaned_with_jog(:,1)>=0,:)));
+
+%% BUG case 90102 - a closed loop keeps its closing point
+% It was removed as a repeat before the 2026_12_26 fix
+angles = (0:10:350)'*pi/180;
+closed_loop = [cos(angles) sin(angles)];
+closed_loop = [closed_loop; closed_loop(1,:)];
+assert(isequal(closed_loop, fcn_Path_cleanPathFromForwardBackwardJogs(closed_loop, [], -1)));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

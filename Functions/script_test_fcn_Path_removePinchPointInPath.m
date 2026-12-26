@@ -451,6 +451,21 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - closed loops
+% Before the 2026_12_26 fix, these were cut down to a single point. A plain
+% loop must not change. A loop with a pinch point must lose only that.
+square_loop = [0 0; 10 0; 10 10; 0 0];
+assert(isequal(fcn_Path_removePinchPointInPath(square_loop), square_loop));
+loop_with_pinch = [0 0; 10 0; 10 10; 4 10; 4 12; 6 12; 6 8; 0 8; 0 0];
+assert(isequal(fcn_Path_removePinchPointInPath(loop_with_pinch), [0 0; 10 0; 10 10; 6 10; 6 8; 0 8; 0 0]));
+
+%% BUG case 90002 - 3D paths, and repeated points
+% Both stopped with an error before the 2026_12_26 fix. The path crosses
+% itself at [5 0], halfway along its first segment, at a height of 1.
+path_with_pinch = [0 0 0; 10 0 2; 10 5 3; 5 5 4; 5 -5 5];
+assert(isequal(fcn_Path_removePinchPointInPath(path_with_pinch), [0 0 0; 5 0 1; 5 -5 5]));
+assert(isequal(fcn_Path_removePinchPointInPath(path_with_pinch([1 1 2 3 3 4 5 5],1:2)), [0 0; 5 0; 5 -5]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _
