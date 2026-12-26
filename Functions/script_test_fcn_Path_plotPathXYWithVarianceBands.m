@@ -212,6 +212,15 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - paths with 2 points, and 3D paths
+% Both stopped with an error before the 2026_12_26 fix
+figNum = 90001;
+fprintf(1,'Figure: %.0f: 2 points, and 3D\n',figNum);
+fh = figure(figNum); clf;
+fcn_Path_plotPathXYWithVarianceBands([0 0; 10 0],1,figNum);
+fcn_Path_plotPathXYWithVarianceBands([0 5 0; 5 6 1; 10 5 2],1,figNum);
+assert(~isempty(findobj(fh,'Type','patch')));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

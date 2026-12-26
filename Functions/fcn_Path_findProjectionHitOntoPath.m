@@ -137,6 +137,8 @@ function [distance,location,path_segment, t, u] = ...
 % - changed dependency to only use findSensorHitOnWall
 % 2025_11_13 - S. Brennan
 % - changed _GEOMETRY_ to _PATH_ in global variables
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed an empty flag_search_type, which stopped with an error
 
 
 %% Set up for debugging
@@ -204,7 +206,10 @@ end
 % Does user wish to specify flag_search_type type?
 flag_search_type = 0;
 if 4 <= nargin
-    flag_search_type = varargin{1};
+    temp = varargin{1};
+    if ~isempty(temp)
+        flag_search_type = temp;
+    end
 end
 
 % Does user want to specify figNum?

@@ -211,6 +211,22 @@ assert(isequal(size(edgeLengths),[length(pathVerticesXY(:,1))-1 1]));
 assert(isequal(get(gcf,'Number'),figNum));
 
 
+%% BUG case 90002 - angles on straight paths are zero, and never complex
+% Rounding gave complex angles for some slopes before the 2026_12_26 fix
+for x = 1:20
+    for y = 1:20
+        changeInAngles = fcn_Path_calcDiffAnglesBetweenPathSegments([0 0; x y; 2*x 2*y],-1);
+        assert(isreal(changeInAngles) && abs(changeInAngles)<1E-12);
+    end
+end
+
+%% BUG case 90003 - a repeated point adds no change in angle
+% This gave NaN before the 2026_12_26 fix, and 0 for the reversal
+changeInAngles = fcn_Path_calcDiffAnglesBetweenPathSegments([0 0; 0 0; 1 0; 1 0; 1 1],-1);
+assert(max(abs(changeInAngles - [0; 0; pi/2]))<1E-12);
+changeInAngles = fcn_Path_calcDiffAnglesBetweenPathSegments([0 0; 1 0; 0 0; 0 0],-1);
+assert(max(abs(changeInAngles - [-pi; 0]))<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

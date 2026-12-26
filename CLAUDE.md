@@ -70,7 +70,6 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 - **No function is renamed, and no input or output changed, until its callers in other repos are listed through a request to RepoCensus** (skill `change-requests`). The list of 2026-12-24 covers public repos only, so "no caller found" does not mean safe (work_queue.md, Item notes, W006).
 - Running `script_demo_Path` changes files: the installer deletes older copies in `Utilities/`, downloads the newest releases, and overwrites the tracked `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest DebugTools copy. It also changes folder and clears global `FLAG_*` variables (from script_demo_Path.m, the bootstrap block).
 - `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes all of `Utilities/`; it is off (`if 1==0`) (from script_demo_Path.m, the installer section).
-- `fcn_Path_findAveragePath` returns zeros for its last three outputs, not distances (B005).
 - `Functions/DEPRECATED/` cannot be deleted yet: two functions outside it call into it (from fcn_Path_findOrthogonalHitFromTraversalToTraversal.m:306, fcn_Path_plotTraversalXYWithVarianceBands.m:122).
 - 3D paths are matched from above by default, which cannot tell the levels of a bridge apart; there, use `HeightMatching='full3D'` (D004, from fcn_Path_snapPointToPathViaVectors.m, header).
 - A call with fewer than all optional inputs reads a figure number as the option in that place. Give `[]` for the options before it (from fcn_Path_cleanPathFromForwardBackwardJogs.m:128-149).

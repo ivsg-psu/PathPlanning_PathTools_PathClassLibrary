@@ -189,6 +189,14 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 
 
+%% BUG case 90001 - fast mode (-1) opens no figure
+% It opened one before the 2026_12_26 fix
+clear one_traversal
+one_traversal.traversal{1} = fcn_Path_convertPathToTraversalStructure([0 0; 1 1],-1);
+Nfigures = length(findall(groot,'Type','figure'));
+h = fcn_Path_plotTraversalsYaw(one_traversal,-1);
+assert(isempty(h) && Nfigures==length(findall(groot,'Type','figure')));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

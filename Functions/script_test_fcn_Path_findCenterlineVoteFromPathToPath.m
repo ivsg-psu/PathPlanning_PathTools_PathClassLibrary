@@ -294,6 +294,16 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90101 - 3D paths give the same results as their XY
+% These stopped with an error before the 2026_12_26 fix. (The stations of
+% sloped paths differ, but there is one result for each point of the path.)
+from_path = [0 0 0; 5 0 1; 10 0 3];
+to_path   = [0 2 0; 10 2 4];
+[points_2D, vectors_2D] = fcn_Path_findCenterlineVoteFromPathToPath(from_path(:,1:2),to_path(:,1:2));
+[points_3D, vectors_3D] = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path);
+assert(max(abs(points_2D - [0 1; 5 1; 10 1]),[],'all')<1E-12);
+assert(max(abs(points_3D - points_2D),[],'all')<1E-12 && max(abs(vectors_3D - vectors_2D),[],'all')<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

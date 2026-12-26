@@ -841,6 +841,10 @@ assert(isequal(round(distance,4),-1));
 assert(isequal(round(location,4),[0   0]));
 assert(isequal(path_segments,1));
 
+%% BUG case 90001 - an empty flag_search_type uses the default
+% This stopped with an error before the 2026_12_26 fix
+distance = fcn_Path_findProjectionHitOntoPath([0 1; 2 1],[1 0],[1 2],[],[]);
+assert(1==distance);
 
 % %% Non intersection cases
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

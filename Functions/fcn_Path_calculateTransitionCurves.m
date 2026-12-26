@@ -41,7 +41,8 @@ function [TransitionCurves, ...
 %       radius_of_curve : radius of the transition curve between the two
 %       line segmnets. Is positive for a curve to the left side according
 %       to the direction of travel and negative to the right side of the
-%       direction of travel.
+%       direction of travel. The sign is optional: the side is found from
+%       the paths.
 %
 %      (OPTIONAL INPUTS)
 %
@@ -142,6 +143,11 @@ function [TransitionCurves, ...
 % - Updated debugging and input checks
 % 2025_07_02 - S. Brennan
 % - Removed dependency on traversal types
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed paths that cross more than once: the crossing with the smallest X
+%   % was used, not the first one along path_1
+% - Fixed negative radii, which stopped with an error
+% - Fixed the check for "no curve possible", which never worked
 
 % TO-DO
 % (none)
@@ -209,6 +215,10 @@ if 0==flag_max_speed
 
 
 end
+
+% The side that the curve turns to is found from the paths, so only the size
+% of the radius is used
+radius_of_curve = abs(radius_of_curve);
 
 number_of_points_on_curve = 50; % Default is 50 points on the transition curve
 if 4 <= nargin
@@ -380,10 +390,11 @@ elseif number_of_extended_intersections >= 1
 
 
     % 1.b.1 if they intersect multiple times, use first as intersection pt ( flag as
-    % intersection exists)
-    extended_intersection_point = extended_paths_intersections(1,:);
-    s_coordinate_in_traversal_1 = s_coordinates_in_traversal_1(1);
-    s_coordinate_in_traversal_2 = s_coordinates_in_traversal_2(1);
+    % intersection exists). The first is the one reached first along path_1
+    % (the intersections are not listed in that order)
+    [s_coordinate_in_traversal_1, first_intersection] = min(s_coordinates_in_traversal_1);
+    extended_intersection_point = extended_paths_intersections(first_intersection,:);
+    s_coordinate_in_traversal_2 = s_coordinates_in_traversal_2(first_intersection);
 else
     error('Unknown case detected in an if statement - debugging required.')
 end
@@ -553,7 +564,7 @@ for ith_segment_in_path1 = 1:length(offset_traversal_1_start(:,1))
     end
 end
 
-if isempty(center_transition_curve)
+if ~flag_an_intersection_was_found
     error('No intersections found - not possible to create a transition curve.');
 end
 

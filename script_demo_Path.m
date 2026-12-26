@@ -28,49 +28,8 @@
 % 2022_08_19 to 2026_06_01 by Sean Brennan, sbrennan@psu.edu, and others
 % - All releases up to 2026_06_01: see Documentation_Path_ReleaseNotes.md
 %
-% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_Path
-%   % * Fixed two calls that gave the figure number in place of another
-%   %   % option: fcn_Path_fillOffsetTraversalsAboutTraversal and
-%   %   % fcn_Path_cleanPathFromForwardBackwardJogs
-% - In fcn_Path_addElevationToPath
-%   % * Fixed wrong heights on sloped reference paths. Points are now
-%   %   % matched to the reference in XY only
-% - In fcn_Path_fillPathViaUserInputs
-%   % * Fixed a missing "end" that stopped the function from running
-% - In fcn_Path_snapPointToPathViaVectors
-%   % * Added flag_rounding_type = 4, which was offered but not written
-% - In README.md
-%   % * Corrected file names and examples that did not match the code
-% - Added the LICENSE file (MIT)
-% - In script_test_fcn_Path_snapPointToPathViaVectors
-%   % * Added tests for flag_rounding_type = 4
-% - In script_test_fcn_Path_addElevationToPath
-%   % * Added tests that check the heights
-% - In script_test_fcn_Path_fillPathViaUserInputs
-%   % * Added tests that run without a mouse
-%
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In fcn_Path_snapPointToPathViaVectors
-%   % * Fixed 3D paths, which gave wrong places and stations
-%   % * Added the HeightMatching option: 'fromAbove' (default) or 'full3D'
-% - In fcn_Path_convertXY2St
-%   % * Fixed 3D points: added the height h, missing from the output
-%   % * Added the HeightMatching option
-% - In fcn_Path_convertSt2XY
-%   % * Fixed 3D points, which stopped with an error
-% - In fcn_Path_findPathOrthogonalVectors
-%   % * Fixed 3D paths: the z-component of the vectors is now zero
-% - Added 3D cases to the test scripts of these four functions
-% - In fcn_Path_cutPathWithSegment
-%   % * Fixed an error when the cut goes exactly through a corner
-% - Moved the repo to the IVSG template, release v1.10
-%   % * This script: standard settings, installer and demo menu
-%   % * GPSClass is no longer installed, as nothing here uses it
-%   % * The examples that were here are now in
-%   %   % Examples/script_demo_Path_walkthrough.m
-%   % * Added six draft demos, in DemoScripts
-%   % * Added fcn_Path_demoPanels, fcn_Path_demoMenu, fcn_Path_demoIcon
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Release PathClass_v2026_12_26: see Documentation_Path_ReleaseNotes.md
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
@@ -223,9 +182,10 @@ flagShowDemoMenu = true;
 % EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
 % its title, and about how long it takes. This is the only list of demos.
 demoList = {
-	'script_demo_Path_snapPoint',          'Snap points onto a path',                              'about 15 s';
+	'script_demo_Path_snapPoint',          'Snap points onto a path',                              'about 40 s';
 	'script_demo_Path_stationCoordinates', 'Describe points by station and offset, and back',      'about 15 s';
 	'script_demo_Path_sensorHits',         'Find where a sensor beam hits a path',                 'about 15 s';
+	'script_demo_Path_sensorSpecialCases', 'Special cases of a sensor beam and a path',            'about 45 s';
 	'script_demo_Path_offsetPaths',        'Offset a path sideways, and remove the loops',         'about 15 s';
 	'script_demo_Path_averagePath',        'Average several drives of the same route',             'about 25 s';
 	'script_demo_Path_bridge3D',           'Snap to the right level at a bridge (3D paths)',       'about 15 s';

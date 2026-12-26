@@ -87,14 +87,14 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 %
 % OUTPUTS:
 %
-%      center_path: a Mx2 or Mx3 vector containing the [X Y (Z)] points
+%      center_path: a Mx2 vector containing the [X Y] points
 %      that bisect the two paths.
 %
-%      first_path_resampled: a Mx2 or Mx3 vector containing the [X Y (Z)]
+%      first_path_resampled: a Mx2 vector containing the [X Y]
 %      points of the first path that correspond to the same stations as the
 %      center_path
 %
-%      second_path_resampled: a Mx2 or Mx3 vector containing the [X Y (Z)]
+%      second_path_resampled: a Mx2 vector containing the [X Y]
 %      points of the second path that correspond to the same stations as
 %      the center_path
 %
@@ -123,6 +123,10 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 % and XY2ST methods.
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed a short path beside a long one, if they have different numbers of
+%   % points: it stopped with an error
+% - Corrected the header: paths are 2D only
 
 % TO-DO
 % (none)
@@ -304,17 +308,10 @@ if any(isnan(centerline_points_first_to_second),'all') || any(isnan(centerline_p
     % solve this, we use XY to ST conversion, and then keep the ST
     % coordinates, converting them back into XY
 
-    % Find ST coordinates from 1 to 2
-    St_points_from1_to2 = fcn_Path_convertXY2St(first_path,second_path, flag_rounding_type, -1);
-    reference_stations_from1_to2 = fcn_Path_convertXY2St(first_path,first_path, flag_rounding_type, -1);
-    St_points_halfway_from1_to2 = [reference_stations_from1_to2(:,1) St_points_from1_to2(:,2)/2];
-    XY_points_halfway_from1_to2 = fcn_Path_convertSt2XY(first_path,St_points_halfway_from1_to2, flag_rounding_type, -1);
-
-    % Find ST coordinates from 2 to 1
-    St_points_from2_to1 = fcn_Path_convertXY2St(second_path, first_path, flag_rounding_type, -1);
-    reference_stations_from2_to1 = fcn_Path_convertXY2St(second_path,second_path, flag_rounding_type, -1);
-    St_points_halfway_from2_to1 = [reference_stations_from2_to1(:,1) St_points_from2_to1(:,2)/2];
-    XY_points_halfway_from2_to1 = fcn_Path_convertSt2XY(second_path,St_points_halfway_from2_to1, flag_rounding_type, -1);
+    % Move each point of path 1 halfway to path 2, and each point of path 2
+    % halfway to path 1
+    XY_points_halfway_from1_to2 = fcn_INTERNAL_moveHalfwayToPath(first_path, second_path, flag_rounding_type);
+    XY_points_halfway_from2_to1 = fcn_INTERNAL_moveHalfwayToPath(second_path, first_path, flag_rounding_type);
 
     % Plot the situation, for debugging?
     if flag_do_debug
@@ -508,7 +505,9 @@ if flag_do_debug
 end
 
 %% Obtain the projections from the central path back toward 1st and 2nd paths
-center_path_no_repeats =  unique(round(center_path,8),'rows','stable');
+% Points that repeat the one just before them are left out
+rounded_center_path = round(center_path,8);
+center_path_no_repeats = rounded_center_path([true; any(diff(rounded_center_path,1,1)~=0,2)],:);
 
 flag_project_full_distance = 1;
 [first_path_resampled,~] = ...
@@ -658,6 +657,24 @@ end % Ends the function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_moveHalfwayToPath
+function halfway_points = fcn_INTERNAL_moveHalfwayToPath(points_to_move, reference_path, flag_rounding_type)
+% Moves each point halfway toward its own closest place on the reference
+% path, by halving its transverse offset, t, in station coordinates.
+St_points = fcn_Path_convertXY2St(reference_path, points_to_move, flag_rounding_type, -1);
+reference_stations = fcn_Path_calcPathStation(reference_path,-1);
+offsets = St_points(:,2)/2;
+
+% Before the start and after the end of the reference path, the imaginary
+% part of t is the distance along the path's direction. Keep this, so that
+% the point moves straight sideways.
+stations = real(St_points(:,1));
+flags_beyond_ends = stations<=0 | stations>=reference_stations(end);
+offsets(flags_beyond_ends) = real(offsets(flags_beyond_ends)) + 1i*imag(St_points(flags_beyond_ends,2));
+
+halfway_points = real(fcn_Path_convertSt2XY(reference_path, [St_points(:,1) offsets], flag_rounding_type, -1));
+end % Ends fcn_INTERNAL_moveHalfwayToPath
 
 %% fcn_INTERNAL_calculateSuccessiveDotProducts
 function successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(center_path)

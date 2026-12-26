@@ -763,6 +763,14 @@ if 1==0
     assert(isequal(get(gcf,'Number'),figNum));
 end
 
+%% BUG case 90001 - the exact first and last stations, and heights
+% Before the 2026_12_26 fix, these stations were flagged as outside, and
+% heights became zero
+long_traversal = fcn_Path_convertPathToTraversalStructure([0 0 0; 4 0 3; 8 0 6],-1);
+[traversal_trimmed, flag_outside_start, flag_outside_end] = fcn_Path_findTraversalStationSegment(long_traversal,0,10);
+assert(0==flag_outside_start && 0==flag_outside_end);
+assert(isequal(traversal_trimmed.Z,[0; 3; 6]) && isequal(traversal_trimmed.Station,[0; 5; 10]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

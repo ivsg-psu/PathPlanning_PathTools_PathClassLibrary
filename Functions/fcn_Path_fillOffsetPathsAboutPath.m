@@ -39,8 +39,9 @@ function offset_paths = fcn_Path_fillOffsetPathsAboutPath(reference_path, offset
 %
 % OUTPUTS:
 %
-%      offset_paths: a structure containing the resulting paths
-%      that are generated, one for each given offset
+%      offset_paths: a cell array containing the resulting paths
+%      that are generated, one for each given offset. Each is N x 2, [X Y],
+%      also if the reference path is 3D: heights are not included
 %
 % DEPENDENCIES:
 %
@@ -74,6 +75,8 @@ function offset_paths = fcn_Path_fillOffsetPathsAboutPath(reference_path, offset
 % 2025_07_01 - S. Brennan
 % - removed traversal type to convert function to path type, using
 % OffsetTraversalsABoutTraversal as template
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Corrected the header: a cell array is returned, always with [X Y] paths
 
 % TO-DO
 % (none)

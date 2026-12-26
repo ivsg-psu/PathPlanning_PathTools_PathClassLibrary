@@ -87,6 +87,9 @@ end
 % - added input checking
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed several traversals of (nearly) equal length, which stopped with an
+%   % error
 
 % TO-DO
 % (none)
@@ -212,6 +215,14 @@ else
     station_bound = safety_factor*longest_station;
 end
 
+% Traversals of (nearly) equal length give a bound near zero. Always search
+% at least as far as the longest segment
+longest_segment = max(diff(reference_traversal.Station));
+for i_traversal = 1:Ntraversals
+    longest_segment = max(longest_segment, max(diff(data.traversal{i_traversal}.Station)));
+end
+station_bound = max(station_bound, longest_segment);
+
 
 % initializing variables that will record the closest values of each path
 % to the reference path
@@ -248,7 +259,20 @@ for index_reference_path = 1:length(reference_traversal.X) % loop through all th
     for i_traversal = 1:Ntraversals % loop through all traverasals (already excluded path)
 
         % allowable us to find the indexes within the station range
-        index_in_station_range = find(data.traversal{i_traversal}.Station >= station_lower & data.traversal{i_traversal}.Station <= station_upper);
+        % Include the points just before and just after the range, so that
+        % whole segments are searched, and at least one
+        theseStations = data.traversal{i_traversal}.Station;
+        first_index = find(theseStations <= station_lower,1,'last');
+        last_index  = find(theseStations >= station_upper,1,'first');
+        if isempty(last_index)
+            last_index = length(theseStations);
+        end
+        first_index = min([first_index, last_index-1]);
+        if first_index<1
+            first_index = 1;
+            last_index  = 2;
+        end
+        index_in_station_range = (first_index:last_index)';
 
         % pull the X,Y,Z data that are within this station range
         X_tra = data.traversal{i_traversal}.X(index_in_station_range);

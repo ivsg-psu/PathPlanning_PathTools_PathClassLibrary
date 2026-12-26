@@ -54,7 +54,9 @@ end
 % OUTPUTS:
 %
 %      new_traversal: the resulting traversal representing the resampled
-%      result
+%      result. If new_stations starts at zero, its Station field is
+%      new_stations itself: distances along the INPUT traversal. Where the
+%      new points cut a corner, they are closer together than that.
 %
 % DEPENDENCIES:
 %
@@ -75,6 +77,8 @@ end
 % - wrote the code originally 
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed heights of 3D traversals, which became zero
 
 % TO-DO
 % (none)
@@ -171,7 +175,14 @@ current_Station = input_traversal.Station;
 
 interp_X       = interp1(current_Station,current_X,new_stations,'linear','extrap');
 interp_Y       = interp1(current_Station,current_Y,new_stations,'linear','extrap');
-new_traversal  = fcn_Path_convertPathToTraversalStructure([interp_X, interp_Y], -1);
+new_path       = [interp_X, interp_Y];
+
+% Keep the heights, if there are any
+if isfield(input_traversal,'Z') && any(input_traversal.Z~=0)
+    interp_Z = interp1(current_Station,input_traversal.Z,new_stations,'linear','extrap');
+    new_path = [new_path, interp_Z];
+end
+new_traversal  = fcn_Path_convertPathToTraversalStructure(new_path, -1);
 
 % The calculation of station is a bit off in the conversion, so fix it here
 % in the cases where the user explicitly starts the station count at zero.

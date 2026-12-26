@@ -32,7 +32,9 @@ function [closestXs,closestYs,closestZs,closestYaws] = ...
 %
 %      (flag_yaw)     = set to 1 to interplate the yaw
 %
-%      (flag_3D)      = set to 1 to process 3D cellArrayOfPaths (e.g. X, Y, and Z)
+%      (flag_3D)      = set to 1 to find the closest points by the true 3D
+%      distance (all paths must then be 3D). By default, they are found as
+%      seen from above
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -73,6 +75,11 @@ function [closestXs,closestYs,closestZs,closestYaws] = ...
 % - added input checking
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed several paths of (nearly) equal length, which stopped with an error
+% - Fixed the yaw angles of 3D paths, which included the slope
+% - Fixed plotting of 3D paths, which stopped with an error
+% - Added flag_3D = 1, which stopped with "not yet implemented"
 
 % TO-DO
 % (none)
@@ -208,6 +215,21 @@ else
     station_bound = safety_factor*longest_station;
 end
 
+% Paths of (nearly) equal length give a bound near zero. Always search at
+% least as far as the longest segment
+longest_segment = max(diff(Station_reference));
+for ith_path = 1:Npaths
+    longest_segment = max(longest_segment, max(diff(cellArrayOfPathStations{ith_path,1})));
+end
+station_bound = max(station_bound, longest_segment);
+
+if flag_3D
+    allPathDimensions = cellfun(@(thisPath) length(thisPath(1,:)), cellArrayOfPaths);
+    if length(reference_path(1,:))~=3 || any(allPathDimensions(:)~=3)
+        error('With flag_3D set to 1, all paths must be 3D');
+    end
+end
+
 
 % initializing variables that will record the closest values of each path
 % to the reference path
@@ -225,8 +247,8 @@ for index_reference_path = 1:length(reference_path(:,1)) % loop through all the 
     % trajectories, e.g. to find the closest value.
     X_ref = reference_path(index_reference_path,1);
     Y_ref = reference_path(index_reference_path,2);
-    if 3==dimension_of_points
-        Z_ref = reference_path(index_reference_path,3); %#ok<NASGU>
+    if flag_3D
+        Z_ref = reference_path(index_reference_path,3);
     end
     Station_ref = Station_reference(index_reference_path);
 
@@ -246,7 +268,20 @@ for index_reference_path = 1:length(reference_path(:,1)) % loop through all the 
     for ith_path = 1:Npaths % loop through all traverasals (already excluded path)
 
         % allowable us to find the indexes within the station range
-        index_in_station_range = find(cellArrayOfPathStations{ith_path,1} >= station_lower & cellArrayOfPathStations{ith_path,1} <= station_upper);
+        % Include the points just before and just after the range, so that
+        % whole segments are searched, and at least one
+        theseStations = cellArrayOfPathStations{ith_path,1};
+        first_index = find(theseStations <= station_lower,1,'last');
+        last_index  = find(theseStations >= station_upper,1,'first');
+        if isempty(last_index)
+            last_index = length(theseStations);
+        end
+        first_index = min([first_index, last_index-1]);
+        if first_index<1
+            first_index = 1;
+            last_index  = 2;
+        end
+        index_in_station_range = (first_index:last_index)';
 
         % pull the X,Y,Z data that are within this station range
         X_tra = cellArrayOfPaths{ith_path}(index_in_station_range,1);
@@ -256,15 +291,23 @@ for index_reference_path = 1:length(reference_path(:,1)) % loop through all the 
         end
 
         % Yaw index cannot be larger than N-1
-        yaw_angles_in_radians = fcn_Path_calcYawFromPathSegments(cellArrayOfPaths{ith_path},-1);
+        % Yaw is the heading as seen from above, so only XY is used
+        yaw_angles_in_radians = fcn_Path_calcYawFromPathSegments(cellArrayOfPaths{ith_path}(:,1:2),-1);
         length_Yaw = length(yaw_angles_in_radians);
         yaw_index_in_station_range = min(index_in_station_range,length_Yaw);
         Yaw_tra = [yaw_angles_in_radians(yaw_index_in_station_range)];
 
         path = [X_tra, Y_tra];
 
-        [closest_path_point,~,first_path_point_index,second_path_point_index,percent_along_length]...
-            = fcn_Path_snapPointToPathViaVectors([X_ref,Y_ref], path, [], -1);
+        if flag_3D
+            % Closest by the true 3D distance
+            [closest_path_point,~,first_path_point_index,second_path_point_index,percent_along_length]...
+                = fcn_Path_snapPointToPathViaVectors([X_ref,Y_ref,Z_ref], [path, Z_tra], [], -1, 'HeightMatching', 'full3D');
+        else
+            % Closest as seen from above
+            [closest_path_point,~,first_path_point_index,second_path_point_index,percent_along_length]...
+                = fcn_Path_snapPointToPathViaVectors([X_ref,Y_ref], path, [], -1);
+        end
 
         closestXs(index_reference_path,ith_path) = closest_path_point(1);
         closestYs(index_reference_path,ith_path) = closest_path_point(2);
@@ -287,7 +330,7 @@ for index_reference_path = 1:length(reference_path(:,1)) % loop through all the 
 
 
         if flag_3D
-            error('3D methods are not yet implemented');
+            % Matched by the true 3D distance, above. An earlier plan was:
 
             %             % finding the idx of the that is closet to the current reference point
             %             id = knnsearch([X_tra Y_tra Z_tra],[X_ref Y_ref Z_ref],'k',2);  %Find k-nearest neighbors using object
@@ -376,7 +419,7 @@ if flag_do_plots
     % Find size of plotting domain
     allPointsBeingPlotted = [reference_path(:,1) reference_path(:,2); closestXs(:,1),closestYs(:,1)];
     for ith_path = 1:Npaths
-        allPointsBeingPlotted = [allPointsBeingPlotted; cellArrayOfPaths{ith_path}]; %#ok<AGROW>
+        allPointsBeingPlotted = [allPointsBeingPlotted; cellArrayOfPaths{ith_path}(:,1:2)]; %#ok<AGROW>
     end
     max_plotValues = max(allPointsBeingPlotted);
     min_plotValues = min(allPointsBeingPlotted);

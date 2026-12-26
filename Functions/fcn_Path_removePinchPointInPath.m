@@ -55,6 +55,10 @@ function [path_no_pinch_point] = ...
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
 % - Renamed function from fcn_Path_removePinchPointInTraversal
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed closed loops, which were cut down to a single point
+% - Fixed 3D paths, and paths with repeated points, which stopped with an
+%   % error
 
 % TO-DO
 % (none)
@@ -151,7 +155,13 @@ else
 
     % Loop through all the segments in path 1, checking each for
     % intersections with path 2
-    original_path = path_with_pinch_point;
+    % Leave out points that repeat the one just before them
+    original_path = path_with_pinch_point([true; any(diff(path_with_pinch_point(:,1:2),1,1)~=0,2)],:);
+    flag_is_3D = length(original_path(1,:))==3;
+
+    % If the path is a closed loop, its last point touches its first. That is
+    % not a pinch point, or the whole path would be removed.
+    flag_is_closed_loop = isequal(original_path(1,1:2),original_path(end,1:2));
 
     % Set the flag to indicate that we are ONLY searching if the exact segment
     % crosses or not
@@ -166,14 +176,28 @@ else
         % Define the sensor vector
         sensor_vector_start = no_pinch_path(end,:);
         sensor_vector_end = remaining_path(1,:);
-        sensor_vector_length = sum((sensor_vector_end - sensor_vector_start).^2,2).^0.5;
+        sensor_vector_length = sum((sensor_vector_end(1,1:2) - sensor_vector_start(1,1:2)).^2,2).^0.5;
 
-        % Check to see if there are intersections
-        [distance,hit_location,path_segments] = ...
-            fcn_Path_findProjectionHitOntoPath(...
-            remaining_path,...
-            sensor_vector_start,sensor_vector_end,...
-            flag_search_type, -1);
+        % Check to see if there are intersections, as seen from above
+        if flag_is_closed_loop && 1==length(no_pinch_path(:,1))
+            % Find all the hits, and keep the first one that is not the
+            % loop's own closing point
+            [all_distances,all_locations,all_segments] = ...
+                fcn_Path_findProjectionHitOntoPath(...
+                remaining_path(:,1:2),...
+                sensor_vector_start(1,1:2),sensor_vector_end(1,1:2),...
+                2, -1);
+            all_distances(all_distances<=1000*eps) = nan;
+            [distance,first_hit] = min(all_distances);
+            hit_location  = all_locations(first_hit,:);
+            path_segments = all_segments(first_hit,:);
+        else
+            [distance,hit_location,path_segments] = ...
+                fcn_Path_findProjectionHitOntoPath(...
+                remaining_path(:,1:2),...
+                sensor_vector_start(1,1:2),sensor_vector_end(1,1:2),...
+                flag_search_type, -1);
+        end
 
         % Did we hit anything? If so, save it and set a flag that a pinch
         % point was hit!
@@ -184,25 +208,11 @@ else
 
         else % Hit something
 
-            % Calculate how much s-distance is being "cut" to see if we
-            % need to warn the user:
-
-            % First, interpolate the s-coordinate after the 1st hit
-            travel = sum((sensor_vector_end - hit_location).^2,2).^0.5;
-
-            % Second: find the s-coordinate for path after this hit
-            [~,s_coordinate_after_hit,~,~,~] = ...
-                fcn_Path_snapPointToPathViaVectors(...
-                hit_location, remaining_path, [], -1);
-
-            % Third: add these values
-            s_coordinates_trimmed = (travel + s_coordinate_after_hit);
-
-            % Do we need to warn the user?
-            if 1==0
-                if s_coordinates_trimmed > 10
-                    warning('10 meters or more were trimmed. This is a large amount!');
-                end
+            % For 3D paths, the height at the hit is the height of the
+            % segment that leads to it
+            if flag_is_3D
+                fraction = distance/sensor_vector_length;
+                hit_location(1,3) = sensor_vector_start(1,3) + fraction*(sensor_vector_end(1,3)-sensor_vector_start(1,3));
             end
 
             % Update the path
@@ -210,7 +220,7 @@ else
 
             % Make sure we didn't just repeat a point in the path (which
             % happens if the loop comes back onto itself)
-            if isequal(remaining_path(1,:),remaining_path(2,:))
+            if length(remaining_path(:,1))>1 && isequal(remaining_path(1,1:2),remaining_path(2,1:2))
                 remaining_path = remaining_path(2:end,:);
             end
 
@@ -222,7 +232,7 @@ else
     % Clean up the path by removing repeats - these can occur when the path
     % loops back onto itself
     cleaned_path = no_pinch_path(1,:);
-    for ith_row = 2:length(no_pinch_path)
+    for ith_row = 2:length(no_pinch_path(:,1))
         if ~isequal(no_pinch_path(ith_row,:),no_pinch_path(ith_row-1,:))
             cleaned_path = [cleaned_path; no_pinch_path(ith_row,:)]; %#ok<AGROW>
         end

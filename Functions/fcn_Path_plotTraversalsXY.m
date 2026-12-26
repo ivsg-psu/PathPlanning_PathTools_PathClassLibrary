@@ -50,6 +50,8 @@ function h = fcn_Path_plotTraversalsXY(traversals,varargin)
 % - updated header for clarity
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed figNum = -1, which opened a figure although the header says not to
 
 % TO-DO
 % (none)
@@ -126,7 +128,10 @@ else
         flag_do_plots = 1;
     end
 end
-if isempty(figNum)
+if flag_max_speed
+    flag_do_plots = 0; % Fast mode makes no figures
+    h = [];
+elseif isempty(figNum)
     temp = figure;
     figNum = temp.Number;
 end

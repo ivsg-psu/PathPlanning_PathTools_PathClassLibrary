@@ -22,7 +22,9 @@ function [closest_path_point,s_coordinate,path_point_yaw,....
 %
 % INPUTS:
 %
-%      point: a 1x2 vector containing the [X Y] location of the point
+%      point: a 1x2 vector containing the [X Y] location of the point. For a
+%      3D path, a 1x3 vector [X Y Z] works also. Points are matched to 3D
+%      paths as seen from above, so Z has no effect.
 %
 %      path: a N x 2 or N x 3 set of coordinates representing the [X Y] or
 %      [X Y Z] coordinates, in sequence, of a path
@@ -38,7 +40,7 @@ function [closest_path_point,s_coordinate,path_point_yaw,....
 % OUTPUTS:
 %
 %      closest_path_point: a 1x2 vector containing the [X Y] location of
-%      the nearest point on the path
+%      the nearest point on the path, or 1x3 [X Y Z] if the path is 3D
 %
 %      s_coordinate: a scalar (1x1) representing the s-coordinate distance
 %      along the path
@@ -79,6 +81,9 @@ function [closest_path_point,s_coordinate,path_point_yaw,....
 % - fixed bug where it can call a yaw value larger than the array
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed the yaw angle on 3D paths, which included the slope
+% - An [X Y] point now works with a 3D path, as the header says
 
 % TO-DO
 % Allow multiple points, e.g.
@@ -178,7 +183,14 @@ end
 %  5. If percentage of travel is not between 0 and 1 for both the segments,
 %  then choose the projected point as closest point from 1
 
-path_yaw = fcn_Path_calcYawFromPathSegments(path,-1);
+% Yaw is the heading as seen from above, so only XY is used
+path_yaw = fcn_Path_calcYawFromPathSegments(path(:,1:2),-1);
+
+% An [X Y] point can be used with a 3D path. The point is matched from above,
+% so its height has no effect and any value will do.
+if length(point(1,:))==2 && length(path(1,:))==3
+    point = [point zeros(length(point(:,1)),1)];
+end
 
 [closest_path_point,s_coordinate,...
     first_path_point_index,...

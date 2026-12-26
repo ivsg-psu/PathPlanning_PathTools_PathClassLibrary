@@ -51,6 +51,8 @@ function fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal, upper_tra
 % - wrote the code originally, using fcn_Path_plotTraversalXYWithVarianceBands
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed figNum = -1, which opened a figure although the header says not to
 
 % TO-DO
 % (none)
@@ -152,7 +154,9 @@ else
         flag_do_plots = 1;
     end
 end
-if isempty(figNum)
+if flag_max_speed
+    flag_do_plots = 0; % Fast mode makes no figures
+elseif isempty(figNum)
     temp = figure;
     figNum = temp.Number;
 end

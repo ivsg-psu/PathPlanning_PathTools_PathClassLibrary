@@ -80,6 +80,8 @@ end
 % - first write of the code
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed stations on traversal_2 if it is 3D, which ignored the slope
 
 % TO-DO
 % (none)
@@ -256,7 +258,10 @@ for i_segment_path_1 = 2:length(traversal_1.X)
             
             % Percent along length
             travel = sum((point - second_point).^2,2).^0.5;
-            percent_along_length = travel/s_diff_2_this_hit;
+            % The segment's length is measured in XY, as the travel is. In 3D,
+            % this differs from its difference in station
+            second_point_end = [traversal_2.X(path_segments(ith_hit)+1) traversal_2.Y(path_segments(ith_hit)+1)];
+            percent_along_length = travel/(sum((second_point_end - second_point).^2,2).^0.5);
 
             % Interpolate the s-coordinate
             s_coordinate_2_this_hit_interp = ...

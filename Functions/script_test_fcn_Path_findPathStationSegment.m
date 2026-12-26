@@ -619,6 +619,13 @@ if 1==0
     assert(isequal(get(gcf,'Number'),figNum));
 end
 
+%% BUG case 90001 - the exact first and last stations are not outside
+% They were flagged as outside before the 2026_12_26 fix
+[path_trimmed, flag_outside_start, flag_outside_end] = fcn_Path_findPathStationSegment([0 0; 1 0; 2 0],0,2);
+assert(isequal(path_trimmed,[0 0; 1 0; 2 0]) && 0==flag_outside_start && 0==flag_outside_end);
+[~, flag_outside_start, flag_outside_end] = fcn_Path_findPathStationSegment([0 0; 1 0; 2 0],-0.1,2.1);
+assert(1==flag_outside_start && 1==flag_outside_end);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

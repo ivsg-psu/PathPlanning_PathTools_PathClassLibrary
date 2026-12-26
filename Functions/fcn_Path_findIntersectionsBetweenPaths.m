@@ -73,6 +73,9 @@ function [intersection_points,...
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
 % - Renamed function from fcn_Path_findIntersectionsBetweenTraversals
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed 3D paths, and paths with repeated points, which stopped with an
+%   % error
 
 % TO-DO
 % (none)
@@ -179,16 +182,28 @@ raw_s_coordinates_in_path_2 = [];
 raw_all_path_segments_1 = [];
 raw_all_path_segments_2 = [];
 
+% The paths are intersected as seen from above. Stations are measured along
+% the paths, so for 3D paths, along their slopes
+path_1_Station = fcn_Path_calcPathStation(path_1,-1);
+path_2_Station = fcn_Path_calcPathStation(path_2,-1);
+path_1_XY = path_1(:,1:2);
+path_2_XY = path_2(:,1:2);
+
 for i_segment_path_1 = 2:length(path_1(:,1))
-    sensor_vector_start = path_1(i_segment_path_1-1,:);
-    sensor_vector_end   = path_1(i_segment_path_1,:);
-    
+    sensor_vector_start = path_1_XY(i_segment_path_1-1,:);
+    sensor_vector_end   = path_1_XY(i_segment_path_1,:);
+
+    % Skip repeated points: the segments on each side include them
+    if isequal(sensor_vector_start,sensor_vector_end)
+        continue
+    end
+
     % Check to see if there are intersections
     [distance,location,path_segments] = ...
         fcn_Path_findProjectionHitOntoPath(...
-        path_2,...
+        path_2_XY,...
         sensor_vector_start,sensor_vector_end,...
-        flag_search_type);
+        flag_search_type, -1);
     
     % Did we hit anything? If so, save it
     if ~isempty(distance) && ~all(isnan(distance))
@@ -200,12 +215,7 @@ for i_segment_path_1 = 2:length(path_1(:,1))
         for ith_hit = 1:length(location(:,1))
             point = location(ith_hit,:);
             
-            % Find the s-coordinate for path 1
-            [~,s_coordinate_1_this_hit,first_path_point_index,second_path_point_index,percent_along_length] = ...
-                fcn_Path_snapPointToPathViaVectors(point, path_1); %#ok<ASGLU>
-            
             % Interpolate the s-coordinate in 1
-            path_1_Station = fcn_Path_calcPathStation(path_1,-1);
             s_diff_1_this_hit = ...
                 path_1_Station(i_segment_path_1) - ...
                 path_1_Station(i_segment_path_1-1);
@@ -233,22 +243,23 @@ for i_segment_path_1 = 2:length(path_1(:,1))
                 s_coordinate_1_this_hit_interp];
             
 
-            % Find the s-coordinate for path 2
-            [~,s_coordinate_2_this_hit,first_path_point_index,second_path_point_index,percent_along_length] = ...
-                fcn_Path_snapPointToPathViaVectors(point, path_2); %#ok<ASGLU>
-
             % Interpolate the s-coordinate in 2
-            path_2_Station = fcn_Path_calcPathStation(path_2,-1);
             s_diff_2_this_hit = ...
                 path_2_Station(path_segments(ith_hit)+1) - ...
                 path_2_Station(path_segments(ith_hit));            
             
             % Find where the second point started
-            second_point = path_2(path_segments(ith_hit),:);
-            
+            second_point = path_2_XY(path_segments(ith_hit),:);
+            second_point_end = path_2_XY(path_segments(ith_hit)+1,:);
+
             % Percent along length
             travel = sum((point - second_point).^2,2).^0.5;
-            percent_along_length = travel/s_diff_2_this_hit;
+            segment_length = sum((second_point_end - second_point).^2,2).^0.5;
+            if segment_length>0
+                percent_along_length = travel/segment_length;
+            else
+                percent_along_length = 0; % A repeated point
+            end
 
             % Interpolate the s-coordinate
             s_coordinate_2_this_hit_interp = ...

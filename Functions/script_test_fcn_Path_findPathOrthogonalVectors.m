@@ -277,6 +277,14 @@ for flag_rounding_type = 1:4
     assert(isequal(joints_3D,[joints_2D zeros(4,1)]));
 end
 
+%% BUG case 90002 - a path that turns straight back on itself
+% The two normals cancel, so their average has no direction. Before the
+% 2026_12_26 fix, the result was NaN. Now the prior segment's vector is used.
+for flag_rounding_type = 3:4
+    [~, joints] = fcn_Path_findPathOrthogonalVectors([0 0; 1 0; 0 0],flag_rounding_type,-1);
+    assert(isequal(joints(2,:),[0 1]));
+end
+
 
 
 

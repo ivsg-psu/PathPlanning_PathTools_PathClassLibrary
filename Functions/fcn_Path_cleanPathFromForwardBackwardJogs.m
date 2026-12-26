@@ -64,6 +64,10 @@ function pathWithNoJogs = fcn_Path_cleanPathFromForwardBackwardJogs...
 %   % * Need this for Bounded AStar library
 %   % * See bug test 90005
 %   % * Fixed bug in plotting, where error happens if there's no jogs
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed the second and later passes, which compared points of the original
+%   % path instead of the cleaned one, so a jog could change results far away
+% - Fixed closed loops, which lost their closing point
 
 
 % TO-DO
@@ -164,7 +168,6 @@ end
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Npath = length(pathWithJogs(:,1));
 iteration_count = 1;
 flag_average_is_good = 0;
 
@@ -224,7 +227,7 @@ while (0==flag_average_is_good)  && (iteration_count<=50)
         if ~isempty(pairedOutliers)
             for ith_pair = 1:length(pairStarts)
                 startingIndex = pairStarts(ith_pair);
-                if startingIndex==1 || startingIndex>=Npath-1
+                if startingIndex==1 || startingIndex>=length(working_path_removing_jogs(:,1))-1
                     error('jogs found at start/end - this will likely cause errors.');
                 end
 
@@ -237,13 +240,13 @@ while (0==flag_average_is_good)  && (iteration_count<=50)
                 segmentStartIndex = startingIndex-1;
                 segmentEndIndex   = startingIndex+2;
                 
-                segmentStart = pathWithJogs(segmentStartIndex,:);
-                segmentEnd   = pathWithJogs(segmentEndIndex,:);
+                segmentStart = working_path_removing_jogs(segmentStartIndex,:);
+                segmentEnd   = working_path_removing_jogs(segmentEndIndex,:);
                 segmentVector = segmentEnd-segmentStart;
                 segmentOrthoVector = segmentVector*[0 1; -1 0];
                              
-                outlier1Vector = pathWithJogs(startingIndex,:) - segmentStart;
-                outlier2Vector = pathWithJogs(startingIndex+1,:) - segmentStart;
+                outlier1Vector = working_path_removing_jogs(startingIndex,:) - segmentStart;
+                outlier2Vector = working_path_removing_jogs(startingIndex+1,:) - segmentStart;
 
 
                 % Take dot products with the ortho vector to see magnitude
@@ -297,12 +300,10 @@ while (0==flag_average_is_good)  && (iteration_count<=50)
         pathWithNoJogs = working_path_removing_jogs;
     end % Ends if statement to see if there are any outliers
     
-    % Remove any repeats
-    [pathWithNoJogs_unique,IA] = unique(pathWithNoJogs,'rows','stable'); %#ok<ASGLU>
-    % if length(pathWithNoJogs_unique(:,1))~=length(pathWithNoJogs(:,1))
-    %     disp('Working');
-    % end
-    pathWithNoJogs = pathWithNoJogs_unique;
+    % Remove any points that repeat the one just before them. A path may come
+    % back to an earlier point, for example at the end of a closed loop, so
+    % those are kept.
+    pathWithNoJogs = pathWithNoJogs([true; any(diff(pathWithNoJogs,1,1)~=0,2)],:);
 
     % Show results for debugging?
     if flag_do_debug

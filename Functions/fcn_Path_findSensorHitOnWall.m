@@ -183,6 +183,11 @@ function [distance,location,wall_segment, t, u] = ...
 % sensor is treated as point.
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed point sensors, which ignored the tolerance and could miss a wall
+%   % they are on
+% - Fixed hits at infinity (range type 3), where a horizontal or vertical
+%   % wall's constant coordinate became zero
 
 % TO-DO
 % (nothing yet)
@@ -505,7 +510,11 @@ one_threshold  = 1 + tolerance;
 % u values must be zero to have sensor on wall
 if any(flag_isPointSensor)
     if 0 == flag_search_range_type || 2 == flag_search_range_type
-        uValues(uValues~=0) = inf;
+        % For a point sensor, u is the distance to the wall as a fraction of
+        % the wall's length. Compare the distance itself to the tolerance.
+        flag_isOnWall = abs(uValues).*(sum(r.^2,2).^0.5)<=tolerance;
+        uValues(flag_isOnWall)  = 0;
+        uValues(~flag_isOnWall) = inf;
     end
 end
 
@@ -542,11 +551,13 @@ if ~isempty(within_indices)
 
     % Fix values that are infinite
     if any(isinf(tValues))
-        % Will get a NaN value if multiply infinity by zero. Force NaN
-        % values to be zero
+        % Will get a NaN value if multiply infinity by zero. This happens in
+        % a direction in which the wall does not change, so NaN values are
+        % replaced with the wall's own coordinate
         infiniteIndices = isinf(tValues);
         fixedResults = result(infiniteIndices,:);
-        fixedResults(isnan(fixedResults))=0;
+        startsOfWalls = p(infiniteIndices,:);
+        fixedResults(isnan(fixedResults)) = startsOfWalls(isnan(fixedResults));
         result(infiniteIndices,:) = fixedResults;
     end
 

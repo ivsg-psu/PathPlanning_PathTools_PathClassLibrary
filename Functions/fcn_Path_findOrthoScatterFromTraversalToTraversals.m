@@ -122,6 +122,8 @@ function [closestXs, closestYs, closestDistances] = ...
 % distance to the hit
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed plotting with an empty search radius, which stopped with an error
 
 % TO-DO
 % (none)
@@ -190,13 +192,19 @@ end
 % Does the user want to give a rounding type?
 flag_rounding_type = 1;
 if 4 <= nargin
-    flag_rounding_type = varargin{1};
+    temp = varargin{1};
+    if ~isempty(temp)
+        flag_rounding_type = temp;
+    end
 end
 
 % Define search radius?
 search_radius = max(reference_traversal.Station)*3;
 if 5 <= nargin
-    search_radius = varargin{2};
+    temp = varargin{2};
+    if ~isempty(temp)
+        search_radius = temp;
+    end
 end
 
 % Does user want to show the plots?

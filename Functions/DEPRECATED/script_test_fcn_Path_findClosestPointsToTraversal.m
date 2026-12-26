@@ -603,6 +603,15 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - several traversals of equal length
+% These stopped with an error before the 2026_12_26 fix
+reference_traversal = fcn_Path_convertPathToTraversalStructure([0 0; 10 0],-1);
+clear two_traversals
+two_traversals.traversal{1} = fcn_Path_convertPathToTraversalStructure([0 1; 10 1],-1);
+two_traversals.traversal{2} = fcn_Path_convertPathToTraversalStructure([0 -1; 10 -1],-1);
+[closestXs, closestYs] = fcn_Path_findClosestPointsToTraversal(reference_traversal,two_traversals);
+assert(isequal(closestXs,[0 0; 10 10]) && isequal(closestYs,[1 -1; 1 -1]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

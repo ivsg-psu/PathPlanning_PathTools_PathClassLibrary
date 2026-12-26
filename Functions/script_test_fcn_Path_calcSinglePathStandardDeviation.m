@@ -181,6 +181,13 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - 3D paths, and paths with 2 points
+% Both stopped with an error before the 2026_12_26 fix. Deviations are
+% lateral, so a 3D path gives the same as its XY. A straight line has none.
+pathXYZ = [0 0 0; 5 1 2; 10 0 7; 15 3 1];
+assert(isequal(fcn_Path_calcSinglePathStandardDeviation(pathXYZ,[]), fcn_Path_calcSinglePathStandardDeviation(pathXYZ(:,1:2),[])));
+assert(0==fcn_Path_calcSinglePathStandardDeviation([0 0; 100 0],[]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

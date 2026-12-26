@@ -210,7 +210,14 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - repeated points keep the angle of the segment before them
+% All angles after a repeated point were NaN before the 2026_12_26 fix
+yaw_angles = fcn_Path_calcYawFromPathSegments([0 0; 0 1; 0 1; 0 2; 1 2],-1);
+assert(max(abs(yaw_angles - [pi/2; pi/2; pi/2; 0]))<1E-12);
+
+% If the first point is repeated, the first real segment sets the angle
+yaw_angles = fcn_Path_calcYawFromPathSegments([0 0; 0 0; 0 1],-1);
+assert(max(abs(yaw_angles - [pi/2; pi/2]))<1E-12);
 
 
 

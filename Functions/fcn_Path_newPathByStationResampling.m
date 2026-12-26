@@ -65,6 +65,9 @@ function new_path = ...
 % 2026_04_06 by Xinyu Cao, xfc5113@psu.edu
 % - In fcn_Path_newPathByStationResampling
 %   % * Added code to handle 3D data
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Fixed paths with repeated points, and plotting of 3D paths, which
+%   % stopped with an error
 
 % TO-DO
 % (none)
@@ -154,17 +157,21 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-currentX = input_path(:,1);
-currentY = input_path(:,2);
 [currentStations, ~] = fcn_Path_calcPathStation(input_path,-1);
+
+% Interpolation needs stations that increase, so leave out repeated points
+flags_keep = [true; diff(currentStations)>0];
+currentStations = currentStations(flags_keep);
+currentX = input_path(flags_keep,1);
+currentY = input_path(flags_keep,2);
 
 
 interp_X       = interp1(currentStations,currentX,new_stations,'linear','extrap');
 interp_Y       = interp1(currentStations,currentY,new_stations,'linear','extrap');
 
 if size(input_path,2) > 2
-    currentY = input_path(:,3);
-    interp_Z = interp1(currentStations,currentY,new_stations,'linear','extrap');
+    currentZ = input_path(flags_keep,3);
+    interp_Z = interp1(currentStations,currentZ,new_stations,'linear','extrap');
     new_path  = [interp_X, interp_Y, interp_Z];
 else
     new_path  = [interp_X, interp_Y];
@@ -195,7 +202,7 @@ if flag_do_plots
     dimension_of_points = 2;
 
     % Find size of plotting domain
-    allPointsBeingPlotted = [input_path; new_path];
+    allPointsBeingPlotted = [input_path(:,1:2); new_path(:,1:2)];
     max_plotValues = max(allPointsBeingPlotted);
     min_plotValues = min(allPointsBeingPlotted);
     sizePlot = max(max_plotValues) - min(min_plotValues);

@@ -786,6 +786,25 @@ fcn_INTERNAL_checkTestCases(inputs, expected, actual, plotting)
 
 
 
+%% BUG case 90002 - a point sensor on, near, and off a wall
+% Before the 2026_12_26 fix, only an exact zero distance counted, so rounding
+% alone made points on a sloped wall miss it
+for fraction = 0.1:0.1:0.9
+    pointOnWall = fraction*[0.3 0.9];
+    [distance, location] = fcn_Path_findSensorHitOnWall([0 0],[0.3 0.9],pointOnWall,pointOnWall);
+    assert(0==distance && max(abs(location-pointOnWall))<1E-12);
+end
+[~, location] = fcn_Path_findSensorHitOnWall([0 0],[2 0],[0.5 1E-5],[0.5 1E-5],0,0,1E-3);
+assert(max(abs(location-[0.5 0]))<1E-12);
+[distance, ~] = fcn_Path_findSensorHitOnWall([0 0],[2 0],[0.5 2E-3],[0.5 2E-3],0,0,1E-3);
+assert(isnan(distance));
+
+%% BUG case 90003 - hits at infinity keep the wall's constant coordinate
+% With range type 3 and a sensor along the wall, y was 0 before the
+% 2026_12_26 fix, wherever the wall was
+[~, location] = fcn_Path_findSensorHitOnWall([0 5],[1 5],[0 5],[1 5],0,3);
+assert(isequal(location,[-Inf 5]));
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

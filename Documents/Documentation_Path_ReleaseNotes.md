@@ -2,6 +2,83 @@
 
 *The full notes of past releases, moved word for word out of the header of `script_demo_Path.m` on 2026-12-25. The demo keeps the notes of the release in progress. At each release, its notes are cut from the demo and pasted here, newest first.*
 
+## PathClass_v2026_12_26
+
+```
+2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+- In script_demo_Path
+  % * Fixed two calls that gave the figure number in place of another
+  %   % option: fcn_Path_fillOffsetTraversalsAboutTraversal and
+  %   % fcn_Path_cleanPathFromForwardBackwardJogs
+- In fcn_Path_addElevationToPath
+  % * Fixed wrong heights on sloped reference paths. Points are now
+  %   % matched to the reference in XY only
+- In fcn_Path_fillPathViaUserInputs
+  % * Fixed a missing "end" that stopped the function from running
+- In fcn_Path_snapPointToPathViaVectors
+  % * Added flag_rounding_type = 4, which was offered but not written
+- In README.md
+  % * Corrected file names and examples that did not match the code
+- Added the LICENSE file (MIT)
+- In script_test_fcn_Path_snapPointToPathViaVectors
+  % * Added tests for flag_rounding_type = 4
+- In script_test_fcn_Path_addElevationToPath
+  % * Added tests that check the heights
+- In script_test_fcn_Path_fillPathViaUserInputs
+  % * Added tests that run without a mouse
+
+2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+- In fcn_Path_snapPointToPathViaVectors
+  % * Fixed 3D paths, which gave wrong places and stations
+  % * Added the HeightMatching option: 'fromAbove' (default) or 'full3D'
+- In fcn_Path_convertXY2St
+  % * Fixed 3D points: added the height h, missing from the output
+  % * Added the HeightMatching option
+- In fcn_Path_convertSt2XY
+  % * Fixed 3D points, which stopped with an error
+- In fcn_Path_findPathOrthogonalVectors
+  % * Fixed 3D paths: the z-component of the vectors is now zero
+- Added 3D cases to the test scripts of these four functions
+- In fcn_Path_cutPathWithSegment
+  % * Fixed an error when the cut goes exactly through a corner
+- Moved the repo to the IVSG template, release v1.10
+  % * This script: standard settings, installer and demo menu
+  % * GPSClass is no longer installed, as nothing here uses it
+  % * The examples that were here are now in
+  %   % Examples/script_demo_Path_walkthrough.m
+  % * Added seven draft demos, in DemoScripts
+  % * Added fcn_Path_demoPanels, fcn_Path_demoMenu, fcn_Path_demoIcon
+
+2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+- Checked all functions before the release, and fixed what was found. Full
+  % list: Documents/Claude/release_audit.md. Each fix has new test cases.
+- In fcn_Path_findAveragePath
+  % * closestXs, closestYs and closestDistances were always zero
+  % * Weights can be a row; 3D paths work (their XY is averaged)
+- In the snapping, yaw and angle functions
+  % * Repeated path points, paths that turn straight back, and straight
+  %   % paths no longer give NaN or complex values
+  % * Yaw on 3D paths no longer includes the slope
+- In fcn_Path_cleanPathFromForwardBackwardJogs, fcn_Path_equalizePathLengths,
+  % fcn_Path_removePinchPointInPath
+  % * Closed loops are kept closed, and paths no longer double back
+- In fcn_Path_calculateTransitionCurves
+  % * Uses the first crossing along path 1; negative radii work
+- In fcn_Path_findSensorHitOnWall
+  % * Point sensors use the tolerance
+- In fcn_Path_findClosestPointsToPath
+  % * Several paths of equal length work; flag_3D = 1 works
+- In fcn_Path_fillRandomPathsAboutPath, fcn_Path_fillRandomTraversalsAboutTraversal
+  % * No more hooks at the start and end of the random paths
+  % * Straight, short and 3D reference paths work
+  % * Corrected the header: spatial_smoothness smooths about 4 times more
+  %   % than it said
+- In fcn_Path_findIntersectionsBetweenPaths, and others
+  % * 3D paths work, as the headers say
+- In the plotting functions
+  % * A figure number of -1 opens no figure
+```
+
 ## Up to 2026-06-01, oldest first
 
 ```

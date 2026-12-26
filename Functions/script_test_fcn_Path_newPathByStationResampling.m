@@ -356,6 +356,22 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - a repeated point
+% This stopped with an error before the 2026_12_26 fix
+new_path = fcn_Path_newPathByStationResampling([0 0; 5 0; 5 0; 10 0],[1; 5; 7]);
+assert(max(abs(new_path - [1 0; 5 0; 7 0]),[],'all')<1E-12);
+
+%% BUG case 90002 - plotting a 3D path, level or sloped
+% A level one stopped with an error before the 2026_12_26 fix
+figNum = 90002;
+fprintf(1,'Figure: %.0f: 3D path\n',figNum);
+figure(figNum); clf;
+new_path = fcn_Path_newPathByStationResampling([0 0 0; 4 0 3; 8 0 6],[2.5; 5],figNum);
+assert(max(abs(new_path - [2 0 1.5; 4 0 3]),[],'all')<1E-12);
+figure(figNum); clf;
+new_path = fcn_Path_newPathByStationResampling([0 0 7; 4 0 7; 8 0 7],[2.5; 5],figNum);
+assert(max(abs(new_path - [2.5 0 7; 5 0 7]),[],'all')<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

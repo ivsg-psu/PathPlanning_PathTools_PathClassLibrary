@@ -666,7 +666,14 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case 90001 - a path that turns straight back on itself
+% Before the 2026_12_26 fix, this gave NaN near the reversal. The stations
+% include 1.25, where the blended vector turns around by passing zero.
+for flag_rounding_type = 1:4
+    [vector_start, vector_end] = fcn_Path_findOrthogonalPathVectorsAtStations((0:0.05:2)',[0 0; 1 0; 0 0],flag_rounding_type,-1);
+    lengths = sum((vector_end - vector_start).^2,2).^0.5;
+    assert(max(abs(lengths-1))<1E-10);
+end
 
 
 

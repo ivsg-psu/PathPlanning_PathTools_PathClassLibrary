@@ -40,3 +40,9 @@ Move the repo to IVSG template v1.10 tonight, on the open branch, without approv
 The demo no longer installs GPSClass: "Yes, remove it".  ← Q003
 Why: not given. Sean asked for unattended work through the night, with merges held until he is back (relayed by the Kit's session, 2026-12-25 12:35 AM; not said in this repo's chat).
 Affects: W009, script_demo_Path.m, DemoScripts/, Installer/, README.md.
+
+## D006 · 2026-12-26, between 12:34 and 1:12 AM ET · Sean Brennan (clicked in this repo's chat)
+Random paths, spatial_smoothness: "Correct the header". The paths keep looking as they always have.  ← Q012
+Hooks at the start and end of random paths: "Yes, ends go sideways".  ← Q013
+Why: not given.
+Affects: W011; fcn_Path_fillRandomPathsAboutPath and fcn_Path_fillRandomTraversalsAboutTraversal.

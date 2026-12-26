@@ -369,6 +369,13 @@ if 1==0
 
 end
 
+%% BUG case 90101 - a short path beside a long one, with different numbers of points
+% This stopped with an error before the 2026_12_26 fix. The paths are at
+% Y = 0 and Y = 2, so the center must be at Y = 1, along the whole long path.
+center_path = fcn_Path_findCenterPathBetweenTwoPaths([0 0; 10 0],[4 2; 5 2; 6 2]);
+assert(max(abs(center_path(:,2)-1))<1E-6);
+assert(all(diff(center_path(:,1))>=0) && abs(center_path(1,1))<1E-6 && abs(center_path(end,1)-10)<1E-6);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

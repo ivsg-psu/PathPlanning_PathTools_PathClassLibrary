@@ -316,6 +316,18 @@ ylabel('Execution time (Milliseconds)')
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% BUG case 90001 - vectors that do not point along the same line
+% Before the 2026_12_26 fix, only a B turned to the left of A was noticed
+for direction = [1 -1]
+    flag_stopped = false;
+    try
+        fcn_Path_convertPerA2PerB([0 0],[0 0],[1 0],[0 direction],1);
+    catch
+        flag_stopped = true;
+    end
+    assert(flag_stopped);
+end
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

@@ -11,11 +11,8 @@ function pathXY = fcn_Path_fillPathViaUserInputs(figNum, varargin)
 %
 % INPUTS:
 %
-%     figNum: a figure number to plot results. If set to -1, skips any
-%     input checking or debugging, no figures will be generated, and sets
-%     up code to maximize speed. As well, if given, this forces the
-%     variable types to be displayed as output and as well makes the input
-%     check process verbose. 
+%     figNum: the number of the figure to click on. There is no fast mode
+%     (-1) here, as this function needs its figure.
 %
 % OUTPUTS:
 %      pathXY: matrix (Nx2) representing the X and Y points that the user
@@ -43,6 +40,8 @@ function pathXY = fcn_Path_fillPathViaUserInputs(figNum, varargin)
 % - Updated debugging and input checks
 % 2026_12_24 - S. Brennan (drafted with Claude)
 % - Fixed a missing "end" that stopped the function from running at all
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Corrected the header, which offered a figure number of -1
 
 % TO-DO
 % (none)

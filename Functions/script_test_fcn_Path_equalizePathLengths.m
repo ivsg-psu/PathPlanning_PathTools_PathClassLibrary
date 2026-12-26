@@ -637,6 +637,24 @@ assert(isequal(size(bestEndIndex),[1 1]));
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% BUG case 90101 - a closed loop keeps its closing point
+% It was removed as a repeat before the 2026_12_26 fix
+square_loop = [0 0; 10 0; 10 10; 0 10; 0 0];
+equalized_paths = fcn_Path_equalizePathLengths({square_loop});
+assert(isequal(equalized_paths{1}, square_loop));
+
+%% BUG case 90102 - paths that must be shortened do not double back
+% Before the 2026_12_26 fix, the new end was added after the old one, which
+% it lies behind. These paths go to the right, so X must always increase.
+equalized_paths = fcn_Path_equalizePathLengths({[0 0; 10 0],[0 2; 10 2.5]});
+for ith_path = 1:2
+    assert(all(diff(equalized_paths{ith_path}(:,1))>0));
+end
+equalized_paths = fcn_Path_equalizePathLengths({[0 0; 9 0; 10 0; 11 0],[0 2; 5 2; 9.5 2.1],[1 4; 5 4; 12 4]});
+for ith_path = 1:3
+    assert(all(diff(equalized_paths{ith_path}(:,1))>0));
+end
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

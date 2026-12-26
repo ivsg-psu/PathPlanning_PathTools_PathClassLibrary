@@ -415,6 +415,15 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90001 - 3D traversals, and traversals without a Yaw field
+% Before the 2026_12_26 fix, the station ignored the slope, and Yaw was
+% needed, although the header does not ask for it. This is a 3-4-5 ramp.
+ramp_traversal = fcn_Path_convertPathToTraversalStructure([0 0 0; 8 0 6],-1);
+[closest_path_point, s_coordinate, path_point_yaw] = fcn_Path_snapPointOntoNearestTraversal([4 1],ramp_traversal);
+assert(max(abs([closest_path_point s_coordinate path_point_yaw] - [4 0 5 0]))<1E-12);
+[closest_path_point, s_coordinate, path_point_yaw] = fcn_Path_snapPointOntoNearestTraversal([4 1],rmfield(ramp_traversal,'Yaw'));
+assert(max(abs([closest_path_point s_coordinate path_point_yaw] - [4 0 5 0]))<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

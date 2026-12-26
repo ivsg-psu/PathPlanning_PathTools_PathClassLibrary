@@ -646,6 +646,14 @@ assert(~any(figHandles==figNum));
 
 
 
+%% BUG case 90101 - 3D paths, and repeated points
+% Both stopped with an error before the 2026_12_26 fix. The second path is a
+% 3-4-5 ramp, crossed halfway: at a station of 5, measured along the slope.
+[points, s_1, s_2] = fcn_Path_findIntersectionsBetweenPaths([4 -3 0; 4 3 0],[0 0 0; 8 0 6]);
+assert(max(abs([points s_1 s_2] - [4 0 3 5]))<1E-12);
+[points, s_1, s_2] = fcn_Path_findIntersectionsBetweenPaths([4 -3; 4 -3; 4 3],[0 0; 0 0; 8 0; 8 0]);
+assert(max(abs([points s_1 s_2] - [4 0 3 4]))<1E-12);
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _
