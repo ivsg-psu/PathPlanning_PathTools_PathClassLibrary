@@ -16,26 +16,10 @@ Next IDs: Q018 · S001 · W018 · D009 · T004 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 06:28*
+*As of: 2026-12-26 06:30*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The release PathClass_v2026_12_26b
-- **Status:** Waiting
-- **Goal:** G3
-- **What:** the four thesis functions, demo 8, the variance band fix and the README chapter reach other repos.
-- **Why:** other repos install the latest release, not the branch.
-- **How:** checked on the branch before the merge: see Item notes, W017. The notes are in `Documents/Documentation_Path_ReleaseNotes.md`.
-- **Then:** Claude checks that the release is marked Latest.
-- **Next by:** Sean
-- **Next:** merge, then publish the release with the notes Claude posted
-- **Sean's part:** Light: the merge and the release
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **Waits on:** the merge
-- **As of:** 2026-12-26 06:28
-- **ID:** W017
-
-### #2 Look for the thesis data on forks (minor)
+### #1 Look for the thesis data on forks (minor)
 - **Status:** Someday
 - **Goal:** G1
 - **What:** look for the drives behind the student thesis, and compare one real fork's decision point with the thesis.
@@ -87,6 +71,7 @@ Next IDs: Q018 · S001 · W018 · D009 · T004 · B008 · L002 · R001
 - **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-26 W017: merged by Sean as pull request 8 (a396701) and released as `PathClass_v2026_12_26b`, marked Latest; the released files are the same as the checked ones (57ba62d).
 - 2026-12-26 W015: demo 8, the decision point between two routes; Sean passed it (T003, 6:08 AM: "Pass").
 - 2026-12-26 W014: the four thesis functions for forks are in the library, with tests and README sections (D008). T002, a comparison with the thesis data, was removed by Sean: no data at present; it is now the someday item W016.
 - 2026-12-26 W013: the variance band is drawn at its full width at both ends (B007; Q014 A, Sean, 4:36 AM). It reaches other repos with the next release.
