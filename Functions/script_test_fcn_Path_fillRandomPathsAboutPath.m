@@ -10,6 +10,8 @@
 % - cleared up a few function names in the script
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
+% 2026_12_26 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 and 90002
 close all
 
 
@@ -596,6 +598,7 @@ assert(isequal(size(random_paths{1}),[11 2]));
 % Before the 2026_12_26 fix, offsets near the ends moved points along the
 % path, which gave a hook there. Beside a straight path along X, sideways
 % offsets leave X unchanged, whether its own stations are used or random ones.
+straightPath = [(0:10:100)' zeros(11,1)];
 random_paths = fcn_Path_fillRandomPathsAboutPath(straightPath,1,5,[],0);
 for ith_path = 1:5
     assert(max(abs(random_paths{ith_path}(:,1) - straightPath(:,1)))<1E-10);

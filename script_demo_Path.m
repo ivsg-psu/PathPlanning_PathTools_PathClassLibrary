@@ -35,6 +35,13 @@
 % (release in progress)
 % - In DemoScripts
 %   % * Sean reviewed the seven demos: they are no longer drafts
+% - In README.md
+%   % * Added a chapter on the path functions, with an example of each
+%   % * Corrected 19 picture captions that named another function
+% - In Functions
+%   % * Each section of the test scripts now also runs by itself
+% - In Documents
+%   % * Added a summary of the old lane-change code
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu

@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q014 · S001 · W012 · D008 · T002 · B007 · L002 · R001
+Next IDs: Q016 · S001 · W014 · D008 · T002 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,16 +16,31 @@ Next IDs: Q014 · S001 · W012 · D008 · T002 · B007 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 04:19*
+*As of: 2026-12-26 04:31*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-*(no open cards)*
+### #1 The variance band is drawn at its full width at both ends of a path
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** fix B007 in `fcn_Path_plotPathXYWithVarianceBands` and the older `fcn_Path_plotTraversalXYWithVarianceBands`.
+- **Why:** the plot shows no spread at the start and end of a path, where the spread is the same as elsewhere.
+- **How:** at the two ends, use sideways vectors, as was done for random paths (D006), with a test; then put the picture of the band into the README.
+- **Then:** the fix reaches other repos with the next release.
+- **Next by:** Sean
+- **Next:** Q014
+- **Sean's part:** Light: one click
+- **Duration:** Claude 10 min
+- **Can start:** now
+- **Waits on:** Q014
+- **As of:** 2026-12-26 04:31
+- **ID:** W013
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- (none; Q002, Q004 and Q011 were answered on 2026-12-26, D007)
+- **Q014:** May Claude fix the variance band plot, which shrinks to nothing at both ends of a path (B007, W013)? Only the drawing changes; no values that functions return. (A) Yes, now, on the open branch. (B) Later, with the next code change.
+- **Q015:** Which lane-change functions should Claude write from the old code? The summary is `Documents/Documentation_PathClassLibrary_laneChange.md`. (A) Two new ones, for plain paths: lane-change zones and lane positions from several drives; and where two paths diverge. Claude first writes a plan for Sean. (B) Only where two paths diverge. (C) None for now.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -36,7 +51,7 @@ Next IDs: Q014 · S001 · W012 · D008 · T002 · B007 · L002 · R001
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- (none)
+- **B007 The variance band shrinks to nothing at both ends of a path** (2026-12-26, found by Claude in a picture for the README). Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Expected: a band 1 m to each side everywhere. Actual: it ends in a point, about 1 m before the start and after the end. Cause (read, not yet tested by a fix): line 175 uses `flag_rounding_type = 4`, whose vectors at the two ends point along the path; the older traversal version has the same line (176). Status: open, W013.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
@@ -51,9 +66,12 @@ Next IDs: Q014 · S001 · W012 · D008 · T002 · B007 · L002 · R001
 - **B005 (closed 2026-12-26) `fcn_Path_findAveragePath` returned zeros for three outputs.** Cause: the calculation was commented out. Fix: each path is searched for up to 10 m to each side of the average, NaN where none is found. Guard: case 90101 of its test.
 - **B006 (closed 2026-12-26) The faults found in the release audit:** causes, fixes and tests in `release_audit.md`. For C05, the header was corrected, by Sean's choice (D006).
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
-- **W003, what stays open in the README:** the newer path functions have no sections of their own, only a note that names the replacements.
+- **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 25 examples of the chapter "Path Functions" and compares what they print with the README.
+- **Release check of 2026-12-26** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-26 W012: the README has a chapter on the path functions, with a checked example of each; 19 wrong picture captions corrected.
+- 2026-12-26 The template's release check was run for the first time (see Item notes), and the old lane-change code is summarized in `Documents/Documentation_PathClassLibrary_laneChange.md`.
 - 2026-12-26 W009: the repo follows IVSG template v1.10, with seven demos; Sean passed them (T001c, 4:15 AM: "all look good. Pass"), and the draft marks are off.
 - 2026-12-26 W011: all functions checked, the faults found fixed (B005, B006, `release_audit.md`); merged by Sean as pull request 7 and released as `PathClass_v2026_12_26`.
 - 2026-12-26 W010: the averaging function returns real distances (B005; Q011 option A, used by Claude).
