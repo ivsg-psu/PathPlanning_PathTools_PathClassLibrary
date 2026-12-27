@@ -92,6 +92,8 @@
 % - equalizePathLengths warns if paths do not overlap at all
 % - The plot of addElevationToPath shows arrows instead of dashed lines
 % - Test cases for 40 error messages that no test had reached
+% - Removed findProjectionHitOntoPath_BAD and its script from DEPRECATED: an
+%   % old, faulty copy of findProjectionHitOntoPath, which stays
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu

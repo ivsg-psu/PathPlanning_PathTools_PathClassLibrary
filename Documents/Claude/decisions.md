@@ -87,3 +87,8 @@ Notes inside functions (several points at once in fcn_Path_snapPointOntoNearestP
 L001, no dotted lines: "let's fix this if we have to rerun the demos for any reason. But if not, this is small enough to wait until the next release."
 05:12 AM: Sean rests, and asks Claude to go on "as much as possible in unattended mode".
 Affects: W016, W023 to W025, L001; the next release.
+
+## D013 · 2026-12-27 09:45 AM ET · Sean Brennan (in this repo's chat)
+The old copy fcn_Path_findProjectionHitOntoPath_BAD.m and its script, in Functions/DEPRECATED: "Remove both".  ← Q023 A
+Why: not given. (Claude's reason for proposing it: a faulty copy, called by nothing in this repo, and the only function without a working test.)
+Affects: Functions/DEPRECATED; git history keeps both files (last in commit 33a904f).

@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-27)
-Next IDs: Q024 · S001 · W026 · D013 · T004 · B012 · L002 · R001
+Next IDs: Q024 · S001 · W026 · D014 · T004 · B012 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q024 · S001 · W026 · D013 · T004 · B012 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-27 05:57*
+*As of: 2026-12-27 11:02*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first). Fields and rules: skill session-handoff, cards.md.*
 - (no cards. W018 to W023 are finished and wait for the next release; other repos get them only then. Before the release: Sean's go-ahead, a clean install, the demos played)
 
@@ -29,9 +29,7 @@ Next IDs: Q024 · S001 · W026 · D013 · T004 · B012 · L002 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q023** Remove `Functions/DEPRECATED/fcn_Path_findProjectionHitOntoPath_BAD.m` and its script `script_BAD_fcn_Path_findProjectionHitOntoPath_BAD.m`? It is an old, faulty copy of `fcn_Path_findProjectionHitOntoPath`, and the only function here without a working test: its script calls a name that does not exist. Nothing in this repo calls it.
-  - (A) Remove both in the next commit (`git rm`; git history keeps them). Then every function here has a working test.
-  - (B, in use until Sean answers) Keep both, as a record of the fault.
+- (none; the go-ahead for the next release is Sean's, see Priorities)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -61,7 +59,7 @@ Next IDs: Q024 · S001 · W026 · D013 · T004 · B012 · L002 · R001
 - **B009 (closed 2026-12-27) Vertical steps of 3D paths gave NaN, or an error at the end of a path.** Repro: `fcn_Path_findOrthogonalPathVectorsAtStations(4.5,[0 0 0; 4 0 0; 4 0 1])`. Cause: a step has no direction from above. Fix: it gets the vector of the segment before it. Guard: case 90003 in the tests of both vector functions. Snapping to such a path still stops, with a clear message: from above, the height and station of a step are ambiguous.
 - **B010 (closed 2026-12-27) `fcn_Path_fillPathViaUserInputs` read clicks from the current figure, not its own.** This made its test fail now and then (case 20002). Moving the mouse also gave an error if no title was given. Guard: cases 90001 and 90002; both failed before the fix.
 - **B011 (closed 2026-12-27) `fcn_Path_findCenterPathBetweenTwoPaths` put center points in the wrong order around sharp bends.** Repro: [0 0; 10 0; 10 10] and [0 2; 8 2; 8 10]. Cause: the next point was the one least far ahead along the present direction, which fails around a corner. Fix: the shortest way through all points. On 300 made-up roads, wrong order before: 60 (all 90 degree corners); after: 0. On the sample paths, 2 to 9 of 115 to 178 points moved. Guard: case 90105.
-- **W023, how the tests' reach was measured** (2026-12-27, 5:15 to 5:45 AM): `claudeRun_cov1.m` to `claudeRun_cov4.m`, then `claudeRun_covReport.m`, in `Project_PathClassLibrary\scratch`. Every function runs in its test, except the `_BAD` copy (Q023). Error messages never reached: 54 before, 14 after (most are guards that cannot be reached, or the Templates repo's demo helpers). Other lines not run: plot scaling, drawing with the mouse, demo windows, debug pictures.
+- **W023, how the tests' reach was measured** (2026-12-27, 5:15 to 5:45 AM): `claudeRun_cov1.m` to `claudeRun_cov4.m`, then `claudeRun_covReport.m`, in `Project_PathClassLibrary\scratch`. Every function runs in its test, except the `_BAD` copy (removed since, D013). Error messages never reached: 54 before, 14 after (most are guards that cannot be reached, or the Templates repo's demo helpers). Other lines not run: plot scaling, drawing with the mouse, demo windows, debug pictures.
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
 - **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 29 examples of the chapter "Path Functions" and compares what they print with the README.
 - **W022, how the older README chapters are checked:** `claudeRun_w022_examples.m` in `Project_PathClassLibrary\scratch` runs their examples, heading by heading, and prints what they print; `claudeRun_w022_play.m` runs the walkthrough.
@@ -77,6 +75,7 @@ Next IDs: Q024 · S001 · W026 · D013 · T004 · B012 · L002 · R001
 - **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-27 Q023 A: the old `_BAD` copy of `fcn_Path_findProjectionHitOntoPath` and its script removed (D013). Every function now has a working test. Tests at 11:02 AM: 783 of 783 sections (the find functions except averaging, names g to z, and all of `DEPRECATED/`).
 - 2026-12-27 W023: known faults fixed before the release (D011, D012): nearest points as seen from above, B008 to B011, clearer messages, tests for 40 messages that no test had reached. Release check at 5:51 AM: 1053 of 1053 sections, no dependency or history warnings; with `DEPRECATED/`, 1227 of 1227 at 5:57 AM; 32 README examples, the walkthrough and the 8 demos ran. No clean install yet.
 - 2026-12-27 W022: the walkthrough and the README's older chapters use paths (Sean, 4:26 AM: "Do step 3"). Every example of the README was run, and the walkthrough ran to its end. The older pictures were kept, so some still say "Traversal".
 - 2026-12-27 W021: 20 of the 21 traversal functions are thin wrappers around the path functions; what changed is in `traversal_wrappers.md` (D010). All 1194 test sections passed at 4:19 AM; the release check was not run.
