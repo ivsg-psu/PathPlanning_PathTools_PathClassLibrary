@@ -80,6 +80,7 @@ function [cellArrayOfEqualizedPaths, leastExtensionIndex, bestStartIndex, bestEn
 % - Now takes 3D paths too, which stopped with an error before: the work is
 %   % done as seen from above, and the new ends get a height
 % - Added a warning if paths do not overlap at all
+% - The debug plot's legend says path, not traversal
 
 % TO DO
 % (none)
@@ -179,7 +180,7 @@ if flag_do_debug
     colorsPerData = zeros(Npaths,3);
     for ith_data = 1:Npaths
         h_plot = plot(cellArrayOfUnequalPaths{ith_data}(:,1), cellArrayOfUnequalPaths{ith_data}(:,2),...
-            '.-','LineWidth',5,'MarkerSize',20, 'DisplayName',sprintf('Traversal %.0f',ith_data));
+            '.-','LineWidth',5,'MarkerSize',20, 'DisplayName',sprintf('Path %.0f',ith_data));
         colorsPerData(ith_data,:) = get(h_plot,'Color');
     end
     legend

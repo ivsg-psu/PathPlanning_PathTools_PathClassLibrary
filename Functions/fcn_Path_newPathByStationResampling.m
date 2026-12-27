@@ -46,7 +46,7 @@ function new_path = ...
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_convertPathToTraversalStructure
+%      fcn_Path_calcPathStation
 %
 % EXAMPLES:
 %
@@ -68,6 +68,8 @@ function new_path = ...
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed paths with repeated points, and plotting of 3D paths, which
 %   % stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Corrected the list of dependencies: it named a traversal function
 
 % TO-DO
 % (none)

@@ -92,3 +92,8 @@ Affects: W016, W023 to W025, L001; the next release.
 The old copy fcn_Path_findProjectionHitOntoPath_BAD.m and its script, in Functions/DEPRECATED: "Remove both".  ← Q023 A
 Why: not given. (Claude's reason for proposing it: a faulty copy, called by nothing in this repo, and the only function without a working test.)
 Affects: Functions/DEPRECATED; git history keeps both files (last in commit 33a904f).
+
+## D014 · 2026-12-27, about 11:45 AM ET · Sean Brennan (in this repo's chat)
+The older README pictures that still print "traversal": redraw them before the release.  ← Q024 A
+Why: not given. (The goal of D012: a clean-as-possible release.)
+Affects: 35 pictures in Images/, and the README sizes and texts beside some of them; the release PathClass_v2026_12_27.

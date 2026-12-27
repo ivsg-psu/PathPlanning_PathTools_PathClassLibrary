@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-27)
-Next IDs: Q024 · S001 · W026 · D014 · T004 · B012 · L002 · R001
+Next IDs: Q025 · S001 · W026 · D015 · T004 · B012 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,9 +16,9 @@ Next IDs: Q024 · S001 · W026 · D014 · T004 · B012 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-27 11:02*
+*As of: 2026-12-27 15:26*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first). Fields and rules: skill session-handoff, cards.md.*
-- (no cards. W018 to W023 are finished and wait for the next release; other repos get them only then. Before the release: Sean's go-ahead, a clean install, the demos played)
+- (no cards. W018 to W023 are closed by the release `PathClass_v2026_12_27`)
 
 ## Someday (W-items without a card)
 - W016 (Sean, light): revisit the search for the thesis data on forks. Not available now (Sean searched, 2026-12-26). Reminder: the work zone repos may hold similar data. Resumes when: those repos have an agent installed, or the data turn up. Details: Item notes.
@@ -29,7 +29,7 @@ Next IDs: Q024 · S001 · W026 · D014 · T004 · B012 · L002 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- (none; the go-ahead for the next release is Sean's, see Priorities)
+- (none)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -75,6 +75,8 @@ Next IDs: Q024 · S001 · W026 · D014 · T004 · B012 · L002 · R001
 - **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-27 W018 to W023 closed by the release `PathClass_v2026_12_27`. Checks on the branch (3:20 to 3:26 PM, MATLAB R2025b, DebugTools_2026_12_24): release check 1053 of 1053 sections, no dependency or history warnings; `DEPRECATED/`, which it skips, 174 of 174; 32 README examples match and the examples under 14 older headings run; the walkthrough and the 8 demos ran; clean install into an empty folder, demos 2 and 8 played. Template v1.10 is the current one (read on GitHub, 11:35 AM).
+- 2026-12-27 Q024 A: 35 README pictures redrawn (D014), so no picture says "traversal" any more; only file names do. Two path functions still printed that word in their plots; fixed. The pictures also showed that flag_rounding_type = 4 points along the path at both ends: by design since 2023, now said in the headers and the README. How: `claudeRun_rel_redraw.m`, `claudeRun_rel_place.m` and `claudeRun_rel_three.m` in `Project_PathClassLibrary\scratch`.
 - 2026-12-27 Q023 A: the old `_BAD` copy of `fcn_Path_findProjectionHitOntoPath` and its script removed (D013). Every function now has a working test. Tests at 11:02 AM: 783 of 783 sections (the find functions except averaging, names g to z, and all of `DEPRECATED/`).
 - 2026-12-27 W023: known faults fixed before the release (D011, D012): nearest points as seen from above, B008 to B011, clearer messages, tests for 40 messages that no test had reached. Release check at 5:51 AM: 1053 of 1053 sections, no dependency or history warnings; with `DEPRECATED/`, 1227 of 1227 at 5:57 AM; 32 README examples, the walkthrough and the 8 demos ran. No clean install yet.
 - 2026-12-27 W022: the walkthrough and the README's older chapters use paths (Sean, 4:26 AM: "Do step 3"). Every example of the README was run, and the walkthrough ran to its end. The older pictures were kept, so some still say "Traversal".

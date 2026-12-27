@@ -52,7 +52,11 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %          projections along segments should be calculated at the midpoints
 %          of each segment, and then for each station query, the vector
 %          projections are interpolated from their prior and subsequent
-%          vectors.
+%          vectors. Exception to the note above: at the very first and the
+%          very last point, the vector points along the path, outward, and
+%          it turns sideways toward the midpoint of that segment. So points
+%          beyond the ends of a path can be converted to station coordinates
+%          and back.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -117,6 +121,8 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 % - 3D paths now give 3D outputs; the heights were left out before
 % - Fixed vertical steps of 3D paths, which gave NaN, or an error if the step
 %   % was at the end of the path
+% - Said in the header where the vectors of flag_rounding_type = 4 point at the
+%   % two ends of a path
 
 % TO-DO
 % Define search radius - need to let user define this as an input!

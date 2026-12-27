@@ -51,7 +51,8 @@ function [normal_unit_vectors_at_midpoints, normal_unit_vectors_at_joints] = ...
 %          projections along segments should be calculated at the midpoints
 %          of each segment, and then for each station qeuary, the vector
 %          projections are interpolated from their prior and subsequent
-%          vectors.
+%          vectors. Exception to the note above: at the very first and the
+%          very last point, the vector points along the path, outward.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -103,6 +104,8 @@ function [normal_unit_vectors_at_midpoints, normal_unit_vectors_at_joints] = ...
 % - Fixed debug mode, which stopped if no figure number was given
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Fixed NaN vectors at repeated points, and at vertical steps of 3D paths
+% - Said in the header where the vectors of flag_rounding_type = 4 point at the
+%   % two ends of a path
 
 % TO-DO
 % Define search radius - need to let user define this as an input!

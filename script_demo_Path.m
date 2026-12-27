@@ -35,65 +35,8 @@
 % - Release PathClass_v2026_12_26b: see Documentation_Path_ReleaseNotes.md
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% (release in progress)
-% - 3D paths now keep their heights in all path functions
-%   % * Points made from [X Y Z] paths are now [X Y Z]; many functions gave
-%   %   % [X Y] before, or stopped. Results for [X Y] paths are unchanged
-%   % * CALLERS WITH 3D PATHS get a third column that was not there before,
-%   %   % from: findOrthogonalPathVectorsAtStations,
-%   %   % findOrthogonalHitFromPathToPath, findIntersectionsBetweenPaths,
-%   %   % fillOffsetPathsAboutPath, fillRandomPathsAboutPath,
-%   %   % findAveragePath, findCenterlineVoteFromPathToPath, and the four
-%   %   % functions for forks
-%   % * Newly take 3D paths: findProjectionHitOntoPath,
-%   %   % calcYawFromPathSegments, calcDiffAnglesBetweenPathSegments,
-%   %   % calculateTransitionCurves, findCenterPathBetweenTwoPaths,
-%   %   % equalizePathLengths, cleanPathFromForwardBackwardJogs
-%   % * Stations from branchingPointOfPaths, and SearchDistance in
-%   %   % obtainPVIPs and calculateDecisionPoint, are now along the slope
-%   % * findAveragePath has a fifth output, closestZs
-% - Fixed findClosestPointsToPath, for several 3D paths that climb at
-%   % different places, and removePinchPointInPath, for 3D paths that come back
-%   % to one of their own points at another height
-% - New functions: plotPathsYaw, findOrthoScatterFromPathToPaths, and
-%   % spatialLowPassFilter (the smoothing of fillRandomPathsAboutPath)
-% - All traversal functions now warn, once per session, that they are being
-%   % deprecated, and name the path function to use
-% - The traversal functions are now thin wrappers around the path functions,
-%   % except convertPathToTraversalStructure. Results are the same, except:
-%   % * fillRandomTraversalsAboutTraversal keeps the heights of 3D references
-%   % * calcSingleTraversalStandardDeviation (and the default of
-%   %   % plotTraversalXYWithVarianceBands) measures 3D from above
-%   % * findAverageTraversalViaOrthoProjection looks for the closest points up
-%   %   % to 10 m to each side
-%   % * findClosestPointsToTraversal: 3D roads that climb at different places
-%   %   % are fixed
-%   % * plotTraversalsYaw draws markers
-% - plotPathsXY accepts paths with NaN values, and plots them with gaps
-% - The walkthrough in Examples, and the older chapters of the README, now use
-%   % paths instead of traversals
-% - In fcn_Path_findNearestPathPoints
-%   % * CHANGED for 3D: nearest is now as seen from above. Before, it was the
-%   %   % true 3D distance; HeightMatching='full3D' still gives that
-% - In fcn_Path_findCenterPathBetweenTwoPaths
-%   % * Fixed the order of the center points around sharp bends, where the
-%   %   % center jumped ahead and back
-% - In fcn_Path_calculateTransitionCurves
-%   % * Fixed path_2 starting or bending exactly on path_1: the curve could be
-%   %   % on the wrong side
-%   % * Fixed paths that never cross, or run along one line: they stopped with
-%   %   % an unclear MATLAB error instead of a message
-% - Fixed vertical steps of 3D paths (same X and Y twice, at another height),
-%   % which gave NaN vectors, or an error at the end of a path. Points still
-%   % cannot be snapped to such a path; that stops with a clear message
-% - In fcn_Path_fillPathViaUserInputs
-%   % * Fixed the clicks, which could go to another open figure
-%   % * Fixed moving the mouse, which gave an error if no title was given
-% - equalizePathLengths warns if paths do not overlap at all
-% - The plot of addElevationToPath shows arrows instead of dashed lines
-% - Test cases for 40 error messages that no test had reached
-% - Removed findProjectionHitOntoPath_BAD and its script from DEPRECATED: an
-%   % old, faulty copy of findProjectionHitOntoPath, which stays
+% - Release PathClass_v2026_12_27: 3D paths keep their heights, and paths
+%   % replace traversals. See Documentation_Path_ReleaseNotes.md
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu

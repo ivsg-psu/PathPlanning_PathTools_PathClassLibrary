@@ -48,10 +48,9 @@ function offset_paths = fcn_Path_fillOffsetPathsAboutPath(reference_path, offset
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_calcSingleTraversalStandardDeviation
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
-%      fcn_Path_convertPathToTraversalStructure
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_calcPathStation
+%      fcn_Path_findOrthogonalPathVectorsAtStations
+%      fcn_Path_plotPathsXY
 %
 % EXAMPLES:
 %
@@ -81,6 +80,7 @@ function offset_paths = fcn_Path_fillOffsetPathsAboutPath(reference_path, offset
 % - Corrected the header: a cell array is returned, always with [X Y] paths
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - 3D reference paths now give 3D paths; the heights were left out before
+% - The plot's title and legend, and the header, say path, not traversal
 
 % TO-DO
 % (none)
@@ -253,12 +253,12 @@ if flag_do_plots
 
     % Plot the ofset results
     fcn_Path_plotPathsXY(offset_paths,figNum);
-    title('Reference traversal and offset paths');
+    title('Reference path and offset paths');
     xlabel('X [m]');
     ylabel('Y [m]');
 
     % Add a legend
-    legend('Reference traversal', 'Offset traversals');
+    legend('Reference path', 'Offset paths');
 
 end
 

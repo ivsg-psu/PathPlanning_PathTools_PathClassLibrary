@@ -86,7 +86,6 @@ function St_points = fcn_Path_convertXY2St(referencePath,XY_points, varargin)
 %
 %     fcn_Path_snapPointToPathViaVectors
 %     fcn_DebugTools_checkInputsToFunctions
-%     fcn_Path_convertPathToTraversalStructure
 %
 % This function was written on 2023_08_26 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
@@ -99,6 +98,8 @@ function St_points = fcn_Path_convertXY2St(referencePath,XY_points, varargin)
 % 2026_12_25 - S. Brennan (drafted with Claude)
 % - Fixed 3D points: added the height h, which was missing from the output
 % - Added the HeightMatching option for 3D paths
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Took a traversal function, no longer used, off the list of dependencies
 
 % TO-DO
 % (none)

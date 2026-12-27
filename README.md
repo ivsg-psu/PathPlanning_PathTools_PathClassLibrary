@@ -2100,7 +2100,11 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %          projections along segments should be calculated at the midpoints
 %          of each segment, and then for each station qeuary, the vector
 %          projections are interpolated from their prior and subsequent
-%          vectors.
+%          vectors. Exception to the note above: at the very first and the
+%          very last point, the vector points along the path, outward, and
+%          it turns sideways toward the midpoint of that segment. So points
+%          beyond the ends of a path can be converted to station coordinates
+%          and back.
 %
 %      fig_num: a figure number to plot results. Turns debugging on.
 %
@@ -2146,7 +2150,7 @@ Here are 4 options:
 1. use previous segment so projection vector to define orthogonality,
 2. use following segment,
 3. average both previous and following, using average only at vertex, and
-4. average both everywhere (which is smooth, but almost no vectors are actually orthogonal!)
+4. average both everywhere (which is smooth, but almost no vectors are actually orthogonal!). At the start and end of the path, these vectors point along the path, outward.
 
 The code allows all four to be selected via a flag option, and the differences between each of these options is illustrated below:
 
@@ -2327,7 +2331,7 @@ These basic functions are described below.
 In the statistics functions, one often needs to plot bounds around a central path. This is done within the function fcn_Path_plotPathXYWithUpperLowerBands
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalXYWithUpperLowerBands.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_plotTraversalXYWithUpperLowerBands.png" alt="fcn_Path_plotPathXYWithUpperLowerBands picture" width="400" height="300">
   <figcaption>The function fcn_Path_plotPathXYWithUpperLowerBands plot bounds around a central path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2343,7 +2347,7 @@ The variance of a single path is a measure of how much it bends at each segment,
 This is useful to estimate the error in decimation of a path, as this variance becomes smaller with finer decimations.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_calcSingleTraversalStandardDeviation.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_calcSingleTraversalStandardDeviation.png" alt="fcn_Path_calcSinglePathStandardDeviation picture" width="400" height="300">
   <figcaption>This is useful to estimate the error in decimation of a path, as this variance becomes smaller with finer decimations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2357,7 +2361,7 @@ This is useful to estimate the error in decimation of a path, as this variance b
 The orthogonal projections can also be used to plot the standard deviation about a path
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex1.png" alt="fcn_Path_plotPathXYWithVarianceBands example 1" width="400" height="300">
   <figcaption>The orthogonal projections can also be used to plot the standard deviation about a path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2365,7 +2369,7 @@ The orthogonal projections can also be used to plot the standard deviation about
 Note that this function, fcn_Path_plotPathXYWithVarianceBands inherets the band color from plotting, so that multiple paths can be put on the same figure.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex2.png" alt="fcn_Path_plotPathXYWithVarianceBands example 2" width="400" height="300">
   <figcaption>This function, fcn_Path_plotPathXYWithVarianceBands inherets the band color from plotting, so that multiple paths can be put on the same figure.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2388,7 +2392,7 @@ These basic functions are described below.
 One of the more useful ways to create permanent paths is to average ones followed earlier. These naturally occurring paths are called “desire lines”.
 
 <pre align="center">
-  <img src=".\Images\path_averaging_methods_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\path_averaging_methods_Ex1.png" alt="averaging methods, example 1" width="400" height="300">
   <figcaption>Path Averaging Methods</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2404,7 +2408,7 @@ There are many!
 Each of the averaging methods depends on how to define closeness of path points to each other
 
 <pre align="center">
-  <img src=".\Images\path_averaging_methods_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\path_averaging_methods_Ex2.png" alt="averaging methods, example 2" width="400" height="300">
   <figcaption>Each of the averaging methods depends on how to define closeness of path points to each other</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2412,7 +2416,7 @@ Each of the averaging methods depends on how to define closeness of path points 
 This discrepancy in station distances is why lanes on track and field have staggered starts. The inside line would be shorter than the outside lane if everyone started at the same line.
 
 <pre align="center">
-  <img src=".\Images\path_averaging_methods_Ex3.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\path_averaging_methods_Ex3.png" alt="averaging methods, example 3" width="400" height="300">
   <figcaption>The inside line would be shorter than the outside lane if everyone started at the same line.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2430,7 +2434,7 @@ The “same station” method is just to average paths by station. This is done 
 It fails, however, when paths have different path lengths. As well, it tends to average points further and further apart from each other when moving along the path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex1.png" alt="averaging by station, example 1" width="400" height="300">
   <figcaption>The “same station” method is just to average paths by station. This is done easily by just interpolation of all paths to same stations, then averaging.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2438,7 +2442,7 @@ It fails, however, when paths have different path lengths. As well, it tends to 
 The “closest point” method finds the closest point on a nearby path to the central path. It then finds the associated line segment on the nearby path, and then projects FROM the line segment back to the central path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex2.png" alt="averaging by station, example 2" width="400" height="300">
   <figcaption>The “closest point” method finds the closest point on a nearby path to the central path. It then finds the associated line segment on the nearby path, and then projects FROM the line segment back to the central path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2454,7 +2458,7 @@ An earlier function of this library implemented closest-point averaging. It is n
 The problem with closest point averaging is that the directions of the contributions can be unclear, e.g. the nearby path may be ahead or behind the station points on the central path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex1.png" alt="averaging by closest point, example 1" width="800" height="300">
   <figcaption>The function, fcn_Path_findAveragePathViaClosestPoint implements closest-point averaging.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2478,7 +2482,7 @@ fprintf(1,'Station %.2f: hits (%.2f, %.2f), distance %.2f\n',stations,closest_pa
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex2.png" alt="averaging by closest point, example 2" width="400" height="300">
   <figcaption>Orthogonal projection takes a “central” trajectory, and then projects orthogonally from that trajectory at given stations to find where it hits nearby trajectories.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2499,7 +2503,7 @@ fprintf(1,'Station %.2f: hits (%.2f, %.2f), distance %.2f\n',stations,closest_pa
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex3.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex3.png" alt="averaging by closest point, example 3" width="400" height="300">
   <figcaption>The approach gives the intersection point for arbitrary segments nearby the central trajectory.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2517,7 +2521,7 @@ nearby_path = [0 4; 10 7];
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex4.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex4.png" alt="averaging by closest point, example 4" width="400" height="300">
   <figcaption>Define a “miss” to even include “grazing” from one trajectory to another</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2525,7 +2529,7 @@ nearby_path = [0 4; 10 7];
 A challenge with query stations is that the orthogonal projection is unclear. At the start and end, we use the segment ahead and behind these points.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex5.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex5.png" alt="averaging by closest point, example 5" width="400" height="300">
   <figcaption>A challenge with query stations is that the orthogonal projection is unclear. At the start and end, we use the segment ahead and behind these points.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2533,7 +2537,7 @@ A challenge with query stations is that the orthogonal projection is unclear. At
 As noted before in the orthogonal projection, the normal vectors are unclear at vertex points, and the path intersections can change depending on which type of averaging is used.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex6.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex6.png" alt="averaging by closest point, example 6" width="900" height="200">
   <figcaption>As noted before in the orthogonal projection, the normal vectors are unclear at vertex points, and the path intersections can change depending on which type of averaging is used.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2541,7 +2545,7 @@ As noted before in the orthogonal projection, the normal vectors are unclear at 
 The same challenge arises for queries to the involuted area
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex7.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex7.png" alt="averaging by closest point, example 7" width="900" height="200">
   <figcaption>The same challenge arises for queries to the involuted area</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2549,7 +2553,7 @@ The same challenge arises for queries to the involuted area
 One result of this process is that some areas of a nearby path may receive very poor sampling. Generally, portions of nearby paths that are parallel are sampled well, but perpendicular segments are not sampled at all.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex8.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex8.png" alt="averaging by closest point, example 8" width="400" height="300">
   <figcaption>Generally, portions of nearby paths that are parallel are sampled well, but perpendicular segments are not sampled at all.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2557,7 +2561,7 @@ One result of this process is that some areas of a nearby path may receive very 
 For orthogonal projection, the option of averaging at the vertex appears to give the best results (e.g. flags 3 and 4 in orthogonal projections)
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex9.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex9.png" alt="averaging by closest point, example 9" width="400" height="300">
   <figcaption>For orthogonal projection, the option of averaging at the vertex appears to give the best results (e.g. flags 3 and 4 in orthogonal projections).</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2569,7 +2573,7 @@ Using cross-cutting for path averaging
 The particular advantage of the orthogonal projection is that every query “cuts” adjacent paths as one would expect.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex10.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex10.png" alt="averaging by closest point, example 10" width="400" height="300">
   <figcaption>The particular advantage of the orthogonal projection is that every query “cuts” adjacent paths as one would expect.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2770,18 +2774,18 @@ This method has the advantage of generating expected results even when the queri
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-But this method gives unexpected results when the segment’s closest location is not actually on the segment.
+When the closest location is not on a segment, the end point of the segment is used. So the arrows are then not at a right angle to the other path, and several queries can give the same point.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex3.png" alt="fcn_Path_findClosestPointsToPath example 3" width="400" height="300">
-  <figcaption>The results can be unexpected when the closest location is not on the segment.</figcaption>
+  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex3.png" alt="fcn_Path_findClosestPointsToPath example 3" width="800" height="300">
+  <figcaption>When the closest location is not on a segment, its end point is used.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 Generally, the “closest point” method gives expected results when applied to adjacent paths
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex4.png" alt="fcn_Path_findClosestPointsToPath example 4" width="400" height="300">
+  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex4.png" alt="fcn_Path_findClosestPointsToPath example 4" width="800" height="300">
   <figcaption>The results are generally as expected for adjacent paths.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>

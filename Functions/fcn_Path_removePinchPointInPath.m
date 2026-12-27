@@ -39,7 +39,8 @@ function [path_no_pinch_point] = ...
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_findProjectionHitOntoPath
+%      fcn_Path_plotPathsXY
 %
 % EXAMPLES:
 %
@@ -64,6 +65,7 @@ function [path_no_pinch_point] = ...
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Fixed 3D paths that come back to one of their own points at another
 %   % height: that point was given twice, or with its later height
+% - The plot's legend, and the header, say path, not traversal
 
 % TO-DO
 % (none)
@@ -272,7 +274,7 @@ if flag_do_plots
     data{2} = path_no_pinch_point;
     fcn_Path_plotPathsXY(data,figNum);
 
-    legend('Original path with pinch point', 'Traversal with no pinch');
+    legend('Original path with pinch point', 'Path with no pinch point');
 end % Ends the flag_do_plot if statement
 
 if flag_do_debug
