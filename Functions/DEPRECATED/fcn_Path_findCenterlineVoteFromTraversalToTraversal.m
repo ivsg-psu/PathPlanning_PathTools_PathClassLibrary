@@ -114,9 +114,7 @@ end
 %
 % DEPENDENCIES:
 %
-%     fcn_DebugTools_checkInputsToFunctions
-%     fcn_Path_findOrthogonalHitFromTraversalToTraversal
-%     fcn_Path_findOrthogonalTraversalVectorsAtStations
+%      fcn_Path_findCenterlineVoteFromPathToPath
 %
 % This function was written on 2023_09_04 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
@@ -131,6 +129,9 @@ end
 % - added flag_project_full_distance to allow full distance projections
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper, with the same results, around the path version:
+%   % fcn_Path_findCenterlineVoteFromPathToPath
 
 % TO-DO
 % (none)
@@ -187,52 +188,13 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to specify the rounding type?
-flag_rounding_type = 1; % Default
-if 3 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        flag_rounding_type=temp;
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-% Does user want to specify the search_radius?
-search_radius = 10; % Default
-if 4 <= nargin
-    temp = varargin{2};
-    if ~isempty(temp)
-        search_radius=temp;
-    end
-end
-
-% Does user want to specify flag_project_full_distance?
-flag_project_full_distance = 0; % Default
-if 5 <= nargin
-    temp = varargin{3};
-    if ~isempty(temp)
-        flag_project_full_distance=temp;
-    end
-end
-
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 4848; %#ok<NASGU>
-    end
-end
-
-
-
-
-%% Find the closest point
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -243,88 +205,20 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Calculate the closest point and distances from right side to left
-% FORMAT:
-%
-%      [closest_path_points,s_coordinate] = ...
-%        fcn_Path_findOrthogonalHitFromTraversalToTraversal(...
-%        query_stations,central_traversal,nearby_traversal,...
-%        (flag_rounding_type),(search_radius),(figNum));
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-[~,distances_between] = ...
-    fcn_Path_findOrthogonalHitFromTraversalToTraversal(...
-    from_traversal.Station,...
-    from_traversal,to_traversal,...
-    flag_rounding_type,search_radius, -1);
+% The options that are not given are empty, so the path version uses its
+% defaults, which are the same
+options = cell(1,3); % flag_rounding_type, search_radius, flag_project_full_distance
+N_options = min(length(varargin),3);
+options(1:N_options) = varargin(1:N_options);
 
-full_distances_between = fillmissing(distances_between, 'nearest');
-
-% Find the centerline points:
-% FORMAT:
-%
-%      [unit_normal_vector_start, unit_normal_vector_end] = ...
-%        fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-%        station_queries,central_traversal,...
-%        (flag_rounding_type),(figNum));
-[unit_normal_vector_start, unit_normal_vector_end] = ...
-    fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-    from_traversal.Station,...
-    from_traversal,...
-    flag_rounding_type, -1);
-unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
-
-if 0==flag_project_full_distance
-    centerline_points_projected = [from_traversal.X from_traversal.Y]  + (unit_vectors/2).*full_distances_between;
-else
-    centerline_points_projected = [from_traversal.X from_traversal.Y]  + (unit_vectors).*full_distances_between;
-end
-
-unit_vectors_orthogonal = unit_vectors*[0 -1; 1 0];
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    figure(figNum);
-    clf;
-    hold on;
-    grid on;
-    axis equal;
-
-    % Plot the input traversals
-    plot(from_traversal.X,from_traversal.Y,'.-', 'Color',[0 1 0],'Linewidth',5,'MarkerSize',20);
-    plot(to_traversal.X,to_traversal.Y,'.-', 'Color',[0 0 1],'Linewidth',5,'MarkerSize',20);
-
-    % Plot the centerline_points_right_to_left and centerline_points_left_to_right
-    plot(centerline_points_projected(:,1), centerline_points_projected(:,2), '.-','Linewidth',3,'MarkerSize',20,'Color',[1 0 0]*0.7);
-
-    % Show the unit vectors at the stations
-    quiver(centerline_points_projected(:,1),centerline_points_projected(:,2),...
-        unit_vectors_orthogonal(:,1),...
-        unit_vectors_orthogonal(:,2),...
-        0,'Color',[1 0 1],'Linewidth',2);
-
-    legend('From path', 'To path','Calculated result','Unit vectors of calculated result');
-
-    % Make axis slightly larger
-    temp = axis;
-    axis_range_x = temp(2)-temp(1);
-    axis_range_y = temp(4)-temp(3);
-    percent_larger = 0.3;
-    axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
-
-end % Ends the flag_do_debug if statement
-
-
+% Only XY is used, so the results have no heights, as before
+[centerline_points_projected,unit_vectors_orthogonal] = ...
+    fcn_Path_findCenterlineVoteFromPathToPath(...
+    [from_traversal.X from_traversal.Y], [to_traversal.X to_traversal.Y], ...
+    options{:}, figNum);
 
 end % Ends the function
 

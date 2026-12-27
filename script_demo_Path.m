@@ -59,6 +59,11 @@
 %   % spatialLowPassFilter (the smoothing of fillRandomPathsAboutPath)
 % - All traversal functions now warn, once per session, that they are being
 %   % deprecated, and name the path function to use
+% - Five traversal functions are now thin wrappers around the path functions,
+%   % with the same results: snapPointOntoNearestTraversal,
+%   % fillOffsetTraversalsAboutTraversal, findTraversalWithMostData,
+%   % findCenterlineVoteFromTraversalToTraversal, and
+%   % plotTraversalXYWithUpperLowerBands
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu

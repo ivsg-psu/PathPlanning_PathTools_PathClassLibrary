@@ -43,6 +43,7 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_findPathWithMostData
 %
 % EXAMPLES:
 %
@@ -59,6 +60,9 @@ end
 % - added more checks to traversal type
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper, with the same results, around the path version:
+%   % fcn_Path_findPathWithMostData
 
 % TO-DO
 % (none)
@@ -118,23 +122,13 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 4848; %#ok<NASGU>
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-
-%% Solve for the circle
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -145,28 +139,14 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% choose the initial reference path, choose the path with most data points
-data_length = zeros(1,length(data.traversal));
-for i_path = 1:length(data.traversal)
-    data_length(i_path) = length(data.traversal{i_path}.X);
-end
-[~,index_of_longest] = max(data_length);
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    % Nothing in here yet
+cellArrayOfPaths = cell(length(data.traversal),1);
+for ith_path = 1:length(data.traversal)
+    cellArrayOfPaths{ith_path} = [data.traversal{ith_path}.X data.traversal{ith_path}.Y];
 end
+index_of_longest = fcn_Path_findPathWithMostData(cellArrayOfPaths, figNum);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
