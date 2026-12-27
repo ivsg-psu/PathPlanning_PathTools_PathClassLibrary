@@ -23,7 +23,8 @@ function [PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = fcn_Path_obtain
 % INPUTS:
 %
 %      path_1: an N x 2 list of [X Y] points, or N x 3 list of [X Y Z]
-%      points, with N>=2. Heights are not used.
+%      points, with N>=2. The bands and their crossings are found as seen
+%      from above, whatever the heights.
 %
 %      sigma_1: the standard deviation of the drives' sideways position
 %      about path_1, in meters: an N x 1 column, one for each point, or one
@@ -43,7 +44,8 @@ function [PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = fcn_Path_obtain
 %
 %      SearchDistance: how far along the paths to look for PVIPs, before
 %      and after each branching point, in meters. Default is 100. (The
-%      thesis used 30, which misses PVIPs where paths split gently.)
+%      thesis used 30, which misses PVIPs where paths split gently.) On a
+%      3D path, this is measured along the slope, as stations are.
 %
 %      FigNum: a figure number to plot the results in. Default is [] (no
 %      figure). If set to -1, skips any input checking or debugging.
@@ -52,6 +54,10 @@ function [PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = fcn_Path_obtain
 %
 %      PVIPs: an M x 2 list of [X Y] points, at most one for each width at
 %      each fork. Empty (0 x 2) if there are none.
+%      If both paths are 3D, the list is M x 3, [X Y Z]. A PVIP lies between
+%      the two paths, so Z is the mean of their heights, each at the place
+%      closest to the PVIP as seen from above. If only one path is 3D, the
+%      list is M x 2.
 %
 %      forkNumbers: an M x 1 column, the fork that each PVIP belongs to: a
 %      row number of branchingPoints
@@ -59,8 +65,8 @@ function [PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = fcn_Path_obtain
 %      sigmaMultiples: an M x 1 column, the width that gives each PVIP, in
 %      standard deviations
 %
-%      branchingPoints: a K x 2 list of [X Y] points, from
-%      fcn_Path_branchingPointOfPaths
+%      branchingPoints: a K x 2 list of [X Y] points, or K x 3 if both paths
+%      are 3D, from fcn_Path_branchingPointOfPaths
 %
 % DEPENDENCIES:
 %
@@ -68,6 +74,7 @@ function [PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = fcn_Path_obtain
 %      fcn_Path_calcPathStation
 %      fcn_Path_calculatePathOffsets
 %      fcn_Path_findIntersectionsBetweenPaths
+%      fcn_Path_snapPointToPathViaVectors
 %
 % EXAMPLES:
 %
@@ -93,6 +100,10 @@ function [PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = fcn_Path_obtain
 %   % * Works for forks to either side, and in any direction of travel
 %   % * Finds the forks by itself: the number of forks is no longer an input
 %   % * Needs no toolboxes (was: Mapping, and Statistics)
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Two 3D paths now give 3D points; the heights were left out before
+% - SearchDistance is now measured along the slope of 3D paths, as stations are
 
 % TO-DO:
 %
@@ -200,12 +211,13 @@ path2XY = path_2(:,1:2);
 
 % Where do the paths split?
 [branchingPoints, branchStations1, branchStations2, sides] = ...
-    fcn_Path_branchingPointOfPaths(path1XY, path2XY, GapLimit=options.GapLimit, FigNum=-1);
+    fcn_Path_branchingPointOfPaths(path_1, path_2, GapLimit=options.GapLimit, FigNum=-1);
 numForks = size(branchingPoints,1);
 
-% Use only the parts of the paths near each fork
-stations1 = fcn_Path_calcPathStation(path1XY,-1);
-stations2 = fcn_Path_calcPathStation(path2XY,-1);
+% Use only the parts of the paths near each fork. Stations of 3D paths are
+% along the slope, here and in fcn_Path_branchingPointOfPaths.
+stations1 = fcn_Path_calcPathStation(path_1,-1);
+stations2 = fcn_Path_calcPathStation(path_2,-1);
 
 PVIPs = zeros(0,2);
 forkNumbers = zeros(0,1);
@@ -250,6 +262,13 @@ end
 PVIPs = PVIPs(newOrder,:);
 forkNumbers = forkNumbers(newOrder,:);
 sigmaMultiples = sigmaMultiples(newOrder,:);
+
+% If both paths are 3D, add the heights: the mean of the two paths
+if size(path_1,2)==3 && size(path_2,2)==3 && ~isempty(PVIPs)
+    heights1 = fcn_INTERNAL_heightAtClosestPlace(PVIPs, path_1);
+    heights2 = fcn_INTERNAL_heightAtClosestPlace(PVIPs, path_2);
+    PVIPs = [PVIPs (heights1 + heights2)/2];
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -297,7 +316,7 @@ if flag_do_plots
     legend(axesHandle,'Location','southoutside','NumColumns',2);
     if ~isempty(PVIPs)
         % Look closer: the PVIPs and branching points, with some space around
-        shownPoints = [PVIPs; branchingPoints];
+        shownPoints = [PVIPs(:,1:2); branchingPoints(:,1:2)];
         margin = 0.25*max([max(shownPoints) - min(shownPoints), 20]);
         axis(axesHandle, [min(shownPoints(:,1))-margin, max(shownPoints(:,1))+margin, min(shownPoints(:,2))-margin, max(shownPoints(:,2))+margin]);
     end
@@ -330,3 +349,12 @@ else
     edgePath = rightEdge;
 end
 end % Ends fcn_INTERNAL_pickSide
+
+%% fcn_INTERNAL_heightAtClosestPlace
+function heights = fcn_INTERNAL_heightAtClosestPlace(pointsXY, path3D)
+% The height of a 3D path at the place closest to each point, as seen from
+% above. Points before the start or after the end get the height of that end.
+[~, ~, firstRows, secondRows, fractions] = ...
+    fcn_Path_snapPointToPathViaVectors(pointsXY, path3D(:,1:2), 1, -1);
+heights = path3D(firstRows,3) + fractions.*(path3D(secondRows,3) - path3D(firstRows,3));
+end % Ends fcn_INTERNAL_heightAtClosestPlace

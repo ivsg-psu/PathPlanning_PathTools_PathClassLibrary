@@ -1,5 +1,5 @@
-# Work queue: PathClassLibrary   (updated 2026-12-26)
-Next IDs: Q018 · S001 · W018 · D009 · T004 · B008 · L002 · R001
+# Work queue: PathClassLibrary   (updated 2026-12-27)
+Next IDs: Q020 · S001 · W023 · D010 · T004 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,30 +16,37 @@ Next IDs: Q018 · S001 · W018 · D009 · T004 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-26 06:30*
-*One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
+*As of: 2026-12-27 02:45*
+*One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first). Fields and rules: skill session-handoff, cards.md.*
 
-### #1 Look for the thesis data on forks (minor)
-- **Status:** Someday
+### #1 Plain paths, XY or XYZ, replace the traversal structures everywhere
+*Every traversal function now has a path version (or needs none) and warns. The path functions keep the heights of 3D paths. Left: make the traversal functions thin wrappers, then update the examples.*
+- **Status:** Now
 - **Goal:** G1
-- **What:** look for the drives behind the student thesis, and compare one real fork's decision point with the thesis.
-- **Why:** the four thesis functions match the thesis code on made-up forks only. No thesis data are available at present (Sean, 2026-12-26 6:22 AM).
-- **How:** needed are the two average routes of one fork, their standard deviations, and the thesis's decision point for it. Run `fcn_Path_calculateDecisionPoint` with `SearchDistance=30`, which is closest to the thesis. The scripts in `OLD_CODE_TO_ADD` load `MappingVan_DecisionMaking_03132020.mat` and `IntersectionGPSData.mat`; neither is in this repo.
-- **Then:** Claude adds the fork to the tests, or explains the difference.
-- **Next by:** Sean
-- **Next:** if the data turn up, tell Claude where they are
-- **Sean's part:** Light
-- **Duration:** Claude 20 min
-- **Can start:** when the data are found
-- **Waits on:** the thesis data
-- **As of:** 2026-12-26 06:22
-- **ID:** W016
+- **What:** make every path function keep heights, write the missing path versions, then turn the traversal functions into thin wrappers that warn and point to the path version.
+- **Why:** two sets of functions for the same job must both be kept right; plain [X Y] or [X Y Z] lists are simpler for users (Sean, 2026-12-26 and 27, D009).
+- **How:** one rule for all: matched from above, stations along the slope, Z is the height of the path at that place. 2D results stay exactly as they were.
+- **Then:** Sean reviews; the changes reach other repos with the next release.
+- **Next by:** Claude
+- **Next:** compare each traversal function with its path version on the same paths; wrap those that agree, and list the differences for Sean
+- **Sean's part:** Light: decide where old and new results differ, and later judge the updated examples
+- **Duration:** Claude 1 h for W021, 1 h for W022
+- **Can start:** now
+- **As of:** 2026-12-27 02:45
+- **W-items:**
+  - W021 (Claude, now): the traversal functions are thin wrappers around the path versions, with the warning; next: the comparison
+  - W022 (Claude, waiting): the walkthrough and the README's older chapters use paths. Resumes when: W021 is done
+
+## Someday (W-items without a card)
+- W016 (Sean, light): revisit the search for the thesis data on forks. Not available now (Sean searched, 2026-12-26). Reminder: the work zone repos may hold similar data. Resumes when: those repos have an agent installed, or the data turn up. Details: Item notes.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- (none; Q015 to Q017 were answered on 2026-12-26, D008)
+- **Q019** `fcn_Path_findNearestPathPoints` finds the nearest path point by the true 3D distance, while the other path functions match from above. Example: from [3 0 0], on the path [0 0 0; 4 0 3; 8 0 3], it gives point 1; from above it is point 2. Keep it?
+  - (A, in use until Sean answers) Keep the 3D distance; its header now says so. Nothing changes for callers.
+  - (B) Match from above, like the rest. Results for 3D paths can change.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -67,10 +74,21 @@ Next IDs: Q018 · S001 · W018 · D009 · T004 · B008 · L002 · R001
 - **B007 (closed 2026-12-26) The variance band shrank to a point at both ends of a path.** Found by Claude in a picture for the README; it is in the release `PathClass_v2026_12_26`. Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Cause: `flag_rounding_type = 4`, whose vectors at the two ends point along the path. Fix: the sideways vectors of the first and last segments are used there, also in the older traversal version. Guard: case 90002 of the path version's test, case 90001 of the traversal version's; both failed before the fix.
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
 - **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 29 examples of the chapter "Path Functions" and compares what they print with the README.
+- **W016 (someday), the thesis data on forks.** Serves G1. Was card #1 until 2026-12-26 11:07 PM, when Sean reported that a code search did not find the data, and asked for a W-item to revisit later, "not a card". Sean's reminder: "there may be similar data sets available in the work zone repos, but this is hard to say until these repos have an agent installed."
+  - Why: the four thesis functions match the thesis code on made-up forks only.
+  - Needed: the two average routes of one fork, their standard deviations, and the thesis's decision point for it. The scripts in `OLD_CODE_TO_ADD` load `MappingVan_DecisionMaking_03132020.mat` and `IntersectionGPSData.mat`; neither is in this repo.
+  - How: run `fcn_Path_calculateDecisionPoint` with `SearchDistance=30`, which is closest to the thesis, and compare. Similar data from another project can test the functions on a real fork, but cannot confirm the thesis's own numbers.
+  - Then: Claude adds the fork to the tests, or explains the difference (about 20 min).
+- **W018 to W020, how they were checked** (2026-12-27, about 2:40 AM, MATLAB R2025b): all test scripts, section by section, 1019 sections in `Functions/` and 169 in `DEPRECATED/`; 24 calls give identical results to the last commit on 2D paths, and the same XY on level 3D paths (`claudeRun_xyzOldNew.m`); 32 README examples; the 8 demos and the walkthrough ran to their ends. One test, case 20002 of `fcn_Path_fillPathViaUserInputs` (simulated clicks on a timer; not changed), failed once while six MATLABs ran, then passed 5 of 5 alone. The release check was not run.
+  - Known limits: a 3D path with a vertical step (same XY twice in a row, other height) has no sideways direction there, and can give NaN. Smoothing a path that bends moves its ends (table in the header of `fcn_Path_spatialLowPassFilter`). The height of an average can step where one of the paths starts or ends. `fcn_Path_calculateTransitionCurves` seems to stop with an index error, not its own message, when the paths never cross (older fault, from an agent's reading, not run by itself).
+  - Callers: 3D callers in other repos get a third column; RepoCensus could not tell which calls pass 3D paths (W006). In the release notes.
 - **W017, checks before the release PathClass_v2026_12_26b** (2026-12-26, 6:24 to 6:28 AM, MATLAB R2025b, DebugTools_2026_12_24): the release check passed, 925 of 925 test sections, no warnings about dependencies or history; the tests in `DEPRECATED/`, which it skips, 169 of 169 sections; all 29 README examples. Clean install: the tracked files copied into an empty folder, DebugTools installed from GitHub, demos 2 and 8 played from the menu. Template v1.10 is the current one (read on GitHub). No known bugs. Not checked: real drives for the four thesis functions, other MATLAB releases, Mac and Linux.
 - **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-27 W020: the smoothing is its own function, `fcn_Path_spatialLowPassFilter`; random paths are exactly as before.
+- 2026-12-27 W019: `fcn_Path_plotPathsYaw` and `fcn_Path_findOrthoScatterFromPathToPaths` written; the last five traversal functions now warn.
+- 2026-12-27 W018: 3D paths keep their heights in the path functions; results for 2D paths unchanged (D009).
 - 2026-12-26 W017: merged by Sean as pull request 8 (a396701) and released as `PathClass_v2026_12_26b`, marked Latest; the released files are the same as the checked ones (57ba62d).
 - 2026-12-26 W015: demo 8, the decision point between two routes; Sean passed it (T003, 6:08 AM: "Pass").
 - 2026-12-26 W014: the four thesis functions for forks are in the library, with tests and README sections (D008). T002, a comparison with the thesis data, was removed by Sean: no data at present; it is now the someday item W016.

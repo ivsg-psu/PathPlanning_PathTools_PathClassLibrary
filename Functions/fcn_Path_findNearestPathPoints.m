@@ -35,7 +35,9 @@ function closest_path_point_indicies = ...
 % OUTPUTS:
 %
 %      closest_path_point_indicies: a Mx1 vector containing the indices of
-%      the path that are nearest to each of the query_points.
+%      the path that are nearest to each of the query_points. For 3D points
+%      and paths, nearest is by the true 3D distance, not as seen from above
+%      as in most path functions.
 %
 % EXAMPLES:
 %      
@@ -57,6 +59,8 @@ function closest_path_point_indicies = ...
 % - first write of the code
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - The header now says that 3D distances are used (no change in the code)
 
 % TO-DO
 % (none)

@@ -70,6 +70,10 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %      of the end point of the unit vector. On both outputs, there are N
 %      rows, one row for each station.
 %
+%      If the central path is 3D, both outputs are Nx3, [X Y Z], where Z is
+%      the height of the path at the station. The vectors are level: they
+%      are sideways as seen from above, whatever the slope of the path.
+%
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
@@ -108,6 +112,8 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 % interpolation will fail.
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed NaN vectors near a straight reversal, for flag_rounding_type = 4
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now give 3D outputs; the heights were left out before
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -357,6 +363,14 @@ end
 %% Create unit vectors
 unit_normal_vector_start = [X_central_at_stations Y_central_at_stations];
 unit_normal_vector_end   = [X_central_at_stations Y_central_at_stations] + normal_unit_vectors_at_stations;
+
+% For 3D paths, add the height of the path at each station. The vectors are
+% level, so the start and the end have the same height
+if size(central_path,2)==3
+    Z_central_at_stations = interp1(Station_central,central_path(:,3),station_queries,'linear');
+    unit_normal_vector_start = [unit_normal_vector_start Z_central_at_stations];
+    unit_normal_vector_end   = [unit_normal_vector_end Z_central_at_stations];
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

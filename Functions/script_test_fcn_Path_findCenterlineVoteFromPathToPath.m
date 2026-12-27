@@ -7,6 +7,9 @@
 % Revision history:
 % 2023_09_04 by S. Brennan
 % - first write of the code
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Case 90101 now expects the heights of 3D paths, which were left out
+% - Added cases 90102 and 90103, for the heights of 3D paths
 
 close all;
 
@@ -302,7 +305,37 @@ to_path   = [0 2 0; 10 2 4];
 [points_2D, vectors_2D] = fcn_Path_findCenterlineVoteFromPathToPath(from_path(:,1:2),to_path(:,1:2));
 [points_3D, vectors_3D] = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path);
 assert(max(abs(points_2D - [0 1; 5 1; 10 1]),[],'all')<1E-12);
-assert(max(abs(points_3D - points_2D),[],'all')<1E-12 && max(abs(vectors_3D - vectors_2D),[],'all')<1E-12);
+assert(isequal(size(points_3D),[3 3]) && isequal(size(vectors_3D),[3 3]));
+assert(max(abs(points_3D(:,1:2) - points_2D),[],'all')<1E-12 && max(abs(vectors_3D(:,1:2) - vectors_2D),[],'all')<1E-12);
+
+%% BUG case 90102 - the heights of 3D paths
+% The heights were left out before the 2026_12_27 change. The "to" path has
+% heights of 1, 3 and 5 beside the three points of the "from" path.
+from_path = [0 0 0; 4 0 3; 8 0 3];
+to_path   = [0 2 1; 8 2 5];
+[center_points, vectors] = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path,1,10,0);
+full_points = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path,1,10,1);
+assert(max(abs(center_points - [0 1 0.5; 4 1 3; 8 1 4]),[],'all')<1E-12); % Average height
+assert(max(abs(full_points - [0 2 1; 4 2 3; 8 2 5]),[],'all')<1E-12);     % Height of the "to" path
+assert(max(abs(vectors - [1 0 0; 1 0 0; 1 0 0]),[],'all')<1E-12);         % Level vectors
+
+% If only one path is 3D, there are no heights to average
+assert(isequal(size(fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path(:,1:2))),[3 2]));
+assert(isequal(size(fcn_Path_findCenterlineVoteFromPathToPath(from_path(:,1:2),to_path)),[3 2]));
+
+%% BUG case 90103 - the heights of 3D paths where the projection hits nothing
+% The first point has no hit, so it uses the distance (2) and the difference
+% in height (2) of the second point
+from_path = [0 0 0; 4 0 3; 8 0 3];
+to_path   = [4 2 5; 8 2 5];
+center_points = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path,1,10,0);
+full_points   = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path,1,10,1);
+assert(max(abs(center_points - [0 1 1; 4 1 4; 8 1 4]),[],'all')<1E-12);
+assert(max(abs(full_points - [0 2 2; 4 2 5; 8 2 5]),[],'all')<1E-12);
+
+% With a search radius that is too small, nothing is hit at all
+center_points = fcn_Path_findCenterlineVoteFromPathToPath(from_path,to_path,1,0.1,0);
+assert(isequal(size(center_points),[3 3]) && all(isnan(center_points),'all'));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

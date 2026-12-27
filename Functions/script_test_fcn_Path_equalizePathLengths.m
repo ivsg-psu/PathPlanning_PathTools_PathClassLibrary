@@ -4,6 +4,8 @@
 % Revision history
 % 2025_06_26 - Sean Brennan
 % - first write of the code
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90103 to 90105, for 3D paths
 
 close all;
 
@@ -654,6 +656,46 @@ equalized_paths = fcn_Path_equalizePathLengths({[0 0; 9 0; 10 0; 11 0],[0 2; 5 2
 for ith_path = 1:3
     assert(all(diff(equalized_paths{ith_path}(:,1))>0));
 end
+
+%% BUG case 90103 - 3D paths are extended with the slope of their end segment
+% These stopped with an error before the 2026_12_27 change. The first path
+% must grow from X = 4 to X = 0 at its start, and from X = 8 to X = 12 at its
+% end. Its first segment rises 3 in 2 meters, so 4 meters earlier the height
+% is 1 - 6 = -5. Its last segment rises 1 in 2 meters, so the end is at 4 + 2.
+figNum = 90103;
+figure(figNum); clf;
+short_path = [4 0 1; 6 0 4; 8 0 5];
+long_path  = [0 2 7; 12 2 7];
+[equalized_paths, leastExtensionIndex, bestStartIndex, bestEndIndex] = ...
+    fcn_Path_equalizePathLengths({short_path; long_path},figNum);
+assert(max(abs(equalized_paths{1} - [0 0 -5; short_path; 12 0 7]),[],'all')<1E-10);
+assert(isequal(equalized_paths{2}, long_path));
+assert(isequal([leastExtensionIndex, bestStartIndex, bestEndIndex],[2 2 2]));
+
+% The XY is that of the same paths in 2D
+equalized_2D = fcn_Path_equalizePathLengths({short_path(:,1:2); long_path(:,1:2)},-1);
+assert(isequal(equalized_paths{1}(:,1:2), equalized_2D{1}));
+assert(isequal(equalized_paths{2}(:,1:2), equalized_2D{2}));
+
+%% BUG case 90104 - 3D paths that are cut get their own height at the cut
+% The first path decides where both end. The line through its end, [8 2], at a
+% right angle to its last segment, [4 2], goes along [-2 4], so it crosses
+% Y = 4 at X = 7. The second path is cut there. It climbs 1 meter per meter
+% from X = 4 on, so its height at the cut is 3.
+paths_3D = {[0 0 5; 4 0 5; 8 2 5], [0 4 0; 4 4 0; 7.5 4 3.5]};
+paths_2D = {paths_3D{1}(:,1:2), paths_3D{2}(:,1:2)};
+equalized_paths = fcn_Path_equalizePathLengths(paths_3D,-1);
+equalized_2D    = fcn_Path_equalizePathLengths(paths_2D,-1);
+for ith_path = 1:2
+    assert(isequal(equalized_paths{ith_path}(:,1:2), equalized_2D{ith_path}));
+end
+assert(isequal(equalized_paths{1}, paths_3D{1}));
+assert(max(abs(equalized_paths{2} - [0 4 0; 4 4 0; 7 4 3]),[],'all')<1E-10);
+
+%% BUG case 90105 - 2D and 3D paths together: each keeps its own columns
+equalized_paths = fcn_Path_equalizePathLengths({[4 0 1; 8 0 3]; [0 2; 12 2]},-1);
+assert(max(abs(equalized_paths{1} - [0 0 -1; 4 0 1; 8 0 3; 12 0 5]),[],'all')<1E-10);
+assert(isequal(equalized_paths{2}, [0 2; 12 2]));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

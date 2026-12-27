@@ -12,6 +12,8 @@
 % Revision history
 % 2021_01_09
 % - added more comments
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90004 and 90005, for 3D paths
 
 
 close all;
@@ -621,6 +623,23 @@ fprintf(1,'Figure: %.0f: closest points in 3D\n',figNum);
 figure(figNum); clf;
 [closestXs, closestYs, closestZs] = fcn_Path_findClosestPointsToPath([0 0 5; 1 0 5],{[0 0 0; 40 0 30]},0,1,figNum);
 assert(max(abs([closestXs(1) closestYs(1) closestZs(1)] - [2.4 0 1.8]))<1E-10);
+
+%% BUG case 90004 - several 3D paths that climb at different places
+% The reference climbs over its first 100 m, the paths beside it over their
+% last 100 m. Before the 2026_12_27 fix, the search was in the wrong part of
+% the paths: at X = 100, it found X = 119.
+X = (0:200)';
+reference3D = [X 0*X 0.75*min(X,100)];
+beside3D    = [X 0*X+1 0.75*max(X-100,0)];
+[closestXs, closestYs, closestZs] = fcn_Path_findClosestPointsToPath(reference3D,{beside3D, beside3D});
+assert(max(abs(closestXs - [X X]),[],'all')<1E-9 && max(abs(closestYs - 1),[],'all')<1E-9);
+assert(max(abs(closestZs - beside3D(:,[3 3])),[],'all')<1E-9);
+
+%% BUG case 90005 - a 2D and a 3D path together
+% This stopped with an error before the 2026_12_27 fix. The 2D path has 0 as
+% its height
+[~, ~, closestZs] = fcn_Path_findClosestPointsToPath([0 0; 5 0; 10 0],{[0 1 4; 10 1 6], [0 2; 10 2]});
+assert(max(abs(closestZs - [4 0; 5 0; 6 0]),[],'all')<1E-9);
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

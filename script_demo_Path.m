@@ -33,6 +33,32 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Release PathClass_v2026_12_26b: see Documentation_Path_ReleaseNotes.md
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% (release in progress)
+% - 3D paths now keep their heights in all path functions
+%   % * Points made from [X Y Z] paths are now [X Y Z]; many functions gave
+%   %   % [X Y] before, or stopped. Results for [X Y] paths are unchanged
+%   % * CALLERS WITH 3D PATHS get a third column that was not there before,
+%   %   % from: findOrthogonalPathVectorsAtStations,
+%   %   % findOrthogonalHitFromPathToPath, findIntersectionsBetweenPaths,
+%   %   % fillOffsetPathsAboutPath, fillRandomPathsAboutPath,
+%   %   % findAveragePath, findCenterlineVoteFromPathToPath, and the four
+%   %   % functions for forks
+%   % * Newly take 3D paths: findProjectionHitOntoPath,
+%   %   % calcYawFromPathSegments, calcDiffAnglesBetweenPathSegments,
+%   %   % calculateTransitionCurves, findCenterPathBetweenTwoPaths,
+%   %   % equalizePathLengths, cleanPathFromForwardBackwardJogs
+%   % * Stations from branchingPointOfPaths, and SearchDistance in
+%   %   % obtainPVIPs and calculateDecisionPoint, are now along the slope
+%   % * findAveragePath has a fifth output, closestZs
+% - Fixed findClosestPointsToPath, for several 3D paths that climb at
+%   % different places, and removePinchPointInPath, for 3D paths that come back
+%   % to one of their own points at another height
+% - New functions: plotPathsYaw, findOrthoScatterFromPathToPaths, and
+%   % spatialLowPassFilter (the smoothing of fillRandomPathsAboutPath)
+% - All traversal functions now warn, once per session, that they are being
+%   % deprecated, and name the path function to use
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
@@ -42,12 +68,9 @@
 % - add a function that finds where intersections and lange changes occur
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path
-% - pull out the spatial smoothing of offsets within function: 
-%    fcn_Path_fillRandomTraversalsAboutTraversal into another stand-alone
-%    function: fcn_Path_spatialLowPassFilter(path, smoothingDistance)
-% - 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-%   % * Need to update fcn_Path_plotTraversalsYaw to take XY inputs or cell
-%   %   % arrays of XY inputs
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu
+% - turn the traversal functions into wrappers around the path functions, that
+%    warn and suggest the path function; then update the examples
 
 
 %% Make sure we are running out of root directory

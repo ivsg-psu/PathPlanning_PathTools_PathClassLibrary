@@ -3,6 +3,17 @@ function [closestXs, closestYs, closestDistances] = ...
     reference_station_points, reference_traversal, ...
     all_traversals, varargin)
 
+MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER = getenv("MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_findOrthoScatterFromTraversalToTraversals is being deprecated. ' ...
+        'Please use fcn_Path_findOrthoScatterFromPathToPaths instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER','1');
+end
+
 % fcn_Path_findOrthoScatterFromTraversalToTraversals
 % Given a central traversal and a set of stations along that traversal,
 % finds the locations on the nearby traversals that are closest to the central
@@ -124,6 +135,8 @@ function [closestXs, closestYs, closestDistances] = ...
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed plotting with an empty search radius, which stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
 
 % TO-DO
 % (none)

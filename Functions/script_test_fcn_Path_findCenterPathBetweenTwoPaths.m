@@ -7,6 +7,8 @@
 % Revision history:
 % 2023_09_04 by S. Brennan
 % - first write of the code
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added cases 90102 to 90104, for 3D paths
 
 close all;
 
@@ -375,6 +377,47 @@ end
 center_path = fcn_Path_findCenterPathBetweenTwoPaths([0 0; 10 0],[4 2; 5 2; 6 2]);
 assert(max(abs(center_path(:,2)-1))<1E-6);
 assert(all(diff(center_path(:,1))>=0) && abs(center_path(1,1))<1E-6 && abs(center_path(end,1)-10)<1E-6);
+
+%% BUG case 90102 - 3D paths
+% These were refused before the 2026_12_27 change. The second path has
+% heights of 1, 3 and 5 beside the three points of the first path.
+figNum = 90102;
+first_path  = [0 0 0; 4 0 3; 8 0 3];
+second_path = [0 2 1; 8 2 5];
+[center_path, first_resampled, second_resampled] = fcn_Path_findCenterPathBetweenTwoPaths(first_path,second_path,1,10,figNum);
+assert(max(abs(center_path - [0 1 0.5; 0 1 0.5; 4 1 3; 8 1 4; 8 1 4]),[],'all')<1E-6);
+assert(max(abs(first_resampled - first_path),[],'all')<1E-6);
+assert(max(abs(second_resampled - [0 2 1; 4 2 3; 8 2 5]),[],'all')<1E-6);
+
+% If only one path is 3D, there are no heights to average
+center_path_mixed = fcn_Path_findCenterPathBetweenTwoPaths(first_path,second_path(:,1:2));
+assert(isequal(center_path_mixed, fcn_Path_findCenterPathBetweenTwoPaths(first_path(:,1:2),second_path(:,1:2))));
+
+%% BUG case 90103 - a short 3D path beside a long one
+% The ends of the long path are beside nothing, so they use the closest ends of
+% the short path. For example, the first height is the average of 0 and 4.
+center_path = fcn_Path_findCenterPathBetweenTwoPaths([0 0 0; 10 0 10],[4 2 4; 5 2 5; 6 2 6]);
+assert(max(abs(center_path - [0 1 2; 4 1 4; 5 1 5; 6 1 6; 10 1 8]),[],'all')<1E-6);
+
+%% BUG case 90104 - the XY of 3D results is the same as the 2D result
+% Tested with level paths and with sloped paths
+paths = fcn_Path_fillSamplePaths;
+first_path  = paths{1};
+second_path = paths{2};
+for flag_rounding_type = 1:3
+    [center_2D, first_2D, second_2D] = fcn_Path_findCenterPathBetweenTwoPaths(first_path,second_path,flag_rounding_type,10,-1);
+    for slope = [0 0.1]
+        [center_3D, first_3D, second_3D] = fcn_Path_findCenterPathBetweenTwoPaths(...
+            [first_path 5+slope*first_path(:,1)],[second_path 7+slope*second_path(:,1)],flag_rounding_type,10,-1);
+        assert(isequal(center_3D(:,1:2),center_2D));
+        assert(isequal(first_3D(:,1:2),first_2D) && isequal(second_3D(:,1:2),second_2D));
+        if 0==slope
+            % The heights are 5 and 7, so the center is at 6
+            assert(max(abs(center_3D(:,3)-6))<1E-6);
+            assert(max(abs(first_3D(:,3)-5))<1E-6 && max(abs(second_3D(:,3)-7))<1E-6);
+        end
+    end
+end
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

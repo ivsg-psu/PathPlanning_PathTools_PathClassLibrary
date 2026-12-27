@@ -17,6 +17,8 @@
 %   % * Added Bug Test Case 90005 that shows need for this input
 %   % * Fixed Bug shown in case 90002, which needed jogAnglethreshold to
 %   %   % work
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90103 and 90104, for 3D paths
 
 
 
@@ -869,6 +871,29 @@ angles = (0:10:350)'*pi/180;
 closed_loop = [cos(angles) sin(angles)];
 closed_loop = [closed_loop; closed_loop(1,:)];
 assert(isequal(closed_loop, fcn_Path_cleanPathFromForwardBackwardJogs(closed_loop, [], -1)));
+
+%% BUG case 90103 - 3D paths: the kept points keep their heights
+% Before the 2026_12_27 change, only 2D paths were accepted. This is the path
+% of case 10001, with the point number as the height. Its fifth point is the
+% jog, so height 5 must be missing.
+figNum = 90103;
+figure(figNum); clf;
+pathWithJogs = [0 0 1; 1 1 2; 2 2 3; 3.3 3.36 4; 2.5 2.9 5; 3.5 3.6 6; 5 5 7];
+pathWithNoJogs = fcn_Path_cleanPathFromForwardBackwardJogs(pathWithJogs, [], figNum);
+assert(isequal(pathWithNoJogs, pathWithJogs([1 2 3 4 6 7],:)));
+
+% The same without checks and plots, and the XY is that of the 2D path
+assert(isequal(pathWithNoJogs, fcn_Path_cleanPathFromForwardBackwardJogs(pathWithJogs, [], -1)));
+assert(isequal(pathWithNoJogs(:,1:2), fcn_Path_cleanPathFromForwardBackwardJogs(pathWithJogs(:,1:2), [], -1)));
+
+%% BUG case 90104 - 3D paths: only the view from above counts
+% A steep bump on a straight road is not a jog: nothing is removed
+bumpy_path = [0 0 0; 4 0 3; 8 0 3; 9 0 30; 10 0 3];
+assert(isequal(bumpy_path, fcn_Path_cleanPathFromForwardBackwardJogs(bumpy_path)));
+
+% Two points at one place, seen from above: only the first is kept
+path_with_step = [0 0 0; 4 0 3; 4 0 5; 8 0 5];
+assert(isequal([0 0 0; 4 0 3; 8 0 5], fcn_Path_cleanPathFromForwardBackwardJogs(path_with_step)));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

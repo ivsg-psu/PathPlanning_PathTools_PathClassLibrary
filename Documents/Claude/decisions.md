@@ -60,3 +60,9 @@ Inputs: "Paths", as in the rest of the library.  ← Q016
 Branching point: "Exactly at the gap", with the 1.5 m as an optional input.  ← Q017
 Why: the names tie the functions to the thesis.
 Affects: W014; fcn_Path_calculatePathOffsets, fcn_Path_branchingPointOfPaths, fcn_Path_obtainPVIPs, fcn_Path_calculateDecisionPoint; style_exceptions.md.
+
+## D009 · 2026-12-27 02:20 AM ET · Sean Brennan (in this repo's chat)
+"Let's fix XY(Z) issue first throughout repo, then items 1 and 2 in retire traversals, then smoothing as own function." Items 1 and 2 are the two missing path versions and the five missing warnings.  ← Q018 (A)
+"When all retire transversals are ready, we'll create wrapper functions for the deprecated traversal functions, to expose warnings and suggest path usage. After that, we'll update the examples."
+Why: "trying to deprecate the use of "Traversals" where not necessary, and use paths instead that are defined as XY(Z)" (Sean, 2026-12-26 11:46 PM).
+Affects: W018 to W022. It replaces the choice of 2026-12-26 (release_audit.md, E11) to leave out heights: functions that got a 3D path and gave [X Y] now give [X Y Z]. 2D results do not change. Chosen by Claude, for Sean to correct: where two 3D paths cross, Z is the height of path_1.

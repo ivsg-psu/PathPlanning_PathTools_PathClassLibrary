@@ -23,7 +23,9 @@ function yaw_angles_in_radians = fcn_Path_calcYawFromPathSegments(Path,varargin)
 %
 % INPUTS:
 %
-%     Path: an N x 2 vector with [X Y] data in each row. N must be >= 2.
+%     Path: an N x 2 vector with [X Y] data in each row, or N x 3 with
+%     [X Y Z] data. N must be >= 2. Yaw is a heading, so the angles of a 3D
+%     path are those seen from above, whatever its slope.
 %
 %     (OPTIONAL INPUTS)
 %
@@ -60,6 +62,8 @@ function yaw_angles_in_radians = fcn_Path_calcYawFromPathSegments(Path,varargin)
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed paths with repeated points, where all later angles were NaN
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now work: they stopped at the input check
 
 % TO-DO
 % (none)
@@ -115,7 +119,7 @@ if 0==flag_max_speed
         narginchk(1,MAX_NARGIN);
 
         % Check the Path variables
-        fcn_DebugTools_checkInputsToFunctions(Path, 'path');
+        fcn_DebugTools_checkInputsToFunctions(Path, 'path2or3D');
     end
 
 

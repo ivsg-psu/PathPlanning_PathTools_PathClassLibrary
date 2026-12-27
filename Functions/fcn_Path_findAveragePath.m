@@ -1,4 +1,4 @@
-function [path_average, closestXs, closestYs, closestDistances] = ...
+function [path_average, closestXs, closestYs, closestDistances, closestZs] = ...
     fcn_Path_findAveragePath(cellArrayOfPaths,varargin)
 % fcn_Path_findAveragePath
 % finds the average path of several paths. 
@@ -17,10 +17,11 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 % the final path_average, and saves these points into arrays to denote the
 % closest X and Y coordinates, and the distances. These X, Y, and distance
 % arrays have M columns, one for each path, and N rows, one for each
-% station in the final path_average.
+% station in the final path_average. If the paths are 3D, so is the average,
+% and the closest Z coordinates are given too.
 %
-% FORMAT: 
-%     [path_average, closestXs, closestYs, closestDistances] = ...
+% FORMAT:
+%     [path_average, closestXs, closestYs, closestDistances, closestZs] = ...
 %         fcn_Path_findAveragePath(cellArrayOfPaths,... 
 %                 (stationInterval),...
 %                 (max_num_iterations),...
@@ -35,8 +36,9 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 %      representing the [X Y] or [X Y Z] coordinates, in sequence, of a
 %      path. The averaging works best if each path starts and stops in
 %      approximately the same area and with similar orientations. The paths
-%      are averaged as seen from above: heights are not used, and the
-%      average is always N x 2, [X Y].
+%      are averaged as seen from above, so roads on different levels, such
+%      as on and under a bridge, cannot be told apart. Heights are averaged
+%      only if every path is N x 3 (see path_average).
 %
 %      (OPTIONAL INPUTS)
 %
@@ -71,7 +73,16 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 %
 %      path_average: the resulting path representing the average
 %      path. Usually, it is decimated at an even spacing which is currently
-%      set to 1 meter.
+%      set to 1 meter. The spacing is as seen from above.
+%
+%      It is N x 2, [X Y], if any path is 2D. If every path is 3D, it is
+%      N x 3, [X Y Z], with the same X and Y as for 2D paths. Z is the
+%      average of the heights in closestZs, weighted by averaging_weights.
+%      Where some of the paths are not found, Z is the average of the
+%      others, so it can step up or down where a path starts or ends. Where
+%      none is found, Z is interpolated from the nearest average points that
+%      have a height (before the first and after the last of these, their
+%      height is used). If no path is found anywhere, Z is NaN.
 %
 %      closestXs:  a N x M vector containing the [X] location of
 %      the nearest points at the N average stations projected orthogonally
@@ -86,9 +97,13 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 %      to the M trajectories within cellArrayOfPaths. Note that positive
 %      distances are those whose cross product from the
 %      reference_trajectory to the intersection is positive, negative
-%      distances are in the opposite direction
+%      distances are in the opposite direction. They are measured as seen
+%      from above, also for 3D paths.
 %
-%      For the last three outputs, a path is searched for up to 10 meters
+%      closestZs:  a N x M vector containing the [Z] location, the height,
+%      of the same nearest points. Empty if any path is 2D.
+%
+%      For the last four outputs, a path is searched for up to 10 meters
 %      to each side of the average. Where none is found, the values are NaN.
 %
 % DEPENDENCIES:
@@ -156,6 +171,9 @@ function [path_average, closestXs, closestYs, closestDistances] = ...
 % - Fixed averaging_weights given as a row, which weighted X and Y instead of
 %   % the paths
 % - Fixed 3D paths, which stopped with an error: their XY is averaged
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now give a 3D average; its XY is the same as before
+% - Added closestZs as the last output
 
 % TO DO
 % Need to clean up the code - lots of code "lint"
@@ -303,7 +321,10 @@ end
 % Set decimation interval and averaging type
 Npaths = length(cellArrayOfPaths); % the number of paths we will be averaging
 
-% The averaging is done as seen from above, so only XY is used
+% The averaging is done as seen from above, so only XY is used. The paths as
+% given are kept to find the heights at the end, if every path has them.
+cellArrayOfGivenPaths = cellArrayOfPaths;
+flag_all_paths_are_3D = all(cellfun(@(thisPath) 3==size(thisPath,2), cellArrayOfPaths),'all');
 for ith_path = 1:Npaths
     cellArrayOfPaths{ith_path} = cellArrayOfPaths{ith_path}(:,1:2);
 end
@@ -389,8 +410,10 @@ else
 end
 
 % Find where each path is, looking straight sideways from each point of the
-% average. This takes time, so it is only done if the outputs are used.
-if nargout>1
+% average. This takes time, so it is only done if the outputs are used, or if
+% they are needed for the heights of a 3D average.
+closestZs = []; % Stays empty if any path is 2D
+if nargout>1 || flag_all_paths_are_3D
     searchDistance = 10; % meters, to each side
     flag_rounding_type = 3; % At a corner, look along the average direction
     averageStations = fcn_Path_calcPathStation(path_average,-1);
@@ -398,12 +421,26 @@ if nargout>1
     closestXs = nan(NaverageStations,Npaths);
     closestYs = nan(NaverageStations,Npaths);
     closestDistances = nan(NaverageStations,Npaths);
+    if flag_all_paths_are_3D
+        closestZs = nan(NaverageStations,Npaths);
+    end
     for ith_path = 1:Npaths
+        % The search is done as seen from above. The points found on a 3D
+        % path also have its height there, in a third column.
         [closestPoints, closestDistances(:,ith_path)] = ...
             fcn_Path_findOrthogonalHitFromPathToPath(averageStations, path_average, ...
-            cellArrayOfPaths{ith_path}, flag_rounding_type, searchDistance, -1);
+            cellArrayOfGivenPaths{ith_path}, flag_rounding_type, searchDistance, -1);
         closestXs(:,ith_path) = closestPoints(:,1);
         closestYs(:,ith_path) = closestPoints(:,2);
+        if flag_all_paths_are_3D
+            closestZs(:,ith_path) = closestPoints(:,3);
+        end
+    end
+
+    % Give the average its heights
+    if flag_all_paths_are_3D
+        averageZ = fcn_INTERNAL_averageHeights(closestZs, averaging_weights, averageStations);
+        path_average = [path_average, averageZ];
     end
 end
 
@@ -428,7 +465,7 @@ if flag_do_plots
         flag_rescale_axis = 1;
     end
     
-    % Is this 2D or 3D?
+    % The plot is drawn as seen from above, also for 3D paths
     dimension_of_points = 2;
 
     % Find size of plotting domain
@@ -515,6 +552,30 @@ end % End of function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_averageHeights
+function averageZ = fcn_INTERNAL_averageHeights(closestZs, averaging_weights, averageStations)
+% Averages the heights of the paths at each point of the average path. Each
+% row of closestZs is one point, each column one path (NaN: path not found).
+
+if isequal(averaging_weights,-1)
+    % The paths were averaged one after the other. They all count the same.
+    averaging_weights = ones(size(closestZs,2),1);
+end
+
+% Paths that are not found get no weight. Dividing by the sum of the weights
+% that are left gives the average of the paths that are found.
+flag_found = ~isnan(closestZs);
+heights = closestZs;
+heights(~flag_found) = 0;
+averageZ = (heights*averaging_weights)./(flag_found*averaging_weights);
+
+% Where no path is found, the line above gives 0/0, which is NaN. Fill these
+% in from the neighbors.
+if any(isnan(averageZ))
+    averageZ = fillmissing(averageZ,'linear','SamplePoints',averageStations,'EndValues','nearest');
+end
+end % Ends fcn_INTERNAL_averageHeights
 
 %% fcn_INTERNAL_calcStationError
 function stationError = fcn_INTERNAL_calcStationError(cellArrayOfEquidistantStations)

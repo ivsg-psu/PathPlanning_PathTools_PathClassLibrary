@@ -1,4 +1,16 @@
 function fcn_Path_plotTraversalXYWithVarianceBands(reference_traversal, varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalXYWithVarianceBands is being deprecated. ' ...
+        'Please use fcn_Path_plotPathXYWithVarianceBands instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE','1');
+end
+
 % fcn_Path_plotTraversalXYWithVarianceBands
 % Plots a traversal with a variance band around the path
 %
@@ -60,6 +72,8 @@ function fcn_Path_plotTraversalXYWithVarianceBands(reference_traversal, varargin
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed the band, which shrank to a point at the start and end
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
 
 % TO-DO
 % (none)

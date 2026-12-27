@@ -475,6 +475,7 @@ Every example below can be copied into MATLAB and run by itself, after script_de
 * Inputs in parentheses are optional. To skip one, give [] in its place.
 * The last input is a figure number. If it is given, the result is plotted. If it is left out or [], there is no plot. If it is -1, the function runs in its fastest mode, with no input checks and no plot. (The newest functions take it, and their other optional inputs, by name: FigNum=1.)
 * A distance to the left of the direction of travel is positive, and to the right is negative.
+* If the paths are [X Y Z], the points that come out are [X Y Z] too. Paths are matched as seen from above, as on a map; Z is the height of the path at that place, and stations are measured along the slope. If one of several paths is only [X Y], so are the points made from them.
 
 The older functions and their replacements:
 
@@ -482,6 +483,7 @@ The older functions and their replacements:
 | --- | --- |
 | fcn_Path_convertPathToTraversalStructure | not needed: the path functions take paths directly. For station, use fcn_Path_calcPathStation; for yaw, fcn_Path_calcYawFromPathSegments |
 | fcn_Path_plotTraversalsXY | fcn_Path_plotPathsXY |
+| fcn_Path_plotTraversalsYaw | fcn_Path_plotPathsYaw |
 | fcn_Path_snapPointOntoNearestTraversal | fcn_Path_snapPointOntoNearestPath, or fcn_Path_snapPointToPathViaVectors for many points at once |
 | fcn_Path_findIntersectionsBetweenTraversals | fcn_Path_findIntersectionsBetweenPaths |
 | fcn_Path_findTraversalStationSegment | fcn_Path_findPathStationSegment |
@@ -489,7 +491,7 @@ The older functions and their replacements:
 | fcn_Path_newTraversalByStationResampling | fcn_Path_newPathByStationResampling |
 | fcn_Path_findOrthogonalTraversalVectorsAtStations | fcn_Path_findOrthogonalPathVectorsAtStations |
 | fcn_Path_findOrthogonalHitFromTraversalToTraversal | fcn_Path_findOrthogonalHitFromPathToPath |
-| fcn_Path_findOrthoScatterFromTraversalToTraversals | fcn_Path_findOrthogonalHitFromPathToPath, called once for each path |
+| fcn_Path_findOrthoScatterFromTraversalToTraversals | fcn_Path_findOrthoScatterFromPathToPaths |
 | fcn_Path_findClosestPointsToTraversal | fcn_Path_findClosestPointsToPath |
 | fcn_Path_fillOffsetTraversalsAboutTraversal | fcn_Path_fillOffsetPathsAboutPath |
 | fcn_Path_fillRandomTraversalsAboutTraversal | fcn_Path_fillRandomPathsAboutPath |
@@ -535,6 +537,24 @@ Plots several paths, given as a cell array, in one figure.
 paths = fcn_Path_fillSamplePaths;
 fcn_Path_plotPathsXY(paths, 101);
 ```
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
+#### fcn_Path_plotPathsYaw
+
+Plots the yaw (the heading, in degrees) of several paths against their stations. Each segment has one yaw, plotted at the station where the segment starts. A jump shows a sharp corner, or a point out of place.
+
+```MATLAB
+paths = fcn_Path_fillSamplePaths;
+fcn_Path_plotPathsYaw(paths(1:3), 112);
+```
+
+<pre align="center">
+  <img src=".\Images\fcn_Path_plotPathsYaw.png" alt="fcn_Path_plotPathsYaw picture" width="500">
+  <figcaption>The yaw of three drives of the same route.</figcaption>
+</pre>
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -838,6 +858,31 @@ Station 20: hits (20.00, -2.00), distance -2.00
 
 ***
 
+#### fcn_Path_findOrthoScatterFromPathToPaths
+
+The same sideways search, from one path to several paths at once. The outputs have one row per station and one column per path.
+
+```MATLAB
+reference_path = [0 0; 20 0];
+all_paths = {[0 2; 20 4], [0 -3; 20 -1]};
+stations = [0; 10; 20];
+flag_rounding_type = 1;
+search_radius = 10;
+[closestXs, closestYs, closestDistances] = fcn_Path_findOrthoScatterFromPathToPaths(...
+    stations, reference_path, all_paths, flag_rounding_type, search_radius);
+fprintf(1,'Station %2.0f: distances %.2f and %.2f\n', [stations, closestDistances]');
+```
+
+```text
+Station  0: distances 2.00 and -3.00
+Station 10: distances 3.00 and -2.00
+Station 20: distances 4.00 and -1.00
+```
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
 #### fcn_Path_findClosestPointsToPath
 
 For each point of a reference path, finds the closest place on each of several other paths. The function above looks sideways from the reference path; this one snaps onto the other paths, so it always finds a place. The outputs have one row per point of the reference path and one column per path.
@@ -861,7 +906,7 @@ X:  20.00  20.00   Y:   2.00  -1.00
 
 #### fcn_Path_fillOffsetPathsAboutPath
 
-Makes paths at fixed distances beside a path, such as lane lines beside a road's centerline. The results are always [X Y], also for 3D paths.
+Makes paths at fixed distances beside a path, such as lane lines beside a road's centerline. For a 3D path, each point keeps the height of the path beside it.
 
 ```MATLAB
 path = [0 0; 20 0; 35 10; 35 30];
@@ -901,6 +946,37 @@ random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, std_deviation, 
   <img src=".\Images\fcn_Path_fillRandomPathsAboutPath.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="500">
   <figcaption>Five random paths about a reference path (blue).</figcaption>
 </pre>
+
+<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
+
+***
+
+#### fcn_Path_spatialLowPassFilter
+
+Smooths numbers that are sampled along a path, such as sideways offsets, by removing the short waves. Waves shorter than about 4 times the smoothing distance fade. fcn_Path_fillRandomPathsAboutPath uses it to make its paths swerve smoothly. It needs MATLAB's Signal Processing Toolbox.
+
+```MATLAB
+distances = (0:200)';                         % one sample per meter
+long_wave  = sin(2*pi*distances/100);         % 100 meters long: this one stays
+short_wave = 0.3*sin(2*pi*distances/5);       % 5 meters long: this one goes
+offsets = long_wave + short_wave;
+smoothing_distance = 5;                       % meters
+smoothed = fcn_Path_spatialLowPassFilter(offsets, smoothing_distance, SamplesPerMeter=1, FigNum=113);
+fprintf(1,'Before: up to %.2f m from the long wave\n', max(abs(offsets - long_wave)));
+fprintf(1,'After:  up to %.2f m from it\n', max(abs(smoothed - long_wave)));
+```
+
+```text
+Before: up to 0.29 m from the long wave
+After:  up to 0.02 m from it
+```
+
+<pre align="center">
+  <img src=".\Images\fcn_Path_spatialLowPassFilter.png" alt="fcn_Path_spatialLowPassFilter picture" width="500">
+  <figcaption>Offsets with short waves (gray), and after smoothing.</figcaption>
+</pre>
+
+It can also smooth a path itself, if SamplesPerMeter is left out. The ends of a path that bends then move somewhat; the header of the function says how much.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -985,7 +1061,7 @@ Path 2 has the most points
 
 #### fcn_Path_findAveragePath
 
-Finds the average of several paths along the same route, for example several drives along one road. It works best if the paths start and end near each other. The average is found as seen from above, so it is always [X Y].
+Finds the average of several paths along the same route, for example several drives along one road. It works best if the paths start and end near each other. The average is found as seen from above. If all paths are 3D, its heights are the average of theirs at the same place.
 
 It can also return where each path is beside each point of the average, and how far away, looking up to 10 meters to each side. Where no path is found, the values are NaN.
 

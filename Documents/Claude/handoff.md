@@ -1,13 +1,13 @@
-# Handoff — 2026-12-26
-Was doing: the release PathClass_v2026_12_26b (W017): four functions of a student thesis for forks, demo 8, the fix of the variance band plots, and a README chapter on the path functions. Sean merged it (pull request 8, commit a396701) and published it; it is marked Latest, and its files are the same as the checked ones.
-Branch: claude/2026-12-26-next, from main; it holds only these records so far. No merge needed: work collects here until the next release (skill merge-and-release).
+# Handoff — 2026-12-27 02:45 AM ET
+Was doing: card #1, plain paths replace the traversal structures (D009). W018 to W020 are done and tested: 3D paths keep their heights, the two missing path functions exist, all traversal functions warn, and the smoothing is its own function.
+Branch: claude/2026-12-26-next. No merge needed: work collects here until the next release (skill merge-and-release).
 Files touched (uncommitted): see git status
 Running now: nothing
-Next step: Sean chooses the next work. Ideas are in the to-do list of script_demo_Path.m; the lane-change method itself is still only a script in OLD_CODE_TO_ADD (Documents/Documentation_PathClassLibrary_laneChange.md, section 1).
-Open questions: none
-Waiting on the user: nothing. Someday: the thesis data on forks (W016).
-Not checked: real drives for the four thesis functions; MATLAB releases other than R2025b, Mac and Linux.
-Gotchas found this session: the release check runs each section of a test script by itself, so a section must set up its own data. The check skips Functions/DEPRECATED. Look at the pictures: B007 was found in one, and no test checks how a plot looks.
-How it was tested: in Project_PathClassLibrary\scratch: claudeRun_releaseCheck.m runs the release check (4 minutes); claudeRun_sectionsB.m runs the tests in DEPRECATED; claudeRun_cleanInstall.m installs into an empty folder; claudeRun_readme.m checks the README's examples; claudeRun_forks.m compares with the thesis code.
+Next step: W021. Compare each traversal function with its path version on the same paths; turn those that agree into thin wrappers with the warning, and list the differences for Sean. Then W022, the examples.
+Open questions: Q019 (nearest points by 3D distance, or from above; the default keeps 3D)
+Waiting on the user: Q019. Someday: the thesis data on forks (W016).
+Not checked: 3D callers in other repos, which now get a third column; the release check (before the next release); real drives; MATLAB releases other than R2025b, Mac and Linux.
+Gotchas found this session: a sideways vector or hit from a 3D path is now [X Y Z]; code that rotates it with a 2 x 2 matrix must take (:,1:2). The simulated-click test can fail when many MATLABs run at once.
+How it was tested: in Project_PathClassLibrary\scratch: claudeRun_all1.m to claudeRun_all4.m run all tests, side by side (under a minute or two each); claudeRun_xyzOldNew.m compares with the last commit (new zip of the committed functions first); claudeRun_readme.m checks the README's examples; claudeRun_demosA.m and claudeRun_demosB.m play the demos; claudeRun_releaseCheck.m runs the release check (4 minutes).
 Commit message ready: none
 Context not carried over: none

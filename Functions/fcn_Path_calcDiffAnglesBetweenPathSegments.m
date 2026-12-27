@@ -15,7 +15,8 @@ function [changeInAngles, edgeLengths] = fcn_Path_calcDiffAnglesBetweenPathSegme
 %
 % INPUTS:
 %
-%      pathVerticesXY: an N x 2 vector with [X Y] data in each row. N must be >= 3.
+%      pathVerticesXY: an N x 2 vector with [X Y] data in each row, or N x 3
+%      with [X Y Z] data. N must be >= 3.
 %
 %     (OPTIONAL INPUTS)
 %
@@ -27,9 +28,12 @@ function [changeInAngles, edgeLengths] = fcn_Path_calcDiffAnglesBetweenPathSegme
 %
 % OUTPUTS:
 %
-%      changeInAngles: an (N-2) x 1 vector of the change in angles in radians
+%      changeInAngles: an (N-2) x 1 vector of the change in angles in
+%      radians. For a 3D path, these are the changes in heading, as seen from
+%      above.
 %
-%      edgeLengths: an (N-1) x 1 vector of the lengths of the edges
+%      edgeLengths: an (N-1) x 1 vector of the lengths of the edges. For a 3D
+%      path, these are measured along the slope, as stations are.
 %
 % DEPENDENCIES
 %
@@ -63,6 +67,9 @@ function [changeInAngles, edgeLengths] = fcn_Path_calcDiffAnglesBetweenPathSegme
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed complex angles on some straight paths, caused by rounding
 % - Fixed repeated points, which gave NaN and a wrong angle at reversals
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now work: they stopped at the input check, and in fast mode the
+%   % slope was mixed into the angles
 
 % TO-DO
 % (none)
@@ -117,8 +124,8 @@ if 0==flag_max_speed
         % Are there the right number of inputs?
         narginchk(1,MAX_NARGIN);
 
-        % Check the pathVerticesXY variables
-        fcn_DebugTools_checkInputsToFunctions(pathVerticesXY, 'paths');
+        % Check the pathVerticesXY variables: 2 or 3 columns, 3 or more rows
+        fcn_DebugTools_checkInputsToFunctions(pathVerticesXY, '2or3column_of_numbers', [3 4]);
     end
 end
 
@@ -154,13 +161,17 @@ end
 %     % changeInAngles2 = abs(diff(angles));
 
 edgeVectors = pathVerticesXY(2:end,:)-pathVerticesXY(1:end-1,:);
-edgeLengths = sum(edgeVectors.^2,2).^0.5;
+edgeLengths = sum(edgeVectors.^2,2).^0.5; % along the slope, if the path is 3D
 
-% A repeated point makes an edge of no length, which has no direction. Give it
-% the direction of the edge before it (or, at the start of the path, of the
-% first edge that has a length), so that it adds no change in angle.
+% The angles are headings, as seen from above, so use only X and Y from here on
+edgeVectors = edgeVectors(:,1:2);
+
+% A repeated point makes an edge of no length, which has no direction. (So does
+% a vertical step of a 3D path, as seen from above.) Give it the direction of
+% the edge before it (or, at the start of the path, of the first edge that has
+% a length), so that it adds no change in angle.
 edgeDirections = edgeVectors;
-flags_has_length = edgeLengths>0;
+flags_has_length = sum(edgeVectors.^2,2)>0;
 if any(flags_has_length) && ~all(flags_has_length)
     edge_to_use = cummax((1:length(edgeLengths))'.*flags_has_length);
     edge_to_use(edge_to_use==0) = find(flags_has_length,1);

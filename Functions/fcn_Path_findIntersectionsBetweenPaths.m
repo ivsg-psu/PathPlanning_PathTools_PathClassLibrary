@@ -41,7 +41,12 @@ function [intersection_points,...
 %
 %      intersection_points: a Mx2 vector containing the [X Y] locations of
 %      the M intersections between two paths. Returns an empty matrix
-%      if there are no intersections
+%      if there are no intersections. The paths are intersected as seen from
+%      above, so 3D paths may cross at different heights, as at a bridge. If
+%      path_1 is 3D, the result is Mx3, [X Y Z], where Z is the height of
+%      path_1 there. The height of path_2, if it is 3D, is found from its
+%      station (if path_2 has no repeated points):
+%         interp1(fcn_Path_calcPathStation(path_2,-1), path_2(:,3), s_coordinates_in_path_2)
 %
 %      s_coordinates_in_path_1: a scalar (1x1) representing the
 %      s-coordinate distance along the first path where the
@@ -76,6 +81,9 @@ function [intersection_points,...
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed 3D paths, and paths with repeated points, which stopped with an
 %   % error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - A 3D path_1 now gives 3D intersection points; the heights were left out
+%   % before
 
 % TO-DO
 % (none)
@@ -309,7 +317,18 @@ if ~isempty(raw_intersection_points)
     s_coordinates_in_path_2 = cleaned_data(:,4);
     all_path_segments_1          = raw_all_path_segments_1(indices_original,1);
     all_path_segments_2          = raw_all_path_segments_2(indices_original,1);
-    
+
+    % If path 1 is 3D, add its height at each point, found from how far the
+    % point is along its segment as seen from above. This is done after the
+    % sorting, so that heights do not change which points are kept
+    if size(path_1,2)==3
+        segment_starts  = path_1(all_path_segments_1,:);
+        segment_ends    = path_1(all_path_segments_1+1,:);
+        segment_lengths = sum((segment_ends(:,1:2) - segment_starts(:,1:2)).^2,2).^0.5;
+        fractions       = sum((intersection_points - segment_starts(:,1:2)).^2,2).^0.5./segment_lengths;
+        intersection_points = [intersection_points, segment_starts(:,3) + fractions.*(segment_ends(:,3) - segment_starts(:,3))];
+    end
+
     %     % USE THIS IF KEEPING SEGMENT NUMBERS AS OUTPUTS
     %     all_path_segments_1          = cleaned_data(:,5);
     %     all_path_segments_2          = cleaned_data(:,6);

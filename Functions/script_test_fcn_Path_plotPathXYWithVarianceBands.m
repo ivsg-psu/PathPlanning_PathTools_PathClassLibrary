@@ -14,6 +14,8 @@
 % plotTraversalXYWithVarianceBounds
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Added BUG cases 90001 and 90002
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90003, for sloped 3D paths
 
 close all
 
@@ -233,6 +235,16 @@ bandPieces = findobj(fh,'Type','patch');
 bandCorners = unique(round(vertcat(bandPieces.Vertices),6),'rows');
 assert(length(bandCorners(:,1))==8); % two corners beside each of the 4 points
 assert(all(ismember([0 1; 0 -1; 34 30; 36 30],bandCorners(:,1:2),'rows')));
+
+%% BUG case 90003 - the slope of a 3D path does not change the band
+figNum = 90003;
+fprintf(1,'Figure: %.0f: the slope of a 3D path does not change the band\n',figNum);
+fh = figure(figNum); clf;
+fcn_Path_plotPathXYWithVarianceBands([0 0 0; 4 0 3; 8 0 3],1,figNum);
+bandPieces = findobj(fh,'Type','patch');
+bandCorners = vertcat(bandPieces.Vertices);
+bandCorners = unique(round(bandCorners(:,1:2),6),'rows');
+assert(isequal(bandCorners,[0 -1; 0 1; 4 -1; 4 1; 8 -1; 8 1]));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -1,4 +1,16 @@
 function fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal, upper_traversal, lower_traversal, varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalXYWithUpperLowerBands is being deprecated. ' ...
+        'Please use fcn_Path_plotPathXYWithUpperLowerBands instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER','1');
+end
+
 % fcn_Path_plotTraversalXYWithUpperLowerBands
 % Plots a traversal with a band defined by an upper and lower traversal.
 % All traversals must have the same data length.
@@ -53,6 +65,8 @@ function fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal, upper_tra
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
 
 % TO-DO
 % (none)

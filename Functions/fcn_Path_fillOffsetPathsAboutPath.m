@@ -40,8 +40,10 @@ function offset_paths = fcn_Path_fillOffsetPathsAboutPath(reference_path, offset
 % OUTPUTS:
 %
 %      offset_paths: a cell array containing the resulting paths
-%      that are generated, one for each given offset. Each is N x 2, [X Y],
-%      also if the reference path is 3D: heights are not included
+%      that are generated, one for each given offset. Each is N x 2, [X Y].
+%      If the reference path is 3D, each is N x 3, [X Y Z]: the offsets are
+%      sideways as seen from above, and each point has the height of the
+%      reference path at its station
 %
 % DEPENDENCIES:
 %
@@ -77,6 +79,8 @@ function offset_paths = fcn_Path_fillOffsetPathsAboutPath(reference_path, offset
 % OffsetTraversalsABoutTraversal as template
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Corrected the header: a cell array is returned, always with [X Y] paths
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D reference paths now give 3D paths; the heights were left out before
 
 % TO-DO
 % (none)
@@ -203,7 +207,10 @@ offsets_from_reference = ones(num_points,1)*offsets';
 
 %% Find projection from reference orthogonally
 
-% Find the unit normal vectors at each of the station points
+% Find the unit normal vectors at each of the station points. For a 3D
+% reference path these have a third column: the height of the path in the
+% start points, and 0 in the unit vectors, which are level. So the offset
+% points below get the height of the reference path.
 [unit_normal_vector_start, unit_normal_vector_end] = ...
     fcn_Path_findOrthogonalPathVectorsAtStations(...
     reference_station_points(:,1),reference_path,flag_rounding_type, -1);

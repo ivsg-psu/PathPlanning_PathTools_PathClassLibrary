@@ -1,4 +1,16 @@
 function h = fcn_Path_plotTraversalsYaw(data,varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalsYaw is being deprecated. ' ...
+        'Please use fcn_Path_plotPathsYaw instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW','1');
+end
+
 % fcn_Path_plotTraversalsYaw
 % Plots the Yaw angles of all traversals existing in a data structure
 %
@@ -54,6 +66,8 @@ function h = fcn_Path_plotTraversalsYaw(data,varargin)
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
 
 % TO-DO
 % (none)

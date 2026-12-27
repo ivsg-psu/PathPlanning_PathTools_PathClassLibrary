@@ -7,6 +7,8 @@
 % 2025_07_01 - S. Brennan
 % - removed traversal type to convert function to path type, using
 % OffsetTraversalsABoutTraversal as template
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 and 90002, for 3D reference paths
 
 close all
 
@@ -797,6 +799,34 @@ close all
 % All bug case figures start with the number 9
 
 % close all;
+
+%% BUG case 90001 - a sloped 3D reference path keeps its heights
+% Before the 2026_12_27 fix, the heights were left out. The path climbs 3
+% meters over its first segment, then is level. As seen from above it is a
+% straight line along X, so an offset of 2 only changes Y, to the left
+slopedPath = [0 0 0; 4 0 3; 8 0 3];
+for flag_rounding_type = 1:3
+    offset_paths = fcn_Path_fillOffsetPathsAboutPath(slopedPath, [2; -2], flag_rounding_type, []);
+    assert(isequal(size(offset_paths),[2 1]));
+    assert(max(abs(offset_paths{1} - [0  2 0; 4  2 3; 8  2 3]),[],'all')<1E-10);
+    assert(max(abs(offset_paths{2} - [0 -2 0; 4 -2 3; 8 -2 3]),[],'all')<1E-10);
+end
+
+%% BUG case 90002 - 3D references give the same XY as 2D ones, plus heights
+% The points are at the vertices of the reference path, so XY matches for a
+% level path and for a hilly one
+paths_array = fcn_Path_fillSamplePaths;
+path2D = paths_array{1};
+Npoints = length(path2D(:,1));
+offsets = [2; -1.5];
+offset_paths_2D = fcn_Path_fillOffsetPathsAboutPath(path2D, offsets);
+offset_paths_level = fcn_Path_fillOffsetPathsAboutPath([path2D 7*ones(Npoints,1)], offsets);
+hills = 3*sin((1:Npoints)'/4);
+offset_paths_hilly = fcn_Path_fillOffsetPathsAboutPath([path2D hills], offsets);
+for ith_path = 1:2
+    assert(isequal(offset_paths_level{ith_path},[offset_paths_2D{ith_path} 7*ones(Npoints,1)]));
+    assert(max(abs(offset_paths_hilly{ith_path} - [offset_paths_2D{ith_path} hills]),[],'all')<1E-9);
+end
 
 
 %% Functions follow

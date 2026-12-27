@@ -7,6 +7,8 @@
 %      2021_01_07
 %      -- updated function calls to reflect paths vs traversals
 %      -- minor comment clean-ups
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for 3D paths
 
 close all
 
@@ -218,6 +220,16 @@ assert(max(abs(yaw_angles - [pi/2; pi/2; pi/2; 0]))<1E-12);
 % If the first point is repeated, the first real segment sets the angle
 yaw_angles = fcn_Path_calcYawFromPathSegments([0 0; 0 0; 0 1],-1);
 assert(max(abs(yaw_angles - [pi/2; pi/2]))<1E-12);
+
+%% BUG case 90002 - 3D paths give the heading, as seen from above
+% These stopped at the input check before the 2026_12_27 fix
+figNum = 90002;
+fprintf(1,'Figure %.0f: BUG case: 3D paths give the heading\n',figNum);
+slopedPath = [0 0 0; 4 0 3; 4 4 3; 0 4 10];
+yaw_angles = fcn_Path_calcYawFromPathSegments(slopedPath,figNum);
+assert(max(abs(yaw_angles - [0; pi/2; pi]))<1E-12);
+assert(isequal(yaw_angles, fcn_Path_calcYawFromPathSegments(slopedPath(:,1:2),-1)));
+assert(isequal(yaw_angles, fcn_Path_calcYawFromPathSegments(slopedPath,-1)));
 
 
 

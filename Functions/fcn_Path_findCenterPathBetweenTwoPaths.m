@@ -36,10 +36,10 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 % INPUTS:
 %
 %      first_path: the first path defining one edge of the
-%      boundary.
+%      boundary, as N x 2 [X Y] or N x 3 [X Y Z] points.
 %
 %      second_path: the second path defining the other edge of
-%      the boundary.
+%      the boundary, as N x 2 [X Y] or N x 3 [X Y Z] points.
 %
 %      (OPTIONAL INPUTS)
 %      flag_rounding_type: a flag to indicate which type of projection is
@@ -98,6 +98,12 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 %      points of the second path that correspond to the same stations as
 %      the center_path
 %
+%      If both paths are 3D, all three outputs are Mx3, [X Y Z]. The center
+%      is found as seen from above, so its XY is the same as for the XY of the
+%      two paths. The height of the center_path is the average of the heights
+%      of the two paths, and the resampled paths have the heights of their
+%      own paths. If only one path is 3D, only [X Y] is given.
+%
 %
 % EXAMPLES:
 %
@@ -127,6 +133,8 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 % - Fixed a short path beside a long one, if they have different numbers of
 %   % points: it stopped with an error
 % - Corrected the header: paths are 2D only
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths are accepted, and give 3D outputs
 
 % TO-DO
 % (none)
@@ -182,10 +190,10 @@ if 0==flag_max_speed
         narginchk(2,MAX_NARGIN);
 
         % Check the first_path input
-        fcn_DebugTools_checkInputsToFunctions(first_path, 'path');
+        fcn_DebugTools_checkInputsToFunctions(first_path, 'path2or3D');
 
         % Check the second_path input
-        fcn_DebugTools_checkInputsToFunctions(second_path, 'path');
+        fcn_DebugTools_checkInputsToFunctions(second_path, 'path2or3D');
 
     end
 end
@@ -235,8 +243,16 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% Heights are used only if both paths have them
+if size(first_path,2)~=size(second_path,2)
+    first_path  = first_path(:,1:2);
+    second_path = second_path(:,1:2);
+end
+N_dimensions = size(first_path,2);
+
 %% Check alignment of input paths
-successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(first_path);
+% All directions and distances in this function are as seen from above
+successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(first_path(:,1:2));
 if any(successive_dot_products<0)
     if flag_do_debug
         figure(fig_debug);
@@ -253,7 +269,7 @@ if any(successive_dot_products<0)
     warning('Misaligned vectors found in first_path - this indicates a path that points back toward itself at successive points. This can produce errors in calculation of centerlines.');
 end
 
-successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(second_path);
+successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(second_path(:,1:2));
 if any(successive_dot_products<0)
     if flag_do_debug
         figure(fig_debug);
@@ -282,6 +298,10 @@ flag_project_full_distance = 0;
     fcn_Path_findCenterlineVoteFromPathToPath(...
     second_path,first_path,...
     (flag_rounding_type),(search_radius),(flag_project_full_distance), -1);
+
+% The vectors are level, so only their XY is needed to sort the points
+centerline_points_first_to_second_unit_vectors_orthogonal = centerline_points_first_to_second_unit_vectors_orthogonal(:,1:2);
+centerline_points_second_to_first_unit_vectors_orthogonal = centerline_points_second_to_first_unit_vectors_orthogonal(:,1:2);
 
 %% Check for non-intersecting situations
 if all(isnan(centerline_points_first_to_second),'all') && all(isnan(centerline_points_second_to_first),'all')
@@ -377,7 +397,7 @@ end
 %% Sort all the centerline points to create a center path
 
 % Initialize the center path
-center_path = nan(N_centerPath,2);
+center_path = nan(N_centerPath,N_dimensions);
 current_point_count = 1;
 center_path(current_point_count,:) = next_point;
 previous_distance = inf;
@@ -414,7 +434,7 @@ while any(~isnan(points_to_search))
     vectors_to_search_points =  points_to_search - next_point;
 
     % Do dot products
-    dot_products = sum((next_orthoginal_vector.*vectors_to_search_points),2);
+    dot_products = sum((next_orthoginal_vector.*vectors_to_search_points(:,1:2)),2);
 
     % Check that we don't have any negatives (this is an error)
     if any(dot_products<-1*previous_distance)
@@ -473,13 +493,13 @@ while any(~isnan(points_to_search))
     if ~isempty(firstPath_nextPointIndex)
         next_firstPathPoint  = centerline_points_first_to_second(firstPath_nextPointIndex,:);
     else
-        next_firstPathPoint = nan(1,2);
+        next_firstPathPoint = nan(1,N_dimensions);
     end
 
     if ~isempty(secondPath_nextPointIndex)
         next_secondPathPoint = centerline_points_second_to_first(secondPath_nextPointIndex,:);
     else
-        next_secondPathPoint = nan(1,2);
+        next_secondPathPoint = nan(1,N_dimensions);
     end
 
     % Set the points to search as the next ones on the list
@@ -489,7 +509,7 @@ end
 %% Finally, check direcitonality
 % - are all the vectors aligned with each other?
 if flag_do_debug
-    successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(center_path);
+    successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(center_path(:,1:2));
     if any(successive_dot_products<0)
         indicies = find(successive_dot_products<0);
         plot(center_path(:,1),center_path(:,2),'.-','Color',[0.5 1 0.5],'Markersize',30);
@@ -505,9 +525,9 @@ if flag_do_debug
 end
 
 %% Obtain the projections from the central path back toward 1st and 2nd paths
-% Points that repeat the one just before them are left out
+% Points that repeat the one just before them, as seen from above, are left out
 rounded_center_path = round(center_path,8);
-center_path_no_repeats = rounded_center_path([true; any(diff(rounded_center_path,1,1)~=0,2)],:);
+center_path_no_repeats = rounded_center_path([true; any(diff(rounded_center_path(:,1:2),1,1)~=0,2)],:);
 
 flag_project_full_distance = 1;
 [first_path_resampled,~] = ...
@@ -568,11 +588,11 @@ if flag_do_plots
     if isempty(get(temp_h,'Children'))
         flag_rescale_axis = 1;
     end
-    % Is this 2D or 3D?
-    dimension_of_points = length(first_path(1,:));
+    % The plot is as seen from above, also for 3D paths
+    dimension_of_points = 2;
 
     % Find size of plotting domain
-    allPointsBeingPlotted = [first_path; second_path; center_path; first_path_resampled; second_path_resampled];
+    allPointsBeingPlotted = [first_path(:,1:2); second_path(:,1:2); center_path(:,1:2); first_path_resampled(:,1:2); second_path_resampled(:,1:2)];
     max_plotValues = max(allPointsBeingPlotted);
     min_plotValues = min(allPointsBeingPlotted);
     sizePlot = max(max_plotValues) - min(min_plotValues);
@@ -661,9 +681,11 @@ end % Ends the function
 %% fcn_INTERNAL_moveHalfwayToPath
 function halfway_points = fcn_INTERNAL_moveHalfwayToPath(points_to_move, reference_path, flag_rounding_type)
 % Moves each point halfway toward its own closest place on the reference
-% path, by halving its transverse offset, t, in station coordinates.
-St_points = fcn_Path_convertXY2St(reference_path, points_to_move, flag_rounding_type, -1);
-reference_stations = fcn_Path_calcPathStation(reference_path,-1);
+% path, by halving its transverse offset, t, in station coordinates. This is
+% done as seen from above; the heights of 3D points are added at the end.
+reference_path_XY = reference_path(:,1:2);
+St_points = fcn_Path_convertXY2St(reference_path_XY, points_to_move(:,1:2), flag_rounding_type, -1);
+reference_stations = fcn_Path_calcPathStation(reference_path_XY,-1);
 offsets = St_points(:,2)/2;
 
 % Before the start and after the end of the reference path, the imaginary
@@ -673,7 +695,16 @@ stations = real(St_points(:,1));
 flags_beyond_ends = stations<=0 | stations>=reference_stations(end);
 offsets(flags_beyond_ends) = real(offsets(flags_beyond_ends)) + 1i*imag(St_points(flags_beyond_ends,2));
 
-halfway_points = real(fcn_Path_convertSt2XY(reference_path, [St_points(:,1) offsets], flag_rounding_type, -1));
+halfway_points = real(fcn_Path_convertSt2XY(reference_path_XY, [St_points(:,1) offsets], flag_rounding_type, -1));
+
+% In 3D, the height is the average of the height of the point and the height
+% of the reference path at its closest place
+if size(reference_path,2)==3
+    [unique_stations, unique_indicies] = unique(reference_stations,'stable');
+    stations_on_path = min(max(stations,0),reference_stations(end));
+    reference_heights = interp1(unique_stations, reference_path(unique_indicies,3), stations_on_path, 'linear');
+    halfway_points = [halfway_points, (points_to_move(:,3) + reference_heights)/2];
+end
 end % Ends fcn_INTERNAL_moveHalfwayToPath
 
 %% fcn_INTERNAL_calculateSuccessiveDotProducts
@@ -692,8 +723,8 @@ function [centerline_points,centerline_unit_vectors_orthogonal] = ...
 % Fill in the output points
 centerline_points = path_points;
 
-% Calculate centerline vectors
-vectors_centerline = diff(path_points);
+% Calculate centerline vectors, as seen from above
+vectors_centerline = diff(path_points(:,1:2));
 % Fill in the last vector with the prior segment's vector
 vectors_centerline = [vectors_centerline;vectors_centerline(end,:)];
 magnitude_vectors_centerline = sum(vectors_centerline.^2,2).^0.5;

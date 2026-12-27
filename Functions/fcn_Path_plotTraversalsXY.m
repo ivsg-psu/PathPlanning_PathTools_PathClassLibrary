@@ -1,4 +1,16 @@
 function h = fcn_Path_plotTraversalsXY(traversals,varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalsXY is being deprecated. ' ...
+        'Please use fcn_Path_plotPathsXY instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY','1');
+end
+
 % fcn_Path_plotTraversalsXY
 % Plots the XY positions of all paths existing in a data structure
 %
@@ -52,6 +64,8 @@ function h = fcn_Path_plotTraversalsXY(traversals,varargin)
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
 
 % TO-DO
 % (none)

@@ -7,6 +7,8 @@
 % 2025_07_01 - S. Brennan
 % - Removed traversal types, redid script/function based on
 % plotTraversalXYWithUpperLowerBounds
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for 3D paths
 
 close all
 
@@ -161,6 +163,17 @@ assert(isequal(get(gcf,'Number'),figNum));
 Nfigures = length(findall(groot,'Type','figure'));
 fcn_Path_plotPathXYWithUpperLowerBands([0 0; 1 0],[0 1; 1 1],[0 -1; 1 -1],-1);
 assert(Nfigures==length(findall(groot,'Type','figure')));
+
+%% BUG case 90002 - 3D paths are drawn as seen from above
+figNum = 90002;
+fprintf(1,'Figure %.0f: 3D paths are drawn as seen from above\n',figNum);
+fh = figure(figNum); clf;
+middle_path = [0 0 0; 4 0 3; 8 0 3];
+fcn_Path_plotPathXYWithUpperLowerBands(middle_path, middle_path+[0 1 0], middle_path-[0 1 0], figNum);
+bandPieces = findobj(fh,'Type','patch');
+bandCorners = vertcat(bandPieces.Vertices);
+bandCorners = unique(bandCorners(:,1:2),'rows');
+assert(isequal(bandCorners,[0 -1; 0 1; 4 -1; 4 1; 8 -1; 8 1]));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

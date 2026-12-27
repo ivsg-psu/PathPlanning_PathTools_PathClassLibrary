@@ -71,7 +71,9 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 %
 %      random_paths: a cell array containing the resulting paths
 %      that are randomly generated about the reference_path. Each is N x 2,
-%      [X Y], also if the reference path is 3D: heights are not included
+%      [X Y]. If the reference path is 3D, each is N x 3, [X Y Z]: the
+%      swerving is sideways as seen from above, and each point has the
+%      height of the reference path at its station
 %
 % DEPENDENCIES:
 %
@@ -79,7 +81,8 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 %      fcn_Path_calcSinglePathStandardDeviation
 %      fcn_Path_calcPathStation
 %      fcn_Path_findOrthogonalPathVectorsAtStations
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_plotPathsXY
+%      fcn_Path_spatialLowPassFilter
 %
 % EXAMPLES:
 %
@@ -109,6 +112,9 @@ function random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, vararg
 % - Fixed the hooks at the start and end of the paths, where offsets moved
 %   % points along the reference path instead of sideways
 % - Corrected the header: the paths are about 4 times smoother than it said
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D reference paths now give 3D paths; the heights were left out before
+% - Moved the smoothing into fcn_Path_spatialLowPassFilter, same results
 
 % TO-DO
 % (none)
@@ -283,50 +289,28 @@ offsets_from_reference = std_deviation*randn(num_points,num_paths);
 
 %% Spatially smooth the offsets
 spatial_sampling_frequency = Nstations/maxStation; % Units are samples/meter
-spatial_smoothness_frequency = 1/spatial_smoothness;  % Units are 1/meter
-freq_ratio = spatial_smoothness_frequency/(2*spatial_sampling_frequency);
-if num_points<=6
-    % The filter needs more than 6 points, so the offsets are not smoothed
-elseif freq_ratio>=1
-    fprintf(1,'Spatial smoothness not possible with this reference trajectory,\n');
-    fprintf(1,'which has a Nyquist sampling equivalent to a spatial smoothness \n');
-    fprintf(1,'calculated to be approximately: %.2f meters.\n',1/(2*spatial_sampling_frequency));
-    fprintf(1,'User-requested smoothness was: %.2f meters \n',spatial_smoothness);
-    fprintf(1,'The smoothing of random variations is not possible \n');
-    fprintf(1,'if requested smoothness is lower than Nyquist sampling smoothness.\n');
-    warning('The resulting random paths may be very irregular.');
-else
-    % Design a filter
-    [B,A] = butter(2,freq_ratio);
 
-    % Loop through each trajectory's offset column
+% Start and end the smoothing at the reference path
+raw_offsets = offsets_from_reference;
+raw_offsets(1,:) = 0;
+raw_offsets(end,:) = 0;
+
+% Smooth the offsets, each path's column on its own
+filtered_offsets = fcn_Path_spatialLowPassFilter(raw_offsets, spatial_smoothness, ...
+    SamplesPerMeter=spatial_sampling_frequency, FigNum=-1);
+
+% The filter returns its input unchanged if there are too few points, or if
+% the smoothness is too small for the point spacing. The random offsets are
+% then used as they are, including the first and last ones.
+if ~isequal(filtered_offsets,raw_offsets)
     for ith_path =1:num_paths
-        % Grab the raw offsets
-        raw_offsets = offsets_from_reference(:,ith_path);
-        raw_offsets(1) = 0;
-        raw_offsets(end) = 0;
-
-        % Smooth the offsets
-        filtered_offsets = filtfilt(B,A,raw_offsets);
-
         % Fix the amplitude to match desired standard deviation
-        filt_std = std(filtered_offsets);
+        filt_std = std(filtered_offsets(:,ith_path));
         if filt_std>0 % It is zero if the desired standard deviation is zero
-            filtered_offsets = std_deviation/filt_std * filtered_offsets;
-        end
-
-        % Save results
-        offsets_from_reference(:,ith_path) = filtered_offsets;
-
-        % For debugging:
-        if 1==0
-            figure(33737);
-            clf; hold on;
-            plot(raw_offsets,'r');
-            plot(filtered_offsets,'b');
-            disp('Pause here');
+            filtered_offsets(:,ith_path) = std_deviation/filt_std * filtered_offsets(:,ith_path);
         end
     end
+    offsets_from_reference = filtered_offsets;
 end
 
 
@@ -343,7 +327,9 @@ for ith_path =1:num_paths
     % Set the projection type (see help in function below for details)
     flag_rounding_type = 4; % This averages the projection vectors along segments
 
-    % Find the unit normal vectors at each of the station points
+    % Find the unit normal vectors at each of the station points. For a 3D
+    % reference path these have a third column: the height of the path in
+    % the start points, and 0 in the unit vectors, which are level.
     [unit_normal_vector_start, unit_normal_vector_end] = ...
         fcn_Path_findOrthogonalPathVectorsAtStations(...
         reference_station_points(:,ith_path),reference_path,flag_rounding_type, -1);

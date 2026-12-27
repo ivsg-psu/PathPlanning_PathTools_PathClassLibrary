@@ -18,6 +18,8 @@
 % 2025_07_06 - S. Brennan
 % - Added test to see if station is strictly increasing. Otherwise,
 % interpolation will fail
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for 3D paths
 
 close all;
 
@@ -673,6 +675,17 @@ for flag_rounding_type = 1:4
     [vector_start, vector_end] = fcn_Path_findOrthogonalPathVectorsAtStations((0:0.05:2)',[0 0; 1 0; 0 0],flag_rounding_type,-1);
     lengths = sum((vector_end - vector_start).^2,2).^0.5;
     assert(max(abs(lengths-1))<1E-10);
+end
+
+%% BUG case 90002 - a 3D path gives 3D vectors, level, at the height of the path
+% Before the 2026_12_27 fix, the heights were left out. The path climbs 3 m
+% over 4 m (a 3-4-5 ramp), so station 2.5 is halfway up
+path3D = [0 0 0; 4 0 3; 4 4 3];
+for flag_rounding_type = 1:4
+    [start3D, end3D] = fcn_Path_findOrthogonalPathVectorsAtStations([2.5; 7],path3D,flag_rounding_type,-1);
+    assert(max(abs(start3D - [2 0 1.5; 4 2 3]),[],'all')<1E-10);
+    assert(max(abs(end3D(:,3) - start3D(:,3)))<1E-10);
+    assert(max(abs(end3D - [2 1 1.5; 3 2 3]),[],'all')<1E-10);
 end
 
 
