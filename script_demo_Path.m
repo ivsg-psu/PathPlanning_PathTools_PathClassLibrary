@@ -70,6 +70,8 @@
 %   %   % are fixed
 %   % * plotTraversalsYaw draws markers
 % - plotPathsXY accepts paths with NaN values, and plots them with gaps
+% - The walkthrough in Examples, and the older chapters of the README, now use
+%   % paths instead of traversals
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
@@ -79,9 +81,6 @@
 % - add a function that finds where intersections and lange changes occur
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path
-% 2026_12_27 by Sean Brennan, sbrennan@psu.edu
-% - update the examples (the walkthrough, and the older chapters of the README)
-%    to use paths instead of traversals
 
 
 %% Make sure we are running out of root directory

@@ -48,13 +48,14 @@ This repo supports mathematical operations for paths and trajectories.
             <li><a href="#definition-of-stations">Definition of stations</li>
             <li><a href="#definition-of-path">Definition of path</li>
             <li><a href="#definition-of-paths">Definition of paths</li>
-            <li><a href="#definition-of-traversal">Definition of traversal</li>
-            <li><a href="#definition-of-traversals">Definition of traversals</li>
+            <li><a href="#definition-of-traversal">Definition of traversal (older)</li>
+            <li><a href="#definition-of-traversals">Definition of traversals (older)</li>
           </ul>
-        <li><a href="#path-functions">Path Functions (use these in new code)</a></li>
+        <li><a href="#path-functions">Path Functions</a></li>
           <ul>
             <li><a href="#fcn_path_calcpathstation">fcn_Path_calcPathStation - finds the station of each point of a path.</a></li>
             <li><a href="#fcn_path_plotpathsxy">fcn_Path_plotPathsXY - plots several paths.</a></li>
+            <li><a href="#fcn_path_plotpathsyaw">fcn_Path_plotPathsYaw - plots the yaw of several paths against station.</a></li>
             <li><a href="#fcn_path_snappointtopathviavectors">fcn_Path_snapPointToPathViaVectors - finds the closest place on a path to each of many points.</a></li>
             <li><a href="#fcn_path_findnearestpathpoints">fcn_Path_findNearestPathPoints - finds which point of a path is nearest.</a></li>
             <li><a href="#fcn_path_findsensorhitonwall">fcn_Path_findSensorHitOnWall - finds where a sensor beam hits a set of walls.</a></li>
@@ -67,9 +68,11 @@ This repo supports mathematical operations for paths and trajectories.
             <li><a href="#fcn_path_findpathorthogonalvectors">fcn_Path_findPathOrthogonalVectors - finds the sideways direction at each segment and point.</a></li>
             <li><a href="#fcn_path_findorthogonalpathvectorsatstations">fcn_Path_findOrthogonalPathVectorsAtStations - finds the sideways direction at any station.</a></li>
             <li><a href="#fcn_path_findorthogonalhitfrompathtopath">fcn_Path_findOrthogonalHitFromPathToPath - looks sideways from one path to another.</a></li>
+            <li><a href="#fcn_path_findorthoscatterfrompathtopaths">fcn_Path_findOrthoScatterFromPathToPaths - looks sideways from one path to several others.</a></li>
             <li><a href="#fcn_path_findclosestpointstopath">fcn_Path_findClosestPointsToPath - finds the closest places on several paths to a reference path.</a></li>
             <li><a href="#fcn_path_filloffsetpathsaboutpath">fcn_Path_fillOffsetPathsAboutPath - makes paths at fixed distances beside a path.</a></li>
             <li><a href="#fcn_path_fillrandompathsaboutpath">fcn_Path_fillRandomPathsAboutPath - makes paths that swerve randomly about a path.</a></li>
+            <li><a href="#fcn_path_spatiallowpassfilter">fcn_Path_spatialLowPassFilter - smooths offsets or paths.</a></li>
             <li><a href="#fcn_path_calcsinglepathstandarddeviation">fcn_Path_calcSinglePathStandardDeviation - estimates how much a path varies sideways.</a></li>
             <li><a href="#fcn_path_plotpathxywithupperlowerbands">fcn_Path_plotPathXYWithUpperLowerBands - plots a path with a band between two others.</a></li>
             <li><a href="#fcn_path_plotpathxywithvariancebands">fcn_Path_plotPathXYWithVarianceBands - plots a path with a standard deviation band.</a></li>
@@ -88,52 +91,50 @@ This repo supports mathematical operations for paths and trajectories.
             <li><a href="#fcn_path_fillsamplepaths">fcn_Path_fillSamplePaths - Fills test data and includes a click-to-draw.</li>
             <li><a href="#fcn_path_calcdiffanglesbetweenpathsegments">fcn_Path_calcDiffAnglesBetweenPathSegments - Calculates the change in angles between path segments.</li>
             <li><a href="#fcn_path_calcyawfrompathsegments">fcn_Path_calcYawFromPathSegments - Calculates yaw angle for each path segment.</li>
-            <li><a href="#fcn_path_convertpathtotraversalstructure">fcn_Path_convertPathToTraversalStructure - Converts paths into traversals.</li>
-            <li><a href="#fcn_path_plottraversalsxy">fcn_Path_plotTraversalsXY - Plots the XY value of the traversals.</li>
-            <li><a href="#fcn_path_plottraversalsyaw">fcn_Path_plotTraversalsYaw - Plots the yaw values of the traversals.</li>
+            <li><a href="#more-on-fcn_path_plotpathsxy">More on fcn_Path_plotPathsXY - Plots several paths together.</a></li>
+            <li><a href="#more-on-fcn_path_plotpathsyaw">More on fcn_Path_plotPathsYaw - Plots the yaw values of several paths.</a></li>
           </ul>
         <li><a href="#basic-path-operations">Basic Path Operations</li>
           <ul>
             <li><a href="#fcn_path_findprojectionhitontopath">fcn_Path_findProjectionHitOntoPath - Finds intersection between a sensor and a path.</li>
-            <li><a href="#fcn_path_findintersectionsbetweentraversals">fcn_Path_findIntersectionsBetweenTraversals - Finds where two traversals intersect.</li>
+            <li><a href="#more-on-fcn_path_findintersectionsbetweenpaths">More on fcn_Path_findIntersectionsBetweenPaths - Finds where two paths intersect.</li>
             <li><a href="#fcn_path_snappointontonearestpath">fcn_Path_snapPointOntoNearestPath - snaps a point onto the nearest path segment.</li>
-            <li><a href="#fcn_path_snappointontonearesttraversal">fcn_Path_snapPointOntoNearestTraversal - snaps point to nearest traversal.</li>
           </ul>
         <li><a href="#functions-that-trim-paths">Functions That Trim Paths</li>
           <ul>
-            <li><a href="#fcn_path_findtraversalstationsegment">fcn_Path_findTraversalStationSegment - crops traversal by given station interval.</li>
-            <li><a href="#fcn_path_removepinchpointintraversal">fcn_Path_removePinchPointInTraversal - Eliminates self-crossings in traversals.</li>
+            <li><a href="#more-on-fcn_path_findpathstationsegment">More on fcn_Path_findPathStationSegment - crops a path to a given station interval.</li>
+            <li><a href="#more-on-fcn_path_removepinchpointinpath">More on fcn_Path_removePinchPointInPath - Eliminates self-crossings in paths.</li>
           </ul>
         <li><a href="#functions-that-project-paths">Functions That Project Paths</li>
           <ul>
-            <li><a href="#fcn_path_findorthogonaltraversalvectorsatstations">fcn_Path_findOrthogonalTraversalVectorsAtStations - calculates orthogonal vectors to a traersal at given stations.</li>
-            <li><a href="#fcn_path_findorthogonalhitfromtraversaltotraversal">fcn_Path_findOrthogonalHitFromTraversalToTraversal - finds which traversals are hit at ortho projections from one traversal to another.</li>
-            <li><a href="#fcn_path_findorthoscatterfromtraversaltotraversals">fcn_Path_findOrthoScatterFromTraversalToTraversals - finds closest points on many traversals to a given central traversal. </li>
-            <li><a href="#fcn_path_filloffsettraversalsabouttraversal">fcn_Path_fillOffsetTraversalsAboutTraversal - fills in an array of traversals about a reference traversal at user-defined offset distances.</li>
-            <li><a href="#fcn_path_converttraversalxytosy">fcn_Path_convertTraversalXYtoSy - calculates the SY (e.g ST or "station") coordinates for a given traversal, given a reference traversal and another query traversal.</li>
-            <li><a href="#fcn_path_fillrandomtraversalsabouttraversal">fcn_Path_fillRandomTraversalsAboutTraversal - generates random traversals about a given traversal.</li>
+            <li><a href="#more-on-fcn_path_findorthogonalpathvectorsatstations">More on fcn_Path_findOrthogonalPathVectorsAtStations - calculates orthogonal vectors to a path at given stations.</li>
+            <li><a href="#more-on-fcn_path_findorthogonalhitfrompathtopath">More on fcn_Path_findOrthogonalHitFromPathToPath - finds which paths are hit at ortho projections from one path to another.</li>
+            <li><a href="#more-on-fcn_path_findorthoscatterfrompathtopaths">More on fcn_Path_findOrthoScatterFromPathToPaths - finds closest points on many paths to a given central path. </li>
+            <li><a href="#more-on-fcn_path_filloffsetpathsaboutpath">More on fcn_Path_fillOffsetPathsAboutPath - fills in an array of paths about a reference path at user-defined offset distances.</li>
+            <li><a href="#sideways-distances-against-station">Sideways distances against station - shows paths as seen from a reference path.</a></li>
+            <li><a href="#more-on-fcn_path_fillrandompathsaboutpath">More on fcn_Path_fillRandomPathsAboutPath - generates random paths about a given path.</li>
           </ul>
         <li><a href="#statistical-analysis-of-paths">Statistical Analysis of Paths</li>
           <ul>
-            <li><a href="#fcn_path_plottraversalxywithupperlowerbands">fcn_Path_plotTraversalXYWithUpperLowerBands - plots a central traversal with a band around it defined by an upper and lower traversal. All traversals must have same length.</li>
-            <li><a href="#fcn_path_calcsingletraversalstandarddeviation">fcn_Path_calcSingleTraversalStandardDeviation - estimates the standard deviation in the offsets of a single traversal using variance in path angles and average path segment length.</li>
-            <li><a href="#fcn_path_plottraversalxywithvariancebands">fcn_Path_plotTraversalXYWithVarianceBands - plots a traversal with standard deviation boundaries around it.</li>
+            <li><a href="#more-on-fcn_path_plotpathxywithupperlowerbands">More on fcn_Path_plotPathXYWithUpperLowerBands - plots a central path with a band around it defined by an upper and lower path. All paths must have the same number of points.</li>
+            <li><a href="#more-on-fcn_path_calcsinglepathstandarddeviation">More on fcn_Path_calcSinglePathStandardDeviation - estimates the standard deviation in the offsets of a single path using variance in path angles and average path segment length.</li>
+            <li><a href="#more-on-fcn_path_plotpathxywithvariancebands">More on fcn_Path_plotPathXYWithVarianceBands - plots a path with standard deviation boundaries around it.</li>
           </ul>
         <li><a href="#path-averaging-methods">Path Averaging Methods</li>
           <ul>
-            <li><a href="#fcn_path_findaveragetraversalviastationalignment">fcn_Path_findAverageTraversalViaStationAlignment - estimates an average traversal based on aligning traversals by station.</li>
-            <li><a href="#fcn_path_findaveragetraversalviaclosestpoint">fcn_Path_findAverageTraversalViaClosestPoint - estimates an average traversal based on closest point.</li>
-            <li><a href="#fcn_path_findaveragetraversalviaorthoprojection">fcn_Path_findAverageTraversalViaOrthoProjection - estimates average traversal using orthogonal projection.</li>
-            <li><a href="#fcn_path_findclosestpointstotraversal">fcn_Path_findClosestPointsToTraversal - finds closest points on a set of traversals to reference traversal.</li>
-            <li><a href="#fcn_path_findtraversalwithmostdata">fcn_Path_findTraversalWithMostData - finds the traversal in a traversals array with the most data (most elements in X array).</li>
-            <li><a href="#fcn_path_newtraversalbystationresampling">fcn_Path_newTraversalByStationResampling - redecimates a traversal at given station points.</li>
+            <li><a href="#averaging-by-station">Averaging by station - a simple method, and why it fails.</a></li>
+            <li><a href="#averaging-by-closest-point">Averaging by closest point - another method, and its problems.</a></li>
+            <li><a href="#more-on-fcn_path_findaveragepath">More on fcn_Path_findAveragePath - estimates average path using orthogonal projection.</li>
+            <li><a href="#more-on-fcn_path_findclosestpointstopath">More on fcn_Path_findClosestPointsToPath - finds closest points on a set of paths to reference path.</li>
+            <li><a href="#more-on-fcn_path_findpathwithmostdata">More on fcn_Path_findPathWithMostData - finds the path in a cell array with the most data (most points).</li>
+            <li><a href="#more-on-fcn_path_newpathbystationresampling">More on fcn_Path_newPathByStationResampling - redecimates a path at given station points.</li>
             <li><a href="#fcn_path_cleanpathfromforwardbackwardjogs">fcn_Path_cleanPathFromForwardBackwardJogs - removes back/forth jogs from data.</li>
-            <li><a href="#fcn_path_findcenterlinevotefromtraversaltotraversal">fcn_Path_findCenterlineVoteFromTraversalToTraversal - finds the center projected from one traversal toward another.</li>
+            <li><a href="#more-on-fcn_path_findcenterlinevotefrompathtopath">More on fcn_Path_findCenterlineVoteFromPathToPath - finds the center projected from one path toward another.</li>
             <li><a href="#fcn_path_findcenterpathbetweentwopaths">fcn_Path_findCenterPathBetweenTwoPaths - Given two paths, finds the path that is geometrically inbetween both.</li>
           </ul>
         <li><a href="#3d-and-elevated-paths">3D and Elevated Paths</li>
           <ul>
-            <li><a href="#fcn_path_addelevationtopath">fcn_Path_addElevationToPath - fills in the elevation in a Path's XY data using a reference traversal and interpolation.</li>
+            <li><a href="#fcn_path_addelevationtopath">fcn_Path_addElevationToPath - fills in the elevation in a Path's XY data using a reference path and interpolation.</li>
           </ul>
         <li><a href="#coordinate-conversions-for-paths">Coordinate Conversions for Paths</li>
         <ul>
@@ -248,7 +249,7 @@ The dependencies are listed in the file dependencies.json, and are automatically
 <!-- FUNCTION DEFINITIONS -->
 ## Functions
 
-Note: the functions with "Traversal" in their name are being replaced by functions that take plain paths, and some of them show a deprecation warning when used. New code should use the path version: see [Path Functions](#path-functions), which has a table of the older functions and their replacements. Two averaging functions described below, fcn_Path_findAverageTraversalViaStationAlignment and fcn_Path_findAverageTraversalViaClosestPoint, are kept for their explanation only: they are no longer in the Functions folder.
+Note: the functions with "Traversal" in their name are older. They still work, but each shows a deprecation warning and passes its work to a function that takes plain paths. New code should use the path version: see [Path Functions](#path-functions), which has a table of the older functions and their replacements.
 
 ### Motivation and Definitions
 
@@ -298,37 +299,37 @@ There are several key issues when using station coordinates. The first is that, 
 
 A practical solution, and one used for most vehicle calculations, is to choose a decimation length that is fine enough that the measurements of station distance converge to the desired accuracy, for example 1 meter, 10 cm, or 1 cm depending on the required accuracy. An easy method to approximate the error of a path definition is to take the change in angle of a path segment to another, and multiply by the distance of the path segment. Over the whole path, this can be done as maximum angle times maximum length, or average angle times average length. The statistical function listed below does this calculation.
 
-Even with a well-defined reference path, the length of other paths along the reference path depends very strongly on how much weaving is occurring and where the other paths are relative to curves - this is why, for example, in track and field races, runners are not started at the same starting line if there are races that have curves. The same issue arises when vehicles are driving along a reference path. For example, in comparing similar paths plotted at same station points - in this case every 40 meters - each path's station may be very distant from its neighbors. The following MATLAB code illustrates this issue (Example 2 in the main script). Most of the challenges with vehicle guidance require paths, but unless a clear reference path is used, the station distance on one side of the road or even between adjacent lanes may be very different. This illustrates a need a COMMON station for the road or lane.
+Even with a well-defined reference path, the length of other paths along the reference path depends very strongly on how much weaving is occurring and where the other paths are relative to curves - this is why, for example, in track and field races, runners are not started at the same starting line if there are races that have curves. The same issue arises when vehicles are driving along a reference path. For example, in comparing similar paths plotted at same station points - in this case every 40 meters - each path's station may be very distant from its neighbors. The following MATLAB code illustrates this issue. Most of the challenges with vehicle guidance require paths, but unless a clear reference path is used, the station distance on one side of the road or even between adjacent lanes may be very different. This illustrates a need a COMMON station for the road or lane.
 
 ```MATLAB
-%% Example 2: Show station discrepancies
+%% Show station discrepancies
 % Plot station markers
- 
+paths = fcn_Path_fillSamplePaths;
+
 fig_num = 2;
- 
+
 figure(fig_num);
 clf;
 hold on;
 grid on;
 grid minor;
- 
+
 Station_step = 40;
- 
-fcn_Path_plotTraversalsXY(data,fig_num);
+
+fcn_Path_plotPathsXY(paths,fig_num);
+hold on;
 xlabel('X [m]');
 ylabel('Y [m]');
- 
-for i_traveral = 1:length(paths)
-    traversal_stations = data.traversal{i_traveral}.Station;
-    for i_station = Station_step:Station_step:traversal_stations(end)
-        index = find(traversal_stations >= i_station,1);
-        plot(data.traversal{i_traveral}.X(index),...
-            data.traversal{i_traveral}.Y(index),...
+
+for i_path = 1:length(paths)
+    this_path = paths{i_path};
+    path_stations = fcn_Path_calcPathStation(this_path);
+    for i_station = Station_step:Station_step:path_stations(end)
+        index = find(path_stations >= i_station,1);
+        plot(this_path(index,1),this_path(index,2),...
             'k.','Markersize',15);
-        text(data.traversal{i_traveral}.X(index),...
-            data.traversal{i_traveral}.Y(index),...
-            sprintf('Station: %.2f',...
-            data.traversal{i_traveral}.Station(index)));
+        text(this_path(index,1),this_path(index,2),...
+            sprintf('Station: %.2f',path_stations(index)));
     end
 end
 
@@ -400,7 +401,7 @@ A path type must have at least 2 rows so that a single 'path segment' can be def
 
 Some operations require at least 2 segments, and we refer to these variable types as 'paths'. The use of plural is to denote a type of variable that has multiple segments. An example operation that requires multiple segments is when we need to calculate the angles between segments.
 
-We rarely use multiple paths as we have another variable type, traversals, discussed next that more clearly contains paths and properties of paths that are often used.
+Several separate paths, such as many drives along the same road, are kept in a cell array: paths{1} is the first path, paths{2} the second, and so on. The functions that work on many paths at the same time (plotting, averaging, etc.) take such a cell array.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -408,7 +409,7 @@ We rarely use multiple paths as we have another variable type, traversals, discu
 
 #### Definition of Traversal
 
-Sometimes we want more information about a path than just XY, so we define something called a 'traversal'. It includes subfields that are routinely used, particularly the Station and Yaw. The codes below convert from Path to Traversals often, so a function exists that will fill in a Traversal given a Path.
+**This is an older data type, which new code does not need.** It is explained here because older code uses it. A 'traversal' holds a path together with values that are routinely used, particularly the Station and Yaw. For a plain path, these come from fcn_Path_calcPathStation and fcn_Path_calcYawFromPathSegments. A function exists that will fill in a Traversal given a Path:
 
 ```MATLAB
 function traversal = fcn_Path_convertPathToTraversalStructure(path,varargin)
@@ -452,7 +453,7 @@ function traversal = fcn_Path_convertPathToTraversalStructure(path,varargin)
 
 #### Definition of Traversals
 
-The last major type commonly used is 'traversals' which are collections of traversal variables within an array, e.g. many paths that are operated upon in code together. An example would be:
+This is also an older data type: 'traversals' are collections of traversal variables within an array. New code uses a cell array of paths instead. An example would be:
 
 ```MATLAB
 Many_traversals.traversal{1} = some_traversal;
@@ -460,7 +461,7 @@ Many_ traversals.traversal{2} = some_other_traversal;
 
 ```
 
-So, the variable 'Many_ traversals' is a 'traversals' type and contains an array of different traversals together. This variable allows us to create functions that operate on many traversals at the same time (such as plotting, averaging, variance calculations, etc.)
+So, the variable 'Many_traversals' is a 'traversals' type and contains an array of different traversals together.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -468,7 +469,7 @@ So, the variable 'Many_ traversals' is a 'traversals' type and contains an array
 
 ### Path Functions
 
-These functions take plain paths: N x 2 lists of [X Y] points, or N x 3 lists of [X Y Z] points. **Use them in new code.** The sections after this one describe the older "traversal" functions, and explain in more depth the methods that both kinds share.
+These functions take plain paths: N x 2 lists of [X Y] points, or N x 3 lists of [X Y Z] points. The sections after this one explain in more depth the methods behind many of them.
 
 Every example below can be copied into MATLAB and run by itself, after script_demo_Path has set up the MATLAB path once. In all of these functions:
 
@@ -1276,7 +1277,7 @@ fcn_Path_demoPanels, fcn_Path_demoMenu and fcn_Path_demoIcon show the demos and 
 
 #### fcn_Path_fillSamplePaths
 
-The function fcn_Path_fillSamplePaths fills test data and includes a click-to-draw. The codes often require testing and creating paths, and this function is for dummy 'starter' paths to create sample test cases. It fills in (currently) four different paths in an array - three along the same route, shown below, and a much smaller fourth one - which is easily converted into a 'traversals' type.
+The function fcn_Path_fillSamplePaths fills test data and includes a click-to-draw. The codes often require testing and creating paths, and this function is for dummy 'starter' paths to create sample test cases. It fills in (currently) four different paths in an array - three along the same route, shown below, and a much smaller fourth one.
 
 Note: a click-to-draw functionality also exists by setting a flag within the function itself. This allows interactive creation of paths in this function! An example call:
 
@@ -1293,10 +1294,10 @@ paths = fcn_Path_fillSamplePaths;
 
 Why do we use this example shown above? It has some challenging features that often break codes:
 
-1. Each traversal has a VERY different number of points and station distances
-2. The traversals cross each other repeatedly
+1. Each path has a VERY different number of points and station distances
+2. The paths cross each other repeatedly
 3. They have different start/stop XY locations
-4. Each traversal loops back on itself, which breaks Euclidean distance-based queries
+4. Each path loops back on itself, which breaks Euclidean distance-based queries
 
 Note that this code has, within it, the function, fcn_Path_fillPathViaUserInputs. This allows the user to click in a figure to define test paths. This is a function for the user to click on the figure to generate XY path. Points are collected and plotted until the user double clicks.
 
@@ -1315,7 +1316,7 @@ Note that this code has, within it, the function, fcn_Path_fillPathViaUserInputs
 The function fcn_Path_calcDiffAnglesBetweenPathSegments calculates the change in angles between path segments. Specifically, it alculates the change in angles between path segments. It uses dot products and cross products to find the relative change in a path's angle. This avoids the use of arctan which does not work when segments are pointing toward -180 degrees.
 
 ```MATLAB
-% Pick first path as reference_traversal structure
+% Pick the first path
 paths_array = fcn_Path_fillSamplePaths;
 paths_to_check = paths_array{1};
 fig_num = 11111; 
@@ -1335,6 +1336,8 @@ The function fcn_Path_calcYawFromPathSegments calculates yaw angle for each path
 %% Show how to calculate the yaw angles along a path, fcn_Path_calcYawFromPathSegments
  
 % Basic call with one path
+paths_array = fcn_Path_fillSamplePaths;
+path_to_check = paths_array{1};
 fig_num = 22222;
 yaw_angles = fcn_Path_calcYawFromPathSegments(path_to_check,fig_num); %#ok<*NASGU>
 
@@ -1344,37 +1347,22 @@ yaw_angles = fcn_Path_calcYawFromPathSegments(path_to_check,fig_num); %#ok<*NASG
 
 ***
 
-#### fcn_Path_convertPathToTraversalStructure
+#### More on fcn_Path_plotPathsXY
 
-The function fcn_Path_convertPathToTraversalStructure converts paths into traversals. The traversal structure type is created because the row length of each traversal is different, and so we cannot save corresponding groups of paths as arrays (not easily, at least). So, we use structure types to save traversals to allow different lengths. Specificall, a traversal is a cell array of structures. For example, to plot many paths against each other, many paths are converted into a traversals type:
+Paths usually have different numbers of points, so several paths cannot be saved in one array (not easily, at least). A cell array allows different lengths. For example, to plot many paths against each other:
 
 ```MATLAB
-% script_test_fcn_Path_plotTraversalsXY.m
-% Tests fcn_Path_plotTraversalsXY
-close all
-clc
- 
- 
 % Fill in some dummy data
 paths = fcn_Path_fillSamplePaths;
- 
- 
-% Convert paths into traversals
-for i_traveral = 1:length(paths)
-    traversal = fcn_Path_convertPathToTraversalStructure(paths{i_traveral});
-    data.traversal{i_traveral} = traversal;
-end
- 
- 
-%% Call the plot command to show how it works. 
-figure(11);
-fcn_Path_plotTraversalsXY(data);
+
+% Call the plot command to show how it works
+fcn_Path_plotPathsXY(paths,11);
 
 ```
 
 <pre align="center">
-  <img src=".\Images\convertPathToTraversalStructure.jpg" alt="convertPathToTraversalStructure picture" width="400" height="300">
-  <figcaption>The function convertPathToTraversalStructure creates a traversal structure type given a path input.</figcaption>
+  <img src=".\Images\convertPathToTraversalStructure.jpg" alt="several paths in one plot" width="400" height="300">
+  <figcaption>The function fcn_Path_plotPathsXY plots several paths together.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -1382,53 +1370,26 @@ fcn_Path_plotTraversalsXY(data);
 
 ***
 
-#### fcn_Path_plotTraversalsXY
+#### More on fcn_Path_plotPathsYaw
 
-The function fcn_Path_plotTraversalsXY plots the XY value of a traversals type. An example usage of the function is shown in the function above.
-
-<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
-
-***
-
-#### fcn_Path_plotTraversalsYaw
-
-The function fcn_Path_plotTraversalsYaw plots the yaw values of the traversals, as we often want to plot the yaw within traversal arrays.
+The function fcn_Path_plotPathsYaw plots the yaw values of several paths against their stations, as we often want to compare the headings of paths.
 
 ```MATLAB
-% script_test_fcn_Path_plotTraversalsYaw.m
-% tests fcn_Path_plotTraversalsYaw
- 
-clc
-close all
- 
 % Fill in some dummy data
 paths = fcn_Path_fillSamplePaths;
- 
- 
-% Convert paths into traversals
-for i_traveral = 1:length(paths)
-    traversal = fcn_Path_convertPathToTraversalStructure(paths{i_traveral});
-    data.traversal{i_traveral} = traversal;
-end
- 
- 
-%% Call the plot command to show how it works. First, put it into our figure
-% to show that it will auto-label the axes and create a new figure (NOT
-% figure 11 here) to plot the data.
-figure(11);
-fcn_Path_plotTraversalsYaw(data);
- 
- 
-%% Next, specify the figure number to show that it will NOT auto-label the
-% axes if figure is already given and it puts the plots into this figure.
+
+% Without a figure number, the function creates a new figure
+fcn_Path_plotPathsYaw(paths);
+
+% With a figure number, it puts the plots into this figure
 fig_num = 12;
-fcn_Path_plotTraversalsYaw(data,fig_num);
+fcn_Path_plotPathsYaw(paths,fig_num);
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalsYaw.jpg" alt="fcn_Path_plotTraversalsYaw picture" width="400" height="300">
-  <figcaption>The function fcn_Path_plotTraversalsYaw plots the yaw angle of a traversals type.</figcaption>
+  <img src=".\Images\fcn_Path_plotTraversalsYaw.jpg" alt="fcn_Path_plotPathsYaw picture" width="400" height="300">
+  <figcaption>The yaw angles of several paths. (Newer plots have a round marker at each angle.)</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -1631,7 +1592,8 @@ flag_search_type = 0;
     fcn_Path_findProjectionHitOntoPath(...
     path,sensor_vector_start,sensor_vector_end,...
     flag_search_type,fig_debugging);
-print_results(distance,location);
+fprintf(1,'Distance   Location X   Location Y \n');
+fprintf(1,'%.3f      %.3f    %.3f\n',[distance location]');
 ```
 
 <pre align="center">
@@ -1654,7 +1616,8 @@ flag_search_type = 0;
     fcn_Path_findProjectionHitOntoPath(...
     path,sensor_vector_start,sensor_vector_end,...
     flag_search_type,fig_debugging);
-print_results(distance,location);
+fprintf(1,'Distance   Location X   Location Y \n');
+fprintf(1,'%.3f      %.3f    %.3f\n',[distance location]');
 ```
 
 <pre align="center">
@@ -1676,7 +1639,8 @@ flag_search_type = 0;
 [distance,location] = fcn_Path_findProjectionHitOntoPath(...
     path,sensor_vector_start,sensor_vector_end,...
     flag_search_type,fig_debugging);
-print_results(distance,location);
+fprintf(1,'Distance   Location X   Location Y \n');
+fprintf(1,'%.3f      %.3f    %.3f\n',[distance location]');
 
 ```
 
@@ -1708,7 +1672,8 @@ flag_search_type = 0;
     fcn_Path_findProjectionHitOntoPath(...
     path,sensor_vector_start,sensor_vector_end,...
     flag_search_type,fig_debugging);
-print_results(distance,location);
+fprintf(1,'Distance   Location X   Location Y \n');
+fprintf(1,'%.3f      %.3f    %.3f\n',[distance location]');
  
 fprintf(1,'Multiple intersections reporting all results: \n');
 path = [0 10; 10 10; 0 6; 10 6; 0 2];
@@ -1720,7 +1685,8 @@ flag_search_type = 2;
     fcn_Path_findProjectionHitOntoPath(...
     path,sensor_vector_start,sensor_vector_end,...
     flag_search_type,fig_debugging);
-print_results(distance,location);
+fprintf(1,'Distance   Location X   Location Y \n');
+fprintf(1,'%.3f      %.3f    %.3f\n',[distance location]');
 ```
 
 Which generates the following console result:
@@ -1759,13 +1725,13 @@ flag_search_type = 2;
     fcn_Path_findProjectionHitOntoPath(...
     path,sensor_vector_start,sensor_vector_end,...
     flag_search_type,fig_debugging);
-print_more_results(distance,location,path_segments);
+fprintf(1,'Distance     Location X      Location Y      PathSegment \n');
+fprintf(1,'%.3f        %.3f              %.3f          %.0f\n',[distance location path_segments]');
 ```
 
 which produces the following console result:
 
 ``` c
-GIVES:
 Super overlapping colinear BACKWARDS result: 
 Distance     Location X      Location Y      PathSegment 
 5.000        10.000              10.000          1
@@ -1788,17 +1754,17 @@ And the following figure
 
 ***
 
-#### fcn_Path_findIntersectionsBetweenTraversals
+#### More on fcn_Path_findIntersectionsBetweenPaths
 
-The function fcn_Path_findIntersectionsBetweenTraversals finds where two traversals intersect. It is a traversal-type implementation of the prior function: fcn_Path_findProjectionHitOntoPath.
+The function fcn_Path_findIntersectionsBetweenPaths finds where two paths intersect. It applies the prior function, fcn_Path_findProjectionHitOntoPath, to each segment of the first path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findIntersectionsBetweenTraversals.jpg" alt="fcn_Path_findIntersectionsBetweenTraversals picture" width="800" height="300">
-  <figcaption>The function fcn_Path_findIntersectionsBetweenTraversals finds where two traversals intersect.</figcaption>
+  <img src=".\Images\fcn_Path_findIntersectionsBetweenTraversals.jpg" alt="fcn_Path_findIntersectionsBetweenPaths picture" width="800" height="300">
+  <figcaption>The function fcn_Path_findIntersectionsBetweenPaths finds where two paths intersect.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-See script_test_fcn_Path_findIntersectionsBetweenTraversals for this demo.
+See script_test_fcn_Path_findIntersectionsBetweenPaths for this demo.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
@@ -1921,75 +1887,36 @@ And the following figure:
 
 ***
 
-#### fcn_Path_snapPointOntoNearestTraversal
-
-The function fcn_Path_snapPointOntoNearestTraversal snaps point to nearest traversal. It is basically a function that calls fcn_Path_snapPointOntoNearestPath with traversal information converted to path format.
-
-<a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
-
-***
-
 ### Functions that Trim Paths
 
-#### fcn_Path_findTraversalStationSegment
+#### More on fcn_Path_findPathStationSegment
 
-The function fcn_Path_findTraversalStationSegment crops traversal by given station interval. It was written because, when snapping points onto paths or traversals, if we include too much of a path, particularly one turned back toward itself, we can get incorrect snap points.
+The function fcn_Path_findPathStationSegment crops a path to a given station interval. It was written because, when snapping points onto paths, if we include too much of a path, particularly one turned back toward itself, we can get incorrect snap points.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalStationSegment_IncorrectSnapPoints.jpg" alt="fcn_Path_findTraversalStationSegment_IncorrectSnapPoints" width="400" height="250">
+  <img src=".\Images\fcn_Path_findTraversalStationSegment_IncorrectSnapPoints.jpg" alt="fcn_Path_findPathStationSegment_IncorrectSnapPoints" width="400" height="250">
   <figcaption>If too much of a path is included, a point can snap to the wrong part of it.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-However, if we limit the traversal area being studied to only a region of interest, we may snap to the correct point.
+However, if we limit the path area being studied to only a region of interest, we may snap to the correct point.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalStationSegment_CorrectSnapPoints.jpg" alt="fcn_Path_findTraversalStationSegment_CorrectSnapPoints" width="400" height="250">
+  <img src=".\Images\fcn_Path_findTraversalStationSegment_CorrectSnapPoints.jpg" alt="fcn_Path_findPathStationSegment_CorrectSnapPoints" width="400" height="250">
   <figcaption>If only the region of interest is included, the point snaps to the correct part.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-The function fcn_Path_findTraversalStationSegment takes in the s-coordinates of the start and end area of interest, and returns the portion of the path that includes these station coordinates. As well, it can set a flag if the query coordinates are outside the path either on the start side or end side of the given traversal. Here's the setup code:
+The function fcn_Path_findPathStationSegment takes in the s-coordinates of the start and end area of interest, and returns the portion of the path that includes these station coordinates. As well, it can set a flag if the query coordinates are outside the path either on the start side or end side of the given path. Here's the setup code:
 
 ```Matlab
-% script_test_fcn_Path_findTraversalStationSegment.m
-% This is a script to exercise the function: 
-% fcn_Path_findTraversalStationSegment.m
-% This function was written on 2020_11_16 by S. Brennan
-% Questions or comments? sbrennan@psu.edu 
- 
-%      [traversal_trimmed,flag_outside_start, flag_outside_end] = ...
-%      fcn_Path_findTraversalStationSegment(...
-%      long_traversal, s_coord_start,s_coord_end, 
-%      (fig_num))
- 
-% Revision history:
-%     2021_01_09
-%     -- updated name and types to take traversal inputs
-%     -- added input checking
-%     -- added flag_do_plots    
- 
-close all;
-clear data;
- 
 % Fill in sample paths (as a starter)
 paths_array = fcn_Path_fillSamplePaths;
- 
-% Convert paths to traversal structures
-for i_Path = 1:1  % length(paths)
-    traversal = fcn_Path_convertPathToTraversalStructure(...
-        paths_array{i_Path});
-    data.traversal{i_Path} = traversal;
-end
- 
-% Plot the results?
-if 1==1
-    fig_num = 12;
-    fcn_Path_plotTraversalsYaw(data,fig_num);
- 
-    fig_num = 13;
-    fcn_Path_plotTraversalsXY(data,fig_num);
-end
+path = paths_array{1};
+
+% Plot it
+fcn_Path_plotPathsYaw({path},12);
+fcn_Path_plotPathsXY({path},13);
 ```
 
 And here's the function call:
@@ -1999,9 +1926,9 @@ And here's the function call:
 s_coord_start = 10;
 s_coord_end   = 100;
 fignum = 111;
-[traversal_segment1,flag_outside_start, flag_outside_end] = ...
-    fcn_Path_findTraversalStationSegment(...
-    traversal, s_coord_start,s_coord_end, fignum);
+[path_segment1,flag_outside_start, flag_outside_end] = ...
+    fcn_Path_findPathStationSegment(...
+    path, s_coord_start,s_coord_end, fignum);
 fprintf(1,...
     'Figure: %d, flag_outside_start is: %d, flag_outside_end is: %d \n',...
     fignum, flag_outside_start,flag_outside_end);
@@ -2009,21 +1936,21 @@ title('Normal query - Test case #1');
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex1.jpg" alt="fcn_Path_findTraversalStationSegment Example 1" width="400" height="300">
-  <figcaption>The function fcn_Path_findTraversalStationSegment returns the portion of the path containing the given start and end station coordinates.</figcaption>
+  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex1.jpg" alt="fcn_Path_findPathStationSegment Example 1" width="400" height="300">
+  <figcaption>The function fcn_Path_findPathStationSegment returns the portion of the path containing the given start and end station coordinates.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-The function is robust to degenerate queries. If a degenerate query is given where there is only a single station, then it automatically finds the segment of the traversal portion containing that station.
+The function is robust to degenerate queries. If a degenerate query is given where there is only a single station, then it automatically finds the segment of the path portion containing that station.
 
 ```Matlab
 %% BASIC example 4 - degenerate within
 s_coord_start = 70;
 s_coord_end   = 70;
 fignum = 444;
-[traversal_segment4,flag_outside_start, flag_outside_end] = ...
-    fcn_Path_findTraversalStationSegment(...
-    traversal, s_coord_start,s_coord_end, fignum);
+[path_segment4,flag_outside_start, flag_outside_end] = ...
+    fcn_Path_findPathStationSegment(...
+    path, s_coord_start,s_coord_end, fignum);
 fprintf(1,...
     'Figure: %d, flag_outside_start is: %d, flag_outside_end is: %d \n',...
     fignum, flag_outside_start,flag_outside_end);
@@ -2032,79 +1959,79 @@ title('Query with exact same point');
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex4.jpg" alt="fcn_Path_findTraversalStationSegment Example 4" width="400" height="300">
-  <figcaption>If given a single station, the function fcn_Path_findTraversalStationSegment returns the path segment containing those station coordinates.</figcaption>
+  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex4.jpg" alt="fcn_Path_findPathStationSegment Example 4" width="400" height="300">
+  <figcaption>If given a single station, the function fcn_Path_findPathStationSegment returns the path segment containing those station coordinates.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-And if the ENTIRE traversal is within the station limits, it simply returns the entire traversal back:
+And if the ENTIRE path is within the station limits, it simply returns the entire path back:
 
 ```Matlab
-%% BASIC example 5 - entire traversal within
+%% BASIC example 5 - entire path within
 s_coord_start = -5;
 s_coord_end   = 7000;
 fignum = 555;
-[traversal_segment5,flag_outside_start, flag_outside_end] = ...
-    fcn_Path_findTraversalStationSegment(...
-    traversal, s_coord_start,s_coord_end, fignum);
+[path_segment5,flag_outside_start, flag_outside_end] = ...
+    fcn_Path_findPathStationSegment(...
+    path, s_coord_start,s_coord_end, fignum);
 fprintf(1,...
     'Figure: %d, flag_outside_start is: %d, flag_outside_end is: %d \n',...
     fignum, flag_outside_start,flag_outside_end);
-title('Query where entire traversal within start and end of s-limits');
+title('Query where entire path within start and end of s-limits');
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex5.jpg" alt="fcn_Path_findTraversalStationSegment Example 5" width="400" height="300">
-  <figcaption>If given a station range beyond that of the entire traversal, then the entire traversal is returned.</figcaption>
+  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex5.jpg" alt="fcn_Path_findPathStationSegment Example 5" width="400" height="300">
+  <figcaption>If given a station range beyond that of the entire path, then the entire path is returned.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-If the station end query is past the end of the traversal, but start is within, it returns only the cut-out portion:
+If the station end query is past the end of the path, but start is within, it returns only the cut-out portion:
 
 ```Matlab
-%% BASIC example 6 - end of traversal out
+%% BASIC example 6 - end of path out
 s_coord_start = 200;
 s_coord_end   = 7000;
 fignum = 666;
-[traversal_segment6,flag_outside_start, flag_outside_end] = ...
-    fcn_Path_findTraversalStationSegment(...
-    traversal, s_coord_start,s_coord_end, fignum);
+[path_segment6,flag_outside_start, flag_outside_end] = ...
+    fcn_Path_findPathStationSegment(...
+    path, s_coord_start,s_coord_end, fignum);
 fprintf(1,...
     'Figure: %d, flag_outside_start is: %d, flag_outside_end is: %d \n',...
     fignum, flag_outside_start,flag_outside_end);
-title('Query where end point outside of s-limits of traversal');
+title('Query where end point outside of s-limits of path');
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex6.jpg" alt="fcn_Path_findTraversalStationSegment Example 6" width="400" height="300">
-  <figcaption>If the station end query is past the end of the traversal, but start is within, it returns only the cut-out portion:
+  <img src=".\Images\fcn_Path_findTraversalStationSegment_Ex6.jpg" alt="fcn_Path_findPathStationSegment Example 6" width="400" height="300">
+  <figcaption>If the station end query is past the end of the path, but start is within, it returns only the cut-out portion:
 .</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-Similarly, if the station start query is before the start of the traversal, but end is within, it returns only the cut-out portion; this is not shown but is the 7th basic example in the test script. If both the start and end of query are BEFORE the start, then it returns only the first segment; this is the 9th basic example. And similarly, if both the start and end of query are AFTER the end, then it returns only the last segment; this is the 10th basic example. This function will still give the correct result even if the start and end points are out of order, but will generate a warning as it auto-corrects this issue.
+Similarly, if the station start query is before the start of the path, but end is within, it returns only the cut-out portion; this is not shown but is the 7th basic example in the test script. If both the start and end of query are BEFORE the start, then it returns only the first segment; this is the 9th basic example. And similarly, if both the start and end of query are AFTER the end, then it returns only the last segment; this is the 10th basic example. This function will still give the correct result even if the start and end points are out of order, but will generate a warning as it auto-corrects this issue.
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
 ***
 
-#### fcn_Path_removePinchPointInTraversal
+#### More on fcn_Path_removePinchPointInPath
 
-The function fcn_Path_removePinchPointInTraversal eliminates self-crossings in traversals.  Pinch points are where a path crosses back onto itself, creating a loop. The path without a pinch point is the minimum traversal moving only along the original path traveling from start to end. This traversal will avoid any loop or self-crossing area. The resulting path is one without "pinch points".
+The function fcn_Path_removePinchPointInPath eliminates self-crossings in paths.  Pinch points are where a path crosses back onto itself, creating a loop. The path without a pinch point is the shortest way from start to end that stays on the original path. It avoids any loop or self-crossing area. The resulting path is one without "pinch points".
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_removePinchPointInTraversal_illustration.jpg" alt="fcn_Path_removePinchPointInTraversal illustration" width="400" height="300">
-  <figcaption>The function fcn_Path_removePinchPointInTraversal eliminates self-crossings in traversals.</figcaption>
+  <img src=".\Images\fcn_Path_removePinchPointInTraversal_illustration.jpg" alt="fcn_Path_removePinchPointInPath illustration" width="400" height="300">
+  <figcaption>The function fcn_Path_removePinchPointInPath eliminates self-crossings in paths.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 This function is particularly useful to correct offset paths, which twist back onto themselves when created by an offset projection process. This function is also very useful to clean up weird polytopes that are self-crossing when traversing around an edge.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_removePinchPointInTraversal_pathOffsetRepair.jpg" alt="fcn_Path_removePinchPointInTraversal illustration" width="800" height="300">
-  <figcaption>The function fcn_Path_removePinchPointInTraversal is particularly useful to correct offset paths, which twist back onto themselves .</figcaption>
+  <img src=".\Images\fcn_Path_removePinchPointInTraversal_pathOffsetRepair.jpg" alt="fcn_Path_removePinchPointInPath illustration" width="800" height="300">
+  <figcaption>The function fcn_Path_removePinchPointInPath is particularly useful to correct offset paths, which twist back onto themselves.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2114,38 +2041,38 @@ This function is particularly useful to correct offset paths, which twist back o
 
 ### Functions That Project Paths
 
-#### fcn_Path_findOrthogonalTraversalVectorsAtStations
+#### More on fcn_Path_findOrthogonalPathVectorsAtStations
 
-The function fcn_Path_findOrthogonalTraversalVectorsAtStations calculates orthogonal vectors to a traersal at given stations. A common operation is to seek vectors that are ortho-normal to a path at given station points. This is used in calculating nearby paths, in projecting paths sideways, and similar operations. This function does this calculation of orthogonal vectors.
+The function fcn_Path_findOrthogonalPathVectorsAtStations calculates orthogonal vectors to a path at given stations. A common operation is to seek vectors that are ortho-normal to a path at given station points. This is used in calculating nearby paths, in projecting paths sideways, and similar operations. This function does this calculation of orthogonal vectors.
 
 ```Matlab
 function [unit_normal_vector_start, unit_normal_vector_end] = ...
-    fcn_Path_findOrthogonalTraversalVectorsAtStations(station_queries,central_traversal, varargin)
+    fcn_Path_findOrthogonalPathVectorsAtStations(station_queries,central_path, varargin)
  
-% fcn_Path_findOrthogonalTraversalVectorsAtStations
-% Given a central traversal and a set of stations along that traversal,
-% finds the unit normal vector on the central traveral at each station
+% fcn_Path_findOrthogonalPathVectorsAtStations
+% Given a central path and a set of stations along that path,
+% finds the unit normal vector on the central path at each station
 % point.
 % 
 % FORMAT: 
 %
 %      [unit_normal_vector_start, unit_normal_vector_end] = ...
-%        fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-%        station_queries,central_traversal,...
+%        fcn_Path_findOrthogonalPathVectorsAtStations(...
+%        station_queries,central_path,...
 %        (flag_rounding_type),(fig_num));
 %
 % INPUTS:
 %
 %      station_queries: an N x 1 vector containing the station on the
-%      central traversal where the projections should take place
+%      central path where the projections should take place
 %
-%      central_traversal: a traversal structure that specifies the path
-%      where projections to other paths are taking place.
+%      central_path: a N x 2 or N x 3 set of coordinates representing the
+%      [X Y] or [X Y Z] coordinates, in sequence, of a path
 %
 %      (OPTIONAL INPUTS)
 %      flag_rounding_type: a flag to indicate which type of projection is
 %      used, especially when stations are located at the end-points of
-%      segments within the nearby_traversal. When stations are at the
+%      segments within the nearby_path. When stations are at the
 %      end-points of segments, the normal vector is undefined as it depends
 %      on whether to use the prior or subsequent segment, or some
 %      combination of these.
@@ -2193,22 +2120,22 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %
 % EXAMPLES:
 %      
-% See the script: script_test_fcn_Path_findOrthogonalTraversalVectorsAtStations
+% See the script: script_test_fcn_Path_findOrthogonalPathVectorsAtStations
 % for a full test suite.
 %
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalTraversalVectorsAtStations_illustration.jpg" alt="fcn_Path_findOrthogonalTraversalVectorsAtStations picture" width="400" height="300">
-  <figcaption>The function fcn_Path_findOrthogonalTraversalVectorsAtStations calculates "normal"" vectors to a traversal at given stations.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalTraversalVectorsAtStations_illustration.jpg" alt="fcn_Path_findOrthogonalPathVectorsAtStations picture" width="400" height="300">
+  <figcaption>The function fcn_Path_findOrthogonalPathVectorsAtStations calculates "normal"" vectors to a path at given stations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 Here are some examples:
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalTraversalVectorsAtStations_Ex1.jpg" alt="fcn_Path_findOrthogonalTraversalVectorsAtStations example 1" width="800" height="300">
-  <figcaption>Examples of the function fcn_Path_findOrthogonalTraversalVectorsAtStations.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalTraversalVectorsAtStations_Ex1.jpg" alt="fcn_Path_findOrthogonalPathVectorsAtStations example 1" width="800" height="300">
+  <figcaption>Examples of the function fcn_Path_findOrthogonalPathVectorsAtStations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2224,8 +2151,8 @@ Here are 4 options:
 The code allows all four to be selected via a flag option, and the differences between each of these options is illustrated below:
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalTraversalVectorsAtStations_Ex2.jpg" alt="fcn_Path_findOrthogonalTraversalVectorsAtStations example 1" width="900" height="200">
-  <figcaption>Examples of the function fcn_Path_findOrthogonalTraversalVectorsAtStations.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalTraversalVectorsAtStations_Ex2.jpg" alt="fcn_Path_findOrthogonalPathVectorsAtStations example 1" width="900" height="200">
+  <figcaption>Examples of the function fcn_Path_findOrthogonalPathVectorsAtStations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2233,37 +2160,37 @@ The code allows all four to be selected via a flag option, and the differences b
 
 ***
 
-#### fcn_Path_findOrthogonalHitFromTraversalToTraversal
+#### More on fcn_Path_findOrthogonalHitFromPathToPath
 
-The function fcn_Path_findOrthogonalHitFromTraversalToTraversal finds which traversals are hit at ortho projections from one traversal to another. Basically, it finds the points on traversals nearby a given traversal that are closest to given station points, assuming orthogonal projections or variants set by a flag consistent with the flag for fcn_Path_findOrthogonalTraversalVectorsAtStations. An illustration of this process is shown below; This is from the averaging example in the script: script_test_fcn_Path_findOrthogonalHitFromTraversalToTraversal.m
+The function fcn_Path_findOrthogonalHitFromPathToPath finds which paths are hit at ortho projections from one path to another. Basically, it finds the points on paths nearby a given path that are closest to given station points, assuming orthogonal projections or variants set by a flag consistent with the flag for fcn_Path_findOrthogonalPathVectorsAtStations. An illustration of this process is shown below; This is from the averaging example in the script: script_test_fcn_Path_findOrthogonalHitFromPathToPath.m
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex1.jpg" alt="fcn_Path_findOrthogonalHitFromTraversalToTraversal Example 1 picture" width="900" height="200">
-  <figcaption>The function fcn_Path_findOrthogonalHitFromTraversalToTraversal finds which traversals are hit at ortho projections from one traversal to another.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex1.jpg" alt="fcn_Path_findOrthogonalHitFromPathToPath Example 1 picture" width="900" height="200">
+  <figcaption>The function fcn_Path_findOrthogonalHitFromPathToPath finds which paths are hit at ortho projections from one path to another.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-Note that the result will give a positive or negative distance value, depending if it is to the left (positive cross-product) or right (negative) direction relative to the traversal.
+Note that the result will give a positive or negative distance value, depending if it is to the left (positive cross-product) or right (negative) direction relative to the path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex2.jpg" alt="fcn_Path_findOrthogonalHitFromTraversalToTraversal Example 2 picture" width="800" height="300">
-  <figcaption>The function fcn_Path_findOrthogonalHitFromTraversalToTraversal can report both positive and negative intersection distances, with the sign determined by the cross-product convention.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex2.jpg" alt="fcn_Path_findOrthogonalHitFromPathToPath Example 2 picture" width="800" height="300">
+  <figcaption>The function fcn_Path_findOrthogonalHitFromPathToPath can report both positive and negative intersection distances, with the sign determined by the cross-product convention.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 One can limit the search radius for intersections, in this case to 1.5 meters. Note that the results are different depending on the projection type.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex3.jpg" alt="fcn_Path_findOrthogonalHitFromTraversalToTraversal Example 3 picture" width="900" height="300">
-  <figcaption>The function fcn_Path_findOrthogonalHitFromTraversalToTraversal has a flag to limit the search distance away from the central traversal.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex3.jpg" alt="fcn_Path_findOrthogonalHitFromPathToPath Example 3 picture" width="900" height="300">
+  <figcaption>The function fcn_Path_findOrthogonalHitFromPathToPath has a flag to limit the search distance away from the central path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 The search direction can also be negative. Here are the results for a search radius of 1.5 meters, showing that negative results are captured.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex5.jpg" alt="fcn_Path_findOrthogonalHitFromTraversalToTraversal Example 4 picture" width="900" height="200">
-  <figcaption>The function fcn_Path_findOrthogonalHitFromTraversalToTraversal is particularly useful to find nearby traversal points.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthogonalHitFromTraversalToTraversal_Ex5.jpg" alt="fcn_Path_findOrthogonalHitFromPathToPath Example 4 picture" width="900" height="200">
+  <figcaption>The function fcn_Path_findOrthogonalHitFromPathToPath is particularly useful to find nearby path points.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2271,29 +2198,29 @@ The search direction can also be negative. Here are the results for a search rad
 
 ***
 
-#### fcn_Path_findOrthoScatterFromTraversalToTraversals
+#### More on fcn_Path_findOrthoScatterFromPathToPaths
 
-The function fcn_Path_findOrthoScatterFromTraversalToTraversals finds closest points on many traversals to a given central traversal. Like the prior function, it gives positive values for positive (in the cross-product) sensor directions, negative for negative sensing.
+The function fcn_Path_findOrthoScatterFromPathToPaths finds closest points on many paths to a given central path. Like the prior function, it gives positive values for positive (in the cross-product) sensor directions, negative for negative sensing.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthoScatterFromTraversalToTraversals_Ex1.jpg" alt="fcn_Path_findOrthoScatterFromTraversalToTraversals picture" width="800" height="300">
-  <figcaption>The function fcn_Path_findOrthoScatterFromTraversalToTraversals finds closest points on many traversals to a given central traversal.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthoScatterFromTraversalToTraversals_Ex1.jpg" alt="fcn_Path_findOrthoScatterFromPathToPaths picture" width="800" height="300">
+  <figcaption>The function fcn_Path_findOrthoScatterFromPathToPaths finds closest points on many paths to a given central path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-This is useful for finding all the nearby traversal points, including defining a search distance that ignores nearby traversals
+This is useful for finding all the nearby path points, including defining a search distance that ignores nearby paths
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthoScatterFromTraversalToTraversals_Ex2.jpg" alt="fcn_Path_findOrthoScatterFromTraversalToTraversals picture" width="400" height="300">
-  <figcaption>The function fcn_Path_findOrthoScatterFromTraversalToTraversals is useful to find common station points for repeated measurements along a reference traversal.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthoScatterFromTraversalToTraversals_Ex2.jpg" alt="fcn_Path_findOrthoScatterFromPathToPaths picture" width="400" height="300">
+  <figcaption>The function fcn_Path_findOrthoScatterFromPathToPaths is useful to find common station points for repeated measurements along a reference path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 With dense projections, one can analyze the histogram of projection distances:
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findOrthoScatterFromTraversalToTraversals_Ex3.jpg" alt="fcn_Path_findOrthoScatterFromTraversalToTraversals picture" width="400" height="300">
-  <figcaption>Dense projections allow error analysis of paths along a traversal, to find systematic bias, skew, etc.</figcaption>
+  <img src=".\Images\fcn_Path_findOrthoScatterFromTraversalToTraversals_Ex3.jpg" alt="fcn_Path_findOrthoScatterFromPathToPaths picture" width="400" height="300">
+  <figcaption>Dense projections allow error analysis of paths along a reference path, to find systematic bias, skew, etc.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2301,20 +2228,20 @@ With dense projections, one can analyze the histogram of projection distances:
 
 ***
 
-#### fcn_Path_fillOffsetTraversalsAboutTraversal
+#### More on fcn_Path_fillOffsetPathsAboutPath
 
-The function fcn_Path_fillOffsetTraversalsAboutTraversal fills in an array of traversals about a reference traversal at user-defined offset distances.
+The function fcn_Path_fillOffsetPathsAboutPath fills in an array of paths about a reference path at user-defined offset distances.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_fillOffsetTraversalsAboutTraversal_Ex1.jpg" alt="fcn_Path_fillOffsetTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>The function fcn_Path_fillOffsetTraversalsAboutTraversal fills in an array of traversals about a reference traversal at user-defined offset distances..</figcaption>
+  <img src=".\Images\fcn_Path_fillOffsetTraversalsAboutTraversal_Ex1.jpg" alt="fcn_Path_fillOffsetPathsAboutPath picture" width="400" height="300">
+  <figcaption>The function fcn_Path_fillOffsetPathsAboutPath fills in an array of paths about a reference path at user-defined offset distances.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 This is particularly useful for finding the intersection points of road boundaries
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_fillOffsetTraversalsAboutTraversal_Ex2.jpg" alt="fcn_Path_fillOffsetTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_fillOffsetTraversalsAboutTraversal_Ex2.jpg" alt="fcn_Path_fillOffsetPathsAboutPath picture" width="400" height="300">
   <figcaption>This is particularly useful for finding the intersection points of road boundaries.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2323,18 +2250,18 @@ This is particularly useful for finding the intersection points of road boundari
 
 ***
 
-#### fcn_Path_convertTraversalXYtoSy
+#### Sideways distances against station
 
-The function fcn_Path_convertTraversalXYtoSy calculates the SY (e.g ST or "station") coordinates for a given traversal, given a reference traversal and another query traversal.
+The sideways distances from fcn_Path_findOrthoScatterFromPathToPaths can be plotted against the stations. This shows paths as seen from the reference path, in station (SY, or St) coordinates; Examples/script_demo_Path_walkthrough.m shows how. To convert any XY points into these coordinates, use [fcn_Path_convertXY2St](#fcn_path_convertxy2st).
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_convertTraversalXYtoSy_Ex1.png" alt="fcn_Path_convertTraversalXYtoSy picture" width="400" height="300">
-  <figcaption>The function fcn_Path_convertTraversalXYtoSy calculates the SY (e.g ST or "station") coordinates for a given traversal, given a reference traversal and another query traversal.</figcaption>
+  <img src=".\Images\fcn_Path_convertTraversalXYtoSy_Ex1.png" alt="fcn_Path_findOrthoScatterFromPathToPaths picture" width="400" height="300">
+  <figcaption>Paths in XY (left), and their sideways distances from a reference path against its stations (right).</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 The results can be very sensitive to station decimation, so this is a user-defined variable.
 <pre align="center">
-  <img src=".\Images\fcn_Path_convertTraversalXYtoSy_Ex2.png" alt="fcn_Path_convertTraversalXYtoSy picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_convertTraversalXYtoSy_Ex2.png" alt="fcn_Path_findOrthoScatterFromPathToPaths picture" width="400" height="300">
   <figcaption>The results can be very sensitive to station decimation, so this is a user-defined variable.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2343,20 +2270,20 @@ The results can be very sensitive to station decimation, so this is a user-defin
 
 ***
 
-#### fcn_Path_fillRandomTraversalsAboutTraversal
+#### More on fcn_Path_fillRandomPathsAboutPath
 
-The function fcn_Path_fillRandomTraversalsAboutTraversal generates random traversals about a given traversal.
+The function fcn_Path_fillRandomPathsAboutPath generates random paths about a given path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex1.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>The function fcn_Path_fillRandomTraversalsAboutTraversal generates random traversals about a given traversal.</figcaption>
+  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>The function fcn_Path_fillRandomPathsAboutPath generates random paths about a given path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 One can choose different smoothness factors or the number of trajectories produced.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex2.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>Choosing different smoothness factors or the number of trajectories produced.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2364,16 +2291,16 @@ One can choose different smoothness factors or the number of trajectories produc
 One can change the standard deviations
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex3.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex3.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>Changing the standard deviations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-One can also change the number of points to use to generate each random traversal
+One can also change the number of points to use to generate each random path
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex4.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>Changing the number of points to use to generate each random traversal.</figcaption>
+  <img src=".\Images\fcn_Path_fillRandomTraversalsAboutTraversal_Ex4.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>Changing the number of points to use to generate each random path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2385,9 +2312,9 @@ One can also change the number of points to use to generate each random traversa
 
 Basic path statistics operations include
 
-Plotting a bound around a traversal
-Calculating the default variance of a traversal
-Plotting variance bands about a traversal
+Plotting a bound around a path
+Calculating the default variance of a path
+Plotting variance bands about a path
 
 These basic functions are described below.
 
@@ -2395,13 +2322,13 @@ These basic functions are described below.
 
 ***
 
-#### fcn_Path_plotTraversalXYWithUpperLowerBands
+#### More on fcn_Path_plotPathXYWithUpperLowerBands
 
-In the statistics functions, one often needs to plot bounds around a central traversal. This is done within the function fcn_Path_plotTraversalXYWithUpperLowerBands
+In the statistics functions, one often needs to plot bounds around a central path. This is done within the function fcn_Path_plotPathXYWithUpperLowerBands
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalXYWithUpperLowerBands.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>Tthe function fcn_Path_plotTraversalXYWithUpperLowerBands plot bounds around a central traversal.</figcaption>
+  <img src=".\Images\fcn_Path_plotTraversalXYWithUpperLowerBands.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>The function fcn_Path_plotPathXYWithUpperLowerBands plot bounds around a central path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2409,14 +2336,14 @@ In the statistics functions, one often needs to plot bounds around a central tra
 
 ***
 
-#### fcn_Path_calcSingleTraversalStandardDeviation
+#### More on fcn_Path_calcSinglePathStandardDeviation
 
-The variance of a single traversal is a measure of how much it bends at each segment, as a distance offset.
+The variance of a single path is a measure of how much it bends at each segment, as a distance offset.
 
 This is useful to estimate the error in decimation of a path, as this variance becomes smaller with finer decimations.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_calcSingleTraversalStandardDeviation.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_calcSingleTraversalStandardDeviation.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>This is useful to estimate the error in decimation of a path, as this variance becomes smaller with finer decimations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2425,21 +2352,21 @@ This is useful to estimate the error in decimation of a path, as this variance b
 
 ***
 
-#### fcn_Path_plotTraversalXYWithVarianceBands
+#### More on fcn_Path_plotPathXYWithVarianceBands
 
-The orthogonal projections can also be used to plot the standard deviation about a traversal
+The orthogonal projections can also be used to plot the standard deviation about a path
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex1.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>The orthogonal projections can also be used to plot the standard deviation about a traversal.</figcaption>
+  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>The orthogonal projections can also be used to plot the standard deviation about a path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-Note that this function, fcn_Path_plotPathXYWithVarianceBands inherets the band color from plotting, so that multiple traversals can be put on the same figure.
+Note that this function, fcn_Path_plotPathXYWithVarianceBands inherets the band color from plotting, so that multiple paths can be put on the same figure.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex2.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>This function, fcn_Path_plotPathXYWithVarianceBands inherets the band color from plotting, so that multiple traversals can be put on the same figure.</figcaption>
+  <img src=".\Images\fcn_Path_plotTraversalXYWithVarianceBands_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>This function, fcn_Path_plotPathXYWithVarianceBands inherets the band color from plotting, so that multiple paths can be put on the same figure.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2454,14 +2381,14 @@ Basic path averaging operations include
 Averaging paths based on station
 Averaging paths based on proximity
 Averaging paths based on orthogonal projection
-Find the traversal with the most data
+Find the path with the most data
 
 These basic functions are described below.
 
 One of the more useful ways to create permanent paths is to average ones followed earlier. These naturally occurring paths are called “desire lines”.
 
 <pre align="center">
-  <img src=".\Images\path_averaging_methods_Ex1.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\path_averaging_methods_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>Path Averaging Methods</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2477,15 +2404,15 @@ There are many!
 Each of the averaging methods depends on how to define closeness of path points to each other
 
 <pre align="center">
-  <img src=".\Images\path_averaging_methods_Ex2.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>TEach of the averaging methods depends on how to define closeness of path points to each other</figcaption>
+  <img src=".\Images\path_averaging_methods_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>Each of the averaging methods depends on how to define closeness of path points to each other</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 This discrepancy in station distances is why lanes on track and field have staggered starts. The inside line would be shorter than the outside lane if everyone started at the same line.
 
 <pre align="center">
-  <img src=".\Images\path_averaging_methods_Ex3.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\path_averaging_methods_Ex3.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>The inside line would be shorter than the outside lane if everyone started at the same line.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2496,14 +2423,14 @@ Measuring nearness of a point to a path: three methods
 
 ***
 
-#### fcn_Path_findAverageTraversalViaStationAlignment
+#### Averaging by station
 
 The “same station” method is just to average paths by station. This is done easily by just interpolation of all paths to same stations, then averaging.
 
 It fails, however, when paths have different path lengths. As well, it tends to average points further and further apart from each other when moving along the path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex1.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>The “same station” method is just to average paths by station. This is done easily by just interpolation of all paths to same stations, then averaging.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2511,8 +2438,8 @@ It fails, however, when paths have different path lengths. As well, it tends to 
 The “closest point” method finds the closest point on a nearby path to the central path. It then finds the associated line segment on the nearby path, and then projects FROM the line segment back to the central path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex2.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>TThe “closest point” method finds the closest point on a nearby path to the central path. It then finds the associated line segment on the nearby path, and then projects FROM the line segment back to the central path.</figcaption>
+  <img src=".\Images\fcn_Path_findAverageTraversalViaStationAlignment_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>The “closest point” method finds the closest point on a nearby path to the central path. It then finds the associated line segment on the nearby path, and then projects FROM the line segment back to the central path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2520,15 +2447,15 @@ The “closest point” method finds the closest point on a nearby path to the c
 
 ***
 
-### fcn_Path_findAverageTraversalViaClosestPoint
+#### Averaging by closest point
 
-The function, fcn_Path_findAverageTraversalViaClosestPoint implements closest-point averaging
+An earlier function of this library implemented closest-point averaging. It is no longer in the Functions folder; the method is explained here because it shows why orthogonal projection is used instead.
 
 The problem with closest point averaging is that the directions of the contributions can be unclear, e.g. the nearby path may be ahead or behind the station points on the central path.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex1.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>The function, fcn_Path_findAverageTraversalViaClosestPoint implements closest-point averaging.</figcaption>
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex1.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>The function, fcn_Path_findAveragePathViaClosestPoint implements closest-point averaging.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2539,26 +2466,20 @@ Orthogonal projection takes a “central” trajectory, and then projects orthog
 ```MATLAB
 %% BASIC example 1 - parallel lines, query is in middle area
 stations = 1; % Define the station
- 
-% Create a dummy central path and convert it to a traversal
-central_path = [0 0; 2 0];  
-central_traversal = fcn_Path_convertPathToTraversalStructure(central_path);
- 
-% Define a "nearby" path and convert it to a traversal
+central_path = [0 0; 2 0];
 nearby_path = [0 4; 2 4];
-nearby_traversal =  fcn_Path_convertPathToTraversalStructure(nearby_path);
- 
+
 % Calculate the closest point and distance on the nearby path
 [closest_path_point,distances] = ...
-    fcn_Path_findOrthogonalHitFromTraversalToTraversal(stations,central_traversal,nearby_traversal);
- 
-print_results(stations,closest_path_point,distances);
- 
+    fcn_Path_findOrthogonalHitFromPathToPath(stations,central_path,nearby_path);
+
+fprintf(1,'Station %.2f: hits (%.2f, %.2f), distance %.2f\n',stations,closest_path_point,distances);
+
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex2.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
-  <figcaption>TOrthogonal projection takes a “central” trajectory, and then projects orthogonally from that trajectory at given stations to find where it hits nearby trajectories.</figcaption>
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex2.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
+  <figcaption>Orthogonal projection takes a “central” trajectory, and then projects orthogonally from that trajectory at given stations to find where it hits nearby trajectories.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2568,20 +2489,17 @@ The approach gives the intersection point for arbitrary segments nearby the cent
 %% BASIC example 2 - angled line segment adjacent to endpoint query
 stations = 1;
 central_path = [0 0; 2 0];
-central_traversal = fcn_Path_convertPathToTraversalStructure(central_path);
- 
 nearby_path = [0 4; 2 7];
-nearby_traversal =  fcn_Path_convertPathToTraversalStructure(nearby_path);
- 
+
 [closest_path_point,distances] = ...
-    fcn_Path_findOrthogonalHitFromTraversalToTraversal(stations,central_traversal,nearby_traversal);
- 
-print_results(stations,closest_path_point,distances);
+    fcn_Path_findOrthogonalHitFromPathToPath(stations,central_path,nearby_path);
+
+fprintf(1,'Station %.2f: hits (%.2f, %.2f), distance %.2f\n',stations,closest_path_point,distances);
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex3.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex3.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>The approach gives the intersection point for arbitrary segments nearby the central trajectory.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2592,18 +2510,14 @@ We define a “miss” to even include “grazing” from one trajectory to anot
 %% BASIC example 3 - angled line segment adjacent to endpoint query but near-miss
 stations = 10;
 central_path = [0 0; 10 0];
-central_traversal = ...
-    fcn_Path_convertPathToTraversalStructure(central_path);
 nearby_path = [0 4; 10 7];
-nearby_traversal = ...
-    fcn_Path_convertPathToTraversalStructure(nearby_path);
- 
+
 [closest_path_point,distances] = ...
-    fcn_Path_findOrthogonalHitFromTraversalToTraversal(stations,central_traversal,nearby_traversal);
+    fcn_Path_findOrthogonalHitFromPathToPath(stations,central_path,nearby_path);
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex4.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex4.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>Define a “miss” to even include “grazing” from one trajectory to another</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2611,7 +2525,7 @@ nearby_traversal = ...
 A challenge with query stations is that the orthogonal projection is unclear. At the start and end, we use the segment ahead and behind these points.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex5.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex5.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>A challenge with query stations is that the orthogonal projection is unclear. At the start and end, we use the segment ahead and behind these points.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2619,7 +2533,7 @@ A challenge with query stations is that the orthogonal projection is unclear. At
 As noted before in the orthogonal projection, the normal vectors are unclear at vertex points, and the path intersections can change depending on which type of averaging is used.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex6.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex6.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>As noted before in the orthogonal projection, the normal vectors are unclear at vertex points, and the path intersections can change depending on which type of averaging is used.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2627,7 +2541,7 @@ As noted before in the orthogonal projection, the normal vectors are unclear at 
 The same challenge arises for queries to the involuted area
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex7.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex7.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>The same challenge arises for queries to the involuted area</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2635,7 +2549,7 @@ The same challenge arises for queries to the involuted area
 One result of this process is that some areas of a nearby path may receive very poor sampling. Generally, portions of nearby paths that are parallel are sampled well, but perpendicular segments are not sampled at all.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex8.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex8.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>Generally, portions of nearby paths that are parallel are sampled well, but perpendicular segments are not sampled at all.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2643,7 +2557,7 @@ One result of this process is that some areas of a nearby path may receive very 
 For orthogonal projection, the option of averaging at the vertex appears to give the best results (e.g. flags 3 and 4 in orthogonal projections)
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex9.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex9.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>For orthogonal projection, the option of averaging at the vertex appears to give the best results (e.g. flags 3 and 4 in orthogonal projections).</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2655,7 +2569,7 @@ Using cross-cutting for path averaging
 The particular advantage of the orthogonal projection is that every query “cuts” adjacent paths as one would expect.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex10.png" alt="fcn_Path_fillRandomTraversalsAboutTraversal picture" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaClosestPoint_Ex10.png" alt="fcn_Path_fillRandomPathsAboutPath picture" width="400" height="300">
   <figcaption>The particular advantage of the orthogonal projection is that every query “cuts” adjacent paths as one would expect.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2664,35 +2578,27 @@ The particular advantage of the orthogonal projection is that every query “cut
 
 ***
 
-#### fcn_Path_newTraversalByStationResampling
+#### More on fcn_Path_newPathByStationResampling
 
-The function, fcn_Path_newTraversalByStationResampling implements a station resampling process
+The function, fcn_Path_newPathByStationResampling implements a station resampling process
 
 ```MATLAB
-%% Finding the traversal with the most data, fcn_Path_findTraversalWithMostData
-% finds the traversal index with the most amount of data (determined as the
-% most elements in the X array)
- 
 % Fill in some dummy data
 paths_array = fcn_Path_fillSamplePaths;
- 
-% Convert paths into traversals
-for i_traveral = 1:length(paths_array)
-    traversal = fcn_Path_convertPathToTraversalStructure(paths_array{i_traveral});
-    data.traversal{i_traveral} = traversal;
-end
- 
-index_of_longest = fcn_Path_findTraversalWithMostData(data);
-fprintf(1,'The longest path of the %.0d paths was path %.0d with %.0d elements\n',...
-    length(data.traversal),...
-    index_of_longest,...
-    length(data.traversal{index_of_longest}.X));
+input_path = paths_array{1};
+input_path_stations = fcn_Path_calcPathStation(input_path);
+
+% Make a new path with a point every 10 meters
+interval = 10;
+new_stations = (0:interval:input_path_stations(end))';
+fig_num = 23445;
+new_path = fcn_Path_newPathByStationResampling(input_path, new_stations, fig_num);
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_newTraversalByStationResampling.png" alt="fcn_Path_newTraversalByStationResampling" width="400" height="300">
-  <figcaption>The function fcn_Path_newTraversalByStationResampling resamples a traversal at given stations.</figcaption>
+  <img src=".\Images\fcn_Path_newTraversalByStationResampling.png" alt="fcn_Path_newPathByStationResampling" width="400" height="300">
+  <figcaption>The function fcn_Path_newPathByStationResampling resamples a path at given stations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2700,32 +2606,32 @@ fprintf(1,'The longest path of the %.0d paths was path %.0d with %.0d elements\n
 
 ***
 
-#### fcn_Path_findAverageTraversalViaOrthoProjection
+#### More on fcn_Path_findAveragePath
 
-The function, fcn_Path_findOrthoScatterFromTraversalToTraversals implements this cutting process at given stations
+The function, fcn_Path_findOrthoScatterFromPathToPaths implements this cutting process at given stations
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex1.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 1" width="400" height="300">
-  <figcaption>Cutting across nearby traversals at given stations.</figcaption>
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex1.png" alt="fcn_Path_findAveragePath example 1" width="400" height="300">
+  <figcaption>Cutting across nearby paths at given stations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 This allows one to average adjacent paths along each cut to produce an average path.
 
-This is implemented in fcn_Path_findAverageTraversalViaOrthoProjection.m
+This is implemented in fcn_Path_findAveragePath.m
 
 The process of averaging has to avoid averaging paths that are nearby but not adjacent in the s-coordinate. Otherwise, the average may bias toward the alternate paths and may even “wander” at the intersections.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex2.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 2" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex2.png" alt="fcn_Path_findAveragePath example 2" width="400" height="300">
   <figcaption>The average must not include paths that are nearby but not adjacent in the s-coordinate.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-To force a query to include only a short part of a path, one can use: fcn_Path_findTraversalStationSegment.m as mentioned earlier.
+To force a query to include only a short part of a path, one can use: fcn_Path_findPathStationSegment.m as mentioned earlier.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex3.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 3" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex3.png" alt="fcn_Path_findAveragePath example 3" width="400" height="300">
   <figcaption>A query can be limited to a short part of a path.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2733,7 +2639,7 @@ To force a query to include only a short part of a path, one can use: fcn_Path_f
 A comparison of the averaging methods shown here reveals that orthogonal projection cross-sections appear to work the best
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex4.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 4" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex4.png" alt="fcn_Path_findAveragePath example 4" width="400" height="300">
   <figcaption>A comparison of the averaging methods.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2741,23 +2647,23 @@ A comparison of the averaging methods shown here reveals that orthogonal project
 Note that the orthogonal averaging function has the additional outputs of distance and XY hit points of the nearby paths, which allow statistics, detailed point analysis, and advanced plotting.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex5.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 5" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex5.png" alt="fcn_Path_findAveragePath example 5" width="400" height="300">
   <figcaption>The averaging function also returns the distances and the hit points of the nearby paths.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-When doing the average, the starting traversal for the average is important as this “seeds” the search. The user can specify this reference_traversal as an input. If nothing is specified, the longest input traversal is used.
+In an earlier version of the averaging, the starting path was important, as it “seeded” the search. The present function, fcn_Path_findAveragePath, needs no starting path: in each iteration, every path moves toward the others.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex6.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 6" width="400" height="300">
-  <figcaption>The starting traversal seeds the search for the average.</figcaption>
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex6.png" alt="fcn_Path_findAveragePath example 6" width="400" height="300">
+  <figcaption>In the earlier version, the starting path seeded the search for the average.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 Because orthogonal averaging uses iterations, the function allows the user to specify the number of iterations to try (default is 40, which is usually too much)
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex7.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 7" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex7.png" alt="fcn_Path_findAveragePath example 7" width="400" height="300">
   <figcaption>The user can set the number of iterations.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2765,16 +2671,16 @@ Because orthogonal averaging uses iterations, the function allows the user to sp
 By turning on the debug flag within the function, one can see the iteration results (shown here for N=40)
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex8.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 8" width="400" height="300">
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex8.png" alt="fcn_Path_findAveragePath example 8" width="400" height="300">
   <figcaption>The results of the iterations, shown for N=40.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
-Finally, the averaging process allows weighted smoothing to be used between iterations. A higher weight (from 0 to 1) means less of the new value is used. This prevents numerical oscillation (default is 0.8)
+The earlier version also used weighted smoothing between iterations, to prevent numerical oscillation. The weights of the present function are different: averaging_weights sets how much each path counts in the average. By default, all paths count the same.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex9.png" alt="fcn_Path_findAverageTraversalViaOrthoProjection example 9" width="400" height="300">
-  <figcaption>Weighted smoothing between iterations prevents numerical oscillation.</figcaption>
+  <img src=".\Images\fcn_Path_findAverageTraversalViaOrthoProjection_Ex9.png" alt="fcn_Path_findAveragePath example 9" width="400" height="300">
+  <figcaption>In the earlier version, weighted smoothing between iterations prevented numerical oscillation.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2782,37 +2688,30 @@ Finally, the averaging process allows weighted smoothing to be used between iter
 
 ***
 
-#### fcn_Path_findTraversalWithMostData
+#### More on fcn_Path_findPathWithMostData
 
-The function, fcn_Path_findTraversalWithMostData finds the traversal with the most data (e.g. most elements within an array)
+The function, fcn_Path_findPathWithMostData finds the path with the most data (e.g. most elements within an array)
 
-This functionality is used to define the “default” reference traversal when doing orthogonal projection averaging.`
+An earlier version of the averaging used it to choose its starting path.
 
 ```MATLAB
-%% Finding the traversal with the most data, fcn_Path_findTraversalWithMostData
-% finds the traversal index with the most amount of data (determined as the
-% most elements in the X array)
- 
+%% Finding the path with the most data, fcn_Path_findPathWithMostData
+% finds the index of the path with the most points
+
 % Fill in some dummy data
 paths_array = fcn_Path_fillSamplePaths;
- 
-% Convert paths into traversals
-for i_traveral = 1:length(paths_array)
-    traversal = fcn_Path_convertPathToTraversalStructure(paths_array{i_traveral});
-    data.traversal{i_traveral} = traversal;
-end
- 
-index_of_longest = fcn_Path_findTraversalWithMostData(data);
+
+index_of_longest = fcn_Path_findPathWithMostData(paths_array);
 fprintf(1,'The longest path of the %.0d paths was path %.0d with %.0d elements\n',...
-    length(data.traversal),...
+    length(paths_array),...
     index_of_longest,...
-    length(data.traversal{index_of_longest}.X));
+    length(paths_array{index_of_longest}(:,1)));
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findTraversalWithMostData.png" alt="fcn_Path_findTraversalWithMostData" width="400" height="300">
-  <figcaption>The function fcn_Path_findTraversalWithMostData finds the traversal with the most points.</figcaption>
+  <img src=".\Images\fcn_Path_findTraversalWithMostData.png" alt="fcn_Path_findPathWithMostData" width="400" height="300">
+  <figcaption>The function fcn_Path_findPathWithMostData finds the path with the most points.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
@@ -2853,20 +2752,20 @@ ylabel('Y [m]')
 
 ***
 
-#### fcn_Path_findClosestPointsToTraversal
+#### More on fcn_Path_findClosestPointsToPath
 
-The function, fcn_Path_findClosestPointsToTraversal implements the method described in the following slides to find the closest points on a traversal to a traversal
+The function, fcn_Path_findClosestPointsToPath implements the method described in the following slides to find the closest points on one path to another path
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex1.png" alt="fcn_Path_findClosestPointsToTraversal example 1" width="400" height="300">
-  <figcaption>The function fcn_Path_findClosestPointsToTraversal finds the closest points on nearby traversals.</figcaption>
+  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex1.png" alt="fcn_Path_findClosestPointsToPath example 1" width="400" height="300">
+  <figcaption>The function fcn_Path_findClosestPointsToPath finds the closest points on nearby paths.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 This method has the advantage of generating expected results even when the queries “graze” nearby paths
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex2.png" alt="fcn_Path_findClosestPointsToTraversal example 2" width="400" height="300">
+  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex2.png" alt="fcn_Path_findClosestPointsToPath example 2" width="400" height="300">
   <figcaption>The results are as expected even when the queries graze nearby paths.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2874,7 +2773,7 @@ This method has the advantage of generating expected results even when the queri
 But this method gives unexpected results when the segment’s closest location is not actually on the segment.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex3.png" alt="fcn_Path_findClosestPointsToTraversal example 3" width="400" height="300">
+  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex3.png" alt="fcn_Path_findClosestPointsToPath example 3" width="400" height="300">
   <figcaption>The results can be unexpected when the closest location is not on the segment.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
@@ -2882,20 +2781,20 @@ But this method gives unexpected results when the segment’s closest location i
 Generally, the “closest point” method gives expected results when applied to adjacent paths
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex4.png" alt="fcn_Path_findClosestPointsToTraversal example 4" width="400" height="300">
+  <img src=".\Images\fcn_Path_findClosestPointsToTraversal_Ex4.png" alt="fcn_Path_findClosestPointsToPath example 4" width="400" height="300">
   <figcaption>The results are generally as expected for adjacent paths.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 
 <a href="#pathplanning_pathtools_pathclasslibrary">Back to top</a>
 
-#### fcn_Path_findCenterlineVoteFromTraversalToTraversal
+#### More on fcn_Path_findCenterlineVoteFromPathToPath
 
-The function, fcn_Path_findCenterlineVoteFromTraversalToTraversal , finds the center projected from one traversal toward another. Given a "from" traversal and a "to" traversal, the method is to orthogonally project from the "from" traversal to find the distance to the "to" traversal at each station in the "from" traversal. For situations where the projection does not hit anything, the nearest neighbor is used that has a hit. The projection distances are then divided in half to find the apparent centerline measured via the "from" traversal. As well, the orthogonal unit vectors for each projection are returned. The function allows the user to specify the flag_rounding_type and search_radius.
+The function, fcn_Path_findCenterlineVoteFromPathToPath , finds the center projected from one path toward another. Given a "from" path and a "to" path, the method is to orthogonally project from the "from" path to find the distance to the "to" path at each station in the "from" path. For situations where the projection does not hit anything, the nearest neighbor is used that has a hit. The projection distances are then divided in half to find the apparent centerline measured via the "from" path. As well, the orthogonal unit vectors for each projection are returned. The function allows the user to specify the flag_rounding_type and search_radius.
 
 <pre align="center">
-  <img src=".\Images\fcn_Path_findCenterlineVoteFromTraversalToTraversal.png" alt="fcn_Path_findCenterlineVoteFromTraversalToTraversal picture" width="400" height="300">
-  <figcaption>The function fcn_Path_findCenterlineVoteFromTraversalToTraversal finds the apparent centerline as measured from one traversal to another.</figcaption>
+  <img src=".\Images\fcn_Path_findCenterlineVoteFromTraversalToTraversal.png" alt="fcn_Path_findCenterlineVoteFromPathToPath picture" width="400" height="300">
+  <figcaption>The function fcn_Path_findCenterlineVoteFromPathToPath finds the apparent centerline as measured from one path to another.</figcaption>
   <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
 </pre>
 

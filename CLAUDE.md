@@ -35,7 +35,7 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 - `Functions/DEPRECATED/`: 14 older functions, a helper for them (`fcn_Path_convertTraversalToPath`), and their tests. Still on the MATLAB path, and still needed (see Gotchas).
 - `OLD_CODE_TO_ADD/`: code from earlier projects, not on the path; some is meant to be brought in (from script_demo_Path.m, TO-DO list).
 - `DemoScripts/`: the demos of the menu, one topic each, explained in `Documents/Documentation_Path_DemoExplanation_<topic>.md`.
-- `Examples/`: the old main demo's examples, word for word (`script_demo_Path_walkthrough`), and a demo of `fcn_Path_findSensorHitOnWall`.
+- `Examples/`: the old main demo's examples, changed to plain paths on 2026-12-27 (`script_demo_Path_walkthrough`), and a demo of `fcn_Path_findSensorHitOnWall`.
 - `Data/`: five `.mat` files that three test scripts load, for `cleanPathFromForwardBackwardJogs`, `equalizePathLengths` and `findAveragePath`.
 - `Utilities/`: downloaded dependencies, git-ignored, never edited here (from .gitignore:35).
 
@@ -77,4 +77,4 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 - A call with fewer than all optional inputs reads a figure number as the option in that place. Give `[]` for the options before it (from fcn_Path_cleanPathFromForwardBackwardJogs.m:128-149).
 - A test script wrapped in `if 1==0` passes without running anything; it once hid a function that did not run (B002).
 - With `flag_rounding_type = 4`, a point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; not with `HeightMatching='full3D'` (from fcn_Path_snapPointToPathViaVectors.m, header).
-- The README's chapter "Path Functions" describes the current functions; the chapters after it describe mostly the older traversal functions.
+- The README describes many functions twice: shortly in the chapter "Path Functions", and in depth in a later section "More on fcn_Path_...". Change both. Some pictures there are older and keep "Traversal" in their file names and titles.
