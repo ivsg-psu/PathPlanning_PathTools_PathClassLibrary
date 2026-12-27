@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-27)
-Next IDs: Q023 · S001 · W023 · D010 · T004 · B008 · L002 · R001
+Next IDs: Q023 · S001 · W023 · D011 · T004 · B008 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,11 +16,11 @@ Next IDs: Q023 · S001 · W023 · D010 · T004 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-27 03:17*
+*As of: 2026-12-27 04:19*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first). Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 Plain paths, XY or XYZ, replace the traversal structures everywhere
-*Every traversal function now has a path version (or needs none) and warns. The path functions keep the heights of 3D paths. Left: make the traversal functions thin wrappers, then update the examples.*
+*The path functions keep the heights of 3D paths, and the traversal functions are now thin wrappers around them that warn. Left: update the examples.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** make every path function keep heights, write the missing path versions, then turn the traversal functions into thin wrappers that warn and point to the path version.
@@ -28,14 +28,13 @@ Next IDs: Q023 · S001 · W023 · D010 · T004 · B008 · L002 · R001
 - **How:** one rule for all: matched from above, stations along the slope, Z is the height of the path at that place. 2D results stay exactly as they were.
 - **Then:** Sean reviews; the changes reach other repos with the next release.
 - **Next by:** Sean
-- **Next:** answer Q020 to Q022: what to do where old and new results differ
-- **Sean's part:** Light: three questions, and later judge the updated examples
-- **Duration:** Claude 30 min for the rest of W021, 1 h for W022
+- **Next:** say when to start W022; `CLAUDE.md` calls the walkthrough "word for word" the old examples, and W022 changes that
+- **Sean's part:** Light: the go-ahead, and later judge the updated examples
+- **Duration:** Claude 1 h for W022
 - **Can start:** now
-- **As of:** 2026-12-27 03:17
+- **As of:** 2026-12-27 04:19
 - **W-items:**
-  - W021 (Sean, light): the traversal functions are thin wrappers. Step 1 done: 6 of 21 agree and are wrappers, 14 differ, 1 stays; all in `Documents/Claude/traversal_wrappers.md`. Resumes when: Q020 to Q022 are answered
-  - W022 (Claude, waiting): the walkthrough and the README's older chapters use paths. Resumes when: W021 is done
+  - W022 (Claude, now): the walkthrough and the README's older chapters use paths; next: on Sean's go-ahead, convert the walkthrough first
 
 ## Someday (W-items without a card)
 - W016 (Sean, light): revisit the search for the thesis data on forks. Not available now (Sean searched, 2026-12-26). Reminder: the work zone repos may hold similar data. Resumes when: those repos have an agent installed, or the data turn up. Details: Item notes.
@@ -47,15 +46,6 @@ Next IDs: Q023 · S001 · W023 · D010 · T004 · B008 · L002 · R001
 - **Q019** `fcn_Path_findNearestPathPoints` finds the nearest path point by the true 3D distance, while the other path functions match from above. Example: from [3 0 0], on the path [0 0 0; 4 0 3; 8 0 3], it gives point 1; from above it is point 2. Keep it?
   - (A, in use until Sean answers) Keep the 3D distance; its header now says so. Nothing changes for callers.
   - (B) Match from above, like the rest. Results for 3D paths can change.
-- **Q020** Seven traversal functions use the traversal's own Station field; the path versions measure stations from the points. They differ only for resampled traversals, whose field is longer than the points (`traversal_wrappers.md`, group 1). How should the wrappers treat such a traversal?
-  - (A, recommended) Convert the stations, in a few extra lines, so that results stay as they are. Callers in other repos see no change.
-  - (B) Measure stations from the points, as for paths. Simplest wrappers; results for resampled traversals change, by up to 41 m in the test.
-- **Q021** For 3D traversals, may the wrappers of `fcn_Path_calcSingleTraversalStandardDeviation`, `fcn_Path_plotTraversalXYWithVarianceBands` and `fcn_Path_fillRandomTraversalsAboutTraversal` give the results of the path versions (group 2)?
-  - (A, recommended) Yes: random traversals keep heights instead of 0, and the default spread is measured from above. 2D does not change.
-  - (B) No: keep the old 3D results.
-- **Q022** May the last four (group 3) be wrapped too, with these changes? `fcn_Path_findClosestPointsToTraversal` gets a fault fixed; `fcn_Path_findAverageTraversalViaOrthoProjection` finds closest points only up to 10 m to each side; `fcn_Path_plotTraversalsYaw` gets round markers; and `fcn_Path_plotPathsXY` accepts NaN gaps, so that `fcn_Path_plotTraversalsXY` can use it.
-  - (A, recommended) Yes, all four.
-  - (B) All but the average, which stays as it is.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -95,6 +85,7 @@ Next IDs: Q023 · S001 · W023 · D010 · T004 · B008 · L002 · R001
 - **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-27 W021: 20 of the 21 traversal functions are thin wrappers around the path functions; what changed is in `traversal_wrappers.md` (D010). All 1194 test sections passed at 4:19 AM; the release check was not run.
 - 2026-12-27 W020: the smoothing is its own function, `fcn_Path_spatialLowPassFilter`; random paths are exactly as before.
 - 2026-12-27 W019: `fcn_Path_plotPathsYaw` and `fcn_Path_findOrthoScatterFromPathToPaths` written; the last five traversal functions now warn.
 - 2026-12-27 W018: 3D paths keep their heights in the path functions; results for 2D paths unchanged (D009).

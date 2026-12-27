@@ -64,8 +64,8 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_snapPointToPathViaVectors
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_findIntersectionsBetweenPaths
+%      fcn_Path_convertTraversalToPath
 %
 % EXAMPLES:
 %
@@ -82,6 +82,10 @@ end
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed stations on traversal_2 if it is 3D, which ignored the slope
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_findIntersectionsBetweenPaths,
+%   % with the same results
 
 % TO-DO
 % (none)
@@ -144,23 +148,11 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig = figure;  
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
-    
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -173,214 +165,21 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Loop through all the segments in traversal 1, checking each for
-% intersections with traversal 2
-path_of_traversal_1 = [traversal_1.X traversal_1.Y];
-path_of_traversal_2 = [traversal_2.X traversal_2.Y];
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-% Set the flag to indicate that we will allow multiple crossings and
-% request all this information
-flag_search_type = 2;
+[path_1, ~, stationsToTraversal_1] = fcn_Path_convertTraversalToPath(traversal_1);
+[path_2, ~, stationsToTraversal_2] = fcn_Path_convertTraversalToPath(traversal_2);
+[intersection_points, s_coordinates_in_path_1, s_coordinates_in_path_2] = ...
+    fcn_Path_findIntersectionsBetweenPaths(path_1, path_2, figNum);
 
-% Initialize values
-raw_intersection_points = [];
-raw_s_coordinates_in_traversal_1 = [];
-raw_s_coordinates_in_traversal_2 = [];
-raw_all_path_segments_1 = [];
-raw_all_path_segments_2 = [];
-
-for i_segment_path_1 = 2:length(traversal_1.X)
-    sensor_vector_start = [...
-        traversal_1.X(i_segment_path_1-1) traversal_1.Y(i_segment_path_1-1)];
-    sensor_vector_end = [...
-        traversal_1.X(i_segment_path_1) traversal_1.Y(i_segment_path_1)];
-    
-    % Check to see if there are intersections
-    [distance,location,path_segments] = ...
-        fcn_Path_findProjectionHitOntoPath(...
-        path_of_traversal_2,...
-        sensor_vector_start,sensor_vector_end,...
-        flag_search_type);
-    
-    % Did we hit anything? If so, save it
-    if ~isempty(distance) && ~all(isnan(distance))
-        raw_intersection_points = [raw_intersection_points; location];  %#ok<*AGROW>
-        raw_all_path_segments_1 = [raw_all_path_segments_1; (i_segment_path_1-1)*ones(length(path_segments(:,1)),1)];
-        raw_all_path_segments_2 = [raw_all_path_segments_2; path_segments];
-        
-        % For each of the hits, find the s-coordinates of the hits
-        for ith_hit = 1:length(location(:,1))
-            point = location(ith_hit,:);
-            
-            % Find the s-coordinate for traversal 1
-            [~,s_coordinate_1_this_hit,first_path_point_index,second_path_point_index,percent_along_length] = ...
-                fcn_Path_snapPointToPathViaVectors(point, path_of_traversal_1); %#ok<ASGLU>
-            
-            % Interpolate the s-coordinate in 1
-            s_diff_1_this_hit = ...
-                traversal_1.Station(i_segment_path_1) - ...
-                traversal_1.Station(i_segment_path_1-1);
-            s_diff_calc = sum((sensor_vector_end - sensor_vector_start).^2,2).^0.5;
-            
-            %             if s_diff_1_this_hit ~= s_diff_calc(1,1)
-            %                 warning('S-coordiantes in trajectory 1 do not appear to match distances between points');
-            %             end
-            
-            % Percent along length
-            travel = sum((point - sensor_vector_start).^2,2).^0.5;
-            percent_along_length = travel/s_diff_calc;
-            
-            s_coordinate_1_this_hit_interp = ...
-                traversal_1.Station(i_segment_path_1 - 1) + ...
-                s_diff_1_this_hit * percent_along_length;
-        
-            %             if (s_coordinate_1_this_hit_interp ~= s_coordinate_1_this_hit)
-            %                 warning('Interpolated and calculated s-coordinate distances did not match. This usually indicates a poorly formed traversal or a situation where a traversal loops back onto itself.');
-            %             end
-            
-            % Update the s-coordinates for traversal 1
-            raw_s_coordinates_in_traversal_1 = [...
-                raw_s_coordinates_in_traversal_1;
-                s_coordinate_1_this_hit_interp];
-            
-
-            % Find the s-coordinate for traversal 2
-            [~,s_coordinate_2_this_hit,first_path_point_index,second_path_point_index,percent_along_length] = ...
-                fcn_Path_snapPointToPathViaVectors(point, path_of_traversal_2); %#ok<ASGLU>
-
-            % Interpolate the s-coordinate in 2
-            s_diff_2_this_hit = ...
-                traversal_2.Station(path_segments(ith_hit)+1) - ...
-                traversal_2.Station(path_segments(ith_hit));            
-            
-            % Find where the second point started
-            second_point = [traversal_2.X(path_segments(ith_hit)) traversal_2.Y(path_segments(ith_hit))];
-            
-            % Percent along length
-            travel = sum((point - second_point).^2,2).^0.5;
-            % The segment's length is measured in XY, as the travel is. In 3D,
-            % this differs from its difference in station
-            second_point_end = [traversal_2.X(path_segments(ith_hit)+1) traversal_2.Y(path_segments(ith_hit)+1)];
-            percent_along_length = travel/(sum((second_point_end - second_point).^2,2).^0.5);
-
-            % Interpolate the s-coordinate
-            s_coordinate_2_this_hit_interp = ...
-                traversal_2.Station(path_segments(ith_hit)) + ...
-                s_diff_2_this_hit * percent_along_length;
-            
-            %             % Do they match?
-            %             if (s_coordinate_2_this_hit_interp ~= s_coordinate_2_this_hit)
-            %                 warning('Interpolated and calculated s-coordinate distances did not match. This usually indicates a poorly formed traversal or a situation where a traversal loops back onto itself.');
-            %             end
-            
-            % Update the s-coordinates for traversal 2
-            raw_s_coordinates_in_traversal_2 = [...
-                raw_s_coordinates_in_traversal_2;
-                s_coordinate_2_this_hit_interp];
-
-            
-        end % Ends for loop through the points that were "hits"
-        
-    end % Ends check to see if distance is empty
-        
-end % Ends looping through segments
-
-% Remove repeats
-if ~isempty(raw_intersection_points)
-    % USE THIS IF WE HAVE TO USE THE SEGMENT NUMBERS AS OUTPUT.
-    % We don't do this yet, but might have a situation where we need to
-    % know which segments are intersecting in each path. If that's the
-    % case, we'll need the outputs of path_segments_1 and path_segments_2
-    %     all_data = [raw_intersection_points ...
-    %         raw_s_coordinates_in_traversal_1 ...
-    %         raw_s_coordinates_in_traversal_2 ...
-    %         raw_all_path_segments_1 ...
-    %         raw_all_path_segments_2];
-    %
-    all_data = [raw_intersection_points ...
-        raw_s_coordinates_in_traversal_1 ...
-        raw_s_coordinates_in_traversal_2];
-    
-    % Keep only the data that is unique, and sort it too
-    [cleaned_data,indices_original,~] = unique(all_data,'rows','sorted');
-    %  [cleaned_data,~,~] = unique(all_data,'rows','sorted');
-    
-    % Pull out data
-    intersection_points          = cleaned_data(:,1:2);
-    s_coordinates_in_traversal_1 = cleaned_data(:,3);
-    s_coordinates_in_traversal_2 = cleaned_data(:,4);
-    all_path_segments_1          = raw_all_path_segments_1(indices_original,1);
-    all_path_segments_2          = raw_all_path_segments_2(indices_original,1);
-    
-    %     % USE THIS IF KEEPING SEGMENT NUMBERS AS OUTPUTS
-    %     all_path_segments_1          = cleaned_data(:,5);
-    %     all_path_segments_2          = cleaned_data(:,6);
-    %
-else
-    intersection_points          = [];
-    s_coordinates_in_traversal_1 = [];
-    s_coordinates_in_traversal_2 = [];
-    all_path_segments_1          = [];
-    all_path_segments_2          = [];
+% The path version adds heights for 3D paths. This function gives [X Y] only,
+% as it always has
+if ~isempty(intersection_points)
+    intersection_points = intersection_points(:,1:2);
 end
-
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    figure(figNum);
-    clf;
-    hold on;
-    grid on;
-    
-    % Plot the two traversals
-    clear data
-    data.traversal{1} = traversal_1;
-    data.traversal{2} = traversal_2;       
-    fcn_Path_plotTraversalsXY(data,figNum);
-    
-    if ~isempty(intersection_points)
-        % Plot the hit points
-        plot(intersection_points(:,1),intersection_points(:,2),'ro','Markersize',20);
-        
-        % Label the points
-        for ith_hit = 1:length(intersection_points(:,1))
-            text(intersection_points(ith_hit,1),intersection_points(ith_hit,2),sprintf(...
-                '%.0d: S1 is %.1f in segment %.0d, S2 is %.1f in segment %.0d',...
-                ith_hit, ...
-                s_coordinates_in_traversal_1(ith_hit),...
-                all_path_segments_1(ith_hit),...
-                s_coordinates_in_traversal_2(ith_hit),...
-                all_path_segments_2(ith_hit)));
-        end
-        
-        
-        legend('Traversal 1','Traversal 2','Intersections');
-        title(sprintf('%.0d intersections total',length(intersection_points(:,1))));
-    else
-        legend('Traversal 1','Traversal 2');
-        title('No intersections detected');
-    end
-    
-    % % Label the points with distances?
-    % for i_point = 1:length(path(:,1))
-    %     text(path(i_point,2),path(i_point,3),sprintf('%.2f',distances_point_to_path(i_point)));
-    % end
-    
-    
-    
-    
-end % Ends the flag_do_plot if statement
+s_coordinates_in_traversal_1 = stationsToTraversal_1(s_coordinates_in_path_1);
+s_coordinates_in_traversal_2 = stationsToTraversal_2(s_coordinates_in_path_2);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 

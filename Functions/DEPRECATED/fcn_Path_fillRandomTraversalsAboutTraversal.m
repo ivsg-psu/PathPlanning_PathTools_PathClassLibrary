@@ -80,15 +80,18 @@ end
 % OUTPUTS:
 %
 %      random_trajectories: a structure containing the resulting traversals
-%      that are randomly generated about the reference_traversal
+%      that are randomly generated about the reference_traversal. If it has
+%      heights, so do they: each point has the height of the reference at
+%      its station
 %
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_calcSingleTraversalStandardDeviation
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
+%      fcn_Path_fillRandomPathsAboutPath
+%      fcn_Path_convertTraversalToPath
 %      fcn_Path_convertPathToTraversalStructure
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_calcSingleTraversalStandardDeviation
+%      fcn_Path_calcPathStation
 %
 % EXAMPLES:
 %
@@ -116,6 +119,10 @@ end
 % - Fixed the hooks at the start and end, where offsets moved points along
 %   % the reference instead of sideways
 % - Corrected the header: the results are about 4 times smoother than it said
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_fillRandomPathsAboutPath,
+%   % 3D references now give traversals with heights
 
 % TO-DO
 % (none)
@@ -176,84 +183,13 @@ if 0==flag_max_speed
     end
 end
 
-%      random_trajectories = ...
-%      fcn_Path_fillRandomTraversalsAboutTraversal(...
-%            reference_traversal,...
-%            (std_deviation),...
-%            (num_trajectories),...
-%            (num_points),...
-%            (flag_generate_random_stations),...
-%            (spatial_smoothness),...
-%            (figNum));
-
-% Does the user want to specify standard deviation?
-std_deviation = fcn_Path_calcSingleTraversalStandardDeviation(reference_traversal, -1); % the default standard deviation
-if 2 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        std_deviation = temp;
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-
-% Does the user want to specify num_trajectories?
-num_trajectories = 1; % the default number of trajectories to use
-if 3 <= nargin
-    temp = varargin{2};
-    if ~isempty(temp)
-        num_trajectories = temp;
-    end
-end
-
-% Does the user want to specify num_points?
-Station_reference = reference_traversal.Station;
-Nstations = length(Station_reference);
-num_points = Nstations; % the default number of points to use
-if 4 <= nargin
-    temp = varargin{3};
-    if ~isempty(temp)
-        num_points = temp;
-    end
-end
-
-% Does the user want to specify flag_generate_random_stations?
-flag_generate_random_stations = 1; % the default on generating random station locations
-if 5 <= nargin
-    temp = varargin{4};
-    if ~isempty(temp)
-        flag_generate_random_stations = temp;
-    end
-end
-if ~flag_generate_random_stations
-    num_points = Nstations; % The stations of the reference are used
-end
-
-% Does user want to specify spatial_smoothness?
-spatial_smoothness = 40; % the default spatial smoothness Units are meters
-if 6 <= nargin
-    temp = varargin{5};
-    if ~isempty(temp)
-        spatial_smoothness = temp;
-    end
-end
-
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-end
-
-if flag_do_debug
-    fig_debug = 34324; %#ok<NASGU>
-end
-
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -264,145 +200,33 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Define useful variables used in several sections below
-maxStation = Station_reference(end);
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-%% Fill in the array of reference station points
-% Each column corresponds to one trajectory.
+% The options that are not given are empty, so the path version uses its
+% defaults, which are the same
+options = cell(1,5); % std_deviation, num_trajectories, num_points, flag_generate_random_stations, spatial_smoothness
+N_options = min(length(varargin),5);
+options(1:N_options) = varargin(1:N_options);
 
-if flag_generate_random_stations
-    % Randomize the station reference points
-    reference_station_points = maxStation*rand(num_points,num_trajectories);
-    % Sort the stations
-    reference_station_points = sort(reference_station_points,1);
-else
-    % Duplicate the station reference points across all trajectories
-    reference_station_points = Station_reference*ones(1,num_trajectories);
+% Resampled traversals store longer stations than the distances between
+% their points (see fcn_Path_convertTraversalToPath). The defaults below keep
+% using the stored ones, so that the random traversals look as before
+reference_path = fcn_Path_convertTraversalToPath(reference_traversal);
+path_stations = fcn_Path_calcPathStation(reference_path, -1);
+if isempty(options{1})
+    options{1} = fcn_Path_calcSingleTraversalStandardDeviation(reference_traversal, -1);
 end
-
-% Force the first and last points to be the same as the reference traversal
-reference_station_points(1,:) = Station_reference(1);
-reference_station_points(end,:) = Station_reference(end);
-
-%% Fill in the array of offset distances.
-% Each column corresponds to one trajectory.
-offsets_from_reference = std_deviation*randn(num_points,num_trajectories);
-
-%% Spatially smooth the offsets
-spatial_sampling_frequency = Nstations/maxStation; % Units are samples/meter
-spatial_smoothness_frequency = 1/spatial_smoothness;  % Units are 1/meter
-freq_ratio = spatial_smoothness_frequency/(2*spatial_sampling_frequency);
-if num_points<=6
-    % The filter needs more than 6 points, so the offsets are not smoothed
-elseif freq_ratio>=1
-    fprintf(1,'Spatial smoothness not possible with this reference trajectory,\n');
-    fprintf(1,'which has a Nyquist sampling equivalent to a spatial smoothness \n');
-    fprintf(1,'calculated to be approximately: %.2f meters.\n',1/(2*spatial_sampling_frequency));
-    fprintf(1,'User-requested smoothness was: %.2f meters \n',spatial_smoothness);
-    fprintf(1,'The smoothing of random variations is not possible \n');
-    fprintf(1,'if requested smoothness is lower than Nyquist sampling smoothness.\n');
-    warning('The resulting random trajectories may be very irregular.');
-else
-    % Design a filter
-    [B,A] = butter(2,freq_ratio);
-
-    % Loop through each trajectory's offset column
-    for ith_trajectory =1:num_trajectories
-        % Grab the raw offsets
-        raw_offsets = offsets_from_reference(:,ith_trajectory);
-        raw_offsets(1) = 0;
-        raw_offsets(end) = 0;
-
-        % Smooth the offsets
-        filtered_offsets = filtfilt(B,A,raw_offsets);
-
-        % Fix the amplitude to match desired standard deviation
-        filt_std = std(filtered_offsets);
-        if filt_std>0 % It is zero if the desired standard deviation is zero
-            filtered_offsets = std_deviation/filt_std * filtered_offsets;
-        end
-
-        % Save results
-        offsets_from_reference(:,ith_trajectory) = filtered_offsets;
-
-        % For debugging:
-        if 1==0
-            figure(33737);
-            clf; hold on;
-            plot(raw_offsets,'r');
-            plot(filtered_offsets,'b');
-            disp('Pause here');
-        end
-    end
+if isempty(options{5})
+    options{5} = 40; % the default spatial smoothness. Units are meters
 end
+options{5} = options{5}*path_stations(end)/reference_traversal.Station(end);
 
+random_paths = fcn_Path_fillRandomPathsAboutPath(reference_path, options{:}, figNum);
 
-%% Perform iterations over trajectories
-
-for ith_trajectory =1:num_trajectories
-    % Show user what we are doing?
-    if flag_do_debug
-        fprintf(1,'Generating random trajectory: %.0d / %.0d \n',ith_trajectory,num_trajectories);
-    end
-
-
-    %% For each traversal, project from reference orthogonally
-    % Set the projection type (see help in function below for details)
-    flag_rounding_type = 4; % This averages the projection vectors along segments
-
-    % Find the unit normal vectors at each of the station points
-    [unit_normal_vector_start, unit_normal_vector_end] = ...
-        fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-        reference_station_points(:,ith_trajectory),reference_traversal,flag_rounding_type, -1);
-    unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
-
-    % From the middle of the first segment back to the start, and from the
-    % middle of the last segment to the end, the vectors of this rounding
-    % type turn until they point along the path. An offset would then move
-    % points along the path, not sideways. So use the segment's own sideways
-    % vector there. (At the middle of a segment, the two are the same.)
-    these_stations = reference_station_points(:,ith_trajectory);
-    flags_near_ends = these_stations<=mean(Station_reference(1:2)) | these_stations>=mean(Station_reference(end-1:end));
-    [segment_vector_start, segment_vector_end] = ...
-        fcn_Path_findOrthogonalTraversalVectorsAtStations(these_stations(flags_near_ends),reference_traversal,1, -1);
-    unit_vectors(flags_near_ends,:) = segment_vector_end - segment_vector_start;
-
-    %% Calculate random path and traversal and save into final structure
-    random_path = unit_normal_vector_start + unit_vectors.*offsets_from_reference(:,ith_trajectory);
-    random_traversal = fcn_Path_convertPathToTraversalStructure(random_path, -1);
-    random_traversals.traversal{ith_trajectory} = random_traversal;
-
-end
-
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % plot the final XY result
-    figure(figNum);
-    hold on;
-
-    % Plot the reference trajectory first
-    plot(reference_traversal.X,reference_traversal.Y,'b.-','Linewidth',4,'Markersize',20);
-
-    % Plot the random results
-    fcn_Path_plotTraversalsXY(random_traversals,figNum);
-    title('Reference traversal and random traversals');
-    xlabel('X [m]');
-    ylabel('Y [m]');
-
-
+% Convert the resulting paths to traversals
+for ith_path = 1:length(random_paths)
+    random_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(random_paths{ith_path}, -1);
 end
 
 if flag_do_debug

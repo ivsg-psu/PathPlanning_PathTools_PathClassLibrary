@@ -495,7 +495,7 @@ The older functions and their replacements:
 | fcn_Path_findClosestPointsToTraversal | fcn_Path_findClosestPointsToPath |
 | fcn_Path_fillOffsetTraversalsAboutTraversal | fcn_Path_fillOffsetPathsAboutPath |
 | fcn_Path_fillRandomTraversalsAboutTraversal | fcn_Path_fillRandomPathsAboutPath |
-| fcn_Path_convertTraversalXYtoSy | fcn_Path_convertXY2St |
+| fcn_Path_convertTraversalXYtoSy | fcn_Path_findOrthoScatterFromPathToPaths |
 | fcn_Path_calcSingleTraversalStandardDeviation | fcn_Path_calcSinglePathStandardDeviation |
 | fcn_Path_plotTraversalXYWithUpperLowerBands | fcn_Path_plotPathXYWithUpperLowerBands |
 | fcn_Path_plotTraversalXYWithVarianceBands | fcn_Path_plotPathXYWithVarianceBands |

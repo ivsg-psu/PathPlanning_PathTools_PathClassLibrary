@@ -12,6 +12,8 @@
 % 2025_07_01 - S. Brennan
 % - removed traversal type to convert function to path type, using
 % fcn_Path_plotTraversalsXY as template
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for paths with NaN values
 
 close all
 
@@ -186,6 +188,13 @@ assert(isequal(get(gcf,'Number'),figNum));
 %% BUG 
 
 
+
+%% BUG case 90002 - a path with a NaN gap is plotted, with the gap
+% It was refused before the 2026_12_27 change (Sean, Q022)
+figNum = 90002;
+gapPath = [0 0; 5 0; NaN NaN; 10 2; 15 2];
+h = fcn_Path_plotPathsXY({gapPath},figNum);
+assert(isequaln(get(h(1),'XData')',gapPath(:,1)) && isequaln(get(h(1),'YData')',gapPath(:,2)));
 
 %% BUG case 90001 - fast mode (-1) opens no figure
 % It opened one before the 2026_12_26 fix

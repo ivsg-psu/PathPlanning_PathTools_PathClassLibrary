@@ -66,3 +66,10 @@ Affects: W014; fcn_Path_calculatePathOffsets, fcn_Path_branchingPointOfPaths, fc
 "When all retire transversals are ready, we'll create wrapper functions for the deprecated traversal functions, to expose warnings and suggest path usage. After that, we'll update the examples."
 Why: "trying to deprecate the use of "Traversals" where not necessary, and use paths instead that are defined as XY(Z)" (Sean, 2026-12-26 11:46 PM).
 Affects: W018 to W022. It replaces the choice of 2026-12-26 (release_audit.md, E11) to leave out heights: functions that got a 3D path and gave [X Y] now give [X Y Z]. 2D results do not change. Chosen by Claude, for Sean to correct: where two 3D paths cross, Z is the height of path_1.
+
+## D010 · 2026-12-27, between 3:57 and 4:00 AM ET · Sean Brennan (clicked in this repo's chat)
+Wrappers for resampled traversals: "Convert stations", so that results stay as they are.  ← Q020 (A)
+3D traversals in the standard deviation, variance band and random functions: "Yes, path results". 2D does not change.  ← Q021 (A)
+The last four functions: "Yes, all four", with their changes: a 3D fault fixed in the closest points, closest points of the average up to 10 m to each side, round markers in the yaw plot, and fcn_Path_plotPathsXY accepts NaN gaps.  ← Q022 (A)
+Why: not given.
+Affects: W021; all traversal functions; fcn_Path_plotPathsXY; Documents/Claude/traversal_wrappers.md.

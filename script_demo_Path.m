@@ -59,11 +59,17 @@
 %   % spatialLowPassFilter (the smoothing of fillRandomPathsAboutPath)
 % - All traversal functions now warn, once per session, that they are being
 %   % deprecated, and name the path function to use
-% - Five traversal functions are now thin wrappers around the path functions,
-%   % with the same results: snapPointOntoNearestTraversal,
-%   % fillOffsetTraversalsAboutTraversal, findTraversalWithMostData,
-%   % findCenterlineVoteFromTraversalToTraversal, and
-%   % plotTraversalXYWithUpperLowerBands
+% - The traversal functions are now thin wrappers around the path functions,
+%   % except convertPathToTraversalStructure. Results are the same, except:
+%   % * fillRandomTraversalsAboutTraversal keeps the heights of 3D references
+%   % * calcSingleTraversalStandardDeviation (and the default of
+%   %   % plotTraversalXYWithVarianceBands) measures 3D from above
+%   % * findAverageTraversalViaOrthoProjection looks for the closest points up
+%   %   % to 10 m to each side
+%   % * findClosestPointsToTraversal: 3D roads that climb at different places
+%   %   % are fixed
+%   % * plotTraversalsYaw draws markers
+% - plotPathsXY accepts paths with NaN values, and plots them with gaps
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
@@ -74,8 +80,8 @@
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu
-% - turn the traversal functions into wrappers around the path functions, that
-%    warn and suggest the path function; then update the examples
+% - update the examples (the walkthrough, and the older chapters of the README)
+%    to use paths instead of traversals
 
 
 %% Make sure we are running out of root directory

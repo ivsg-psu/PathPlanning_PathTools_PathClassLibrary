@@ -71,6 +71,7 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_convertTraversalToPath
 %      fcn_Path_snapPointOntoNearestPath
 %
 % EXAMPLES:
@@ -186,7 +187,7 @@ end
     first_path_point_index,...
     second_path_point_index,...
     percent_along_length] = ...
-    fcn_Path_snapPointOntoNearestPath(point, fcn_INTERNAL_convertTraversalToPath(traversal), figNum);
+    fcn_Path_snapPointOntoNearestPath(point, fcn_Path_convertTraversalToPath(traversal), figNum);
 closest_path_point = closest_path_point(:,1:2);
 
 if flag_do_debug
@@ -206,12 +207,3 @@ end % Ends the function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-%% fcn_INTERNAL_convertTraversalToPath
-function path = fcn_INTERNAL_convertTraversalToPath(traversal)
-% The points of a traversal, as [X Y], or [X Y Z] if it has heights
-path = [traversal.X traversal.Y];
-if isfield(traversal,'Z') && any(traversal.Z~=0)
-    path = [path traversal.Z];
-end
-end % Ends fcn_INTERNAL_convertTraversalToPath

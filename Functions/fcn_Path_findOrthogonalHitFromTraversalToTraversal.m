@@ -100,10 +100,8 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
-%      fcn_Path_convertPathToTraversalStructure
-%      fcn_Path_findTraversalStationSegment
-%      fcn_Path_findProjectionHitOntoPath
+%      fcn_Path_findOrthogonalHitFromPathToPath
+%      fcn_Path_convertTraversalToPath
 %
 % EXAMPLES:
 %
@@ -143,6 +141,10 @@ end
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed fast mode for stations outside the traversal: it gave NaN, while
 %   % normal mode rounds to the closest station. Now both round
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_findOrthogonalHitFromPathToPath,
+%   % with the same results
 
 % TO-DO
 % (none)
@@ -218,18 +220,33 @@ if 0==flag_max_speed
     end
 end
 
-% Round stations outside the traversal to its first or last station (also in
-% fast mode, so that both modes give the same results)
-query_stations(query_stations<central_traversal.Station(1,1))   = central_traversal.Station(1,1);
-query_stations(query_stations>central_traversal.Station(end,1)) = central_traversal.Station(end,1);
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
+end
+
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
+
+% Round stations outside the traversal to its first or last station
+query_stations = min(max(query_stations, central_traversal.Station(1,1)), central_traversal.Station(end,1));
 
 % Does the user want to give a rounding type?
-flag_rounding_type = 1;
+flag_rounding_type = []; % Default is that of the path version
 if 4 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp) % Did the user NOT give an empty value?
-        flag_rounding_type = temp;
-    end
+    flag_rounding_type = varargin{1};
 end
 
 % Define search radius?
@@ -241,234 +258,14 @@ if 5 <= nargin
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-end
-
-if flag_do_debug
-    fig_debug = 2345;
-end
-
-%% Start of main code
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _
-%  |  \/  |     (_)
-%  | \  / | __ _ _ _ __
-%  | |\/| |/ _` | | '_ \
-%  | |  | | (_| | | | | |
-%  |_|  |_|\__,_|_|_| |_|
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-flag_limit_station_range = 0; % Flag that limits the range of stations to search
-
-Nstations = length(query_stations(:,1));
-
-%% Find the unit normal vectors at each of the station points
-[unit_normal_vector_start, unit_normal_vector_end] = ...
-    fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-    query_stations,central_traversal,flag_rounding_type,-1);
-unit_vector_displacement = unit_normal_vector_end - unit_normal_vector_start;
-
-%% Define the sensor vector from the unit vector
-sensor_vector_start = unit_normal_vector_start;
-positive_sensor_vector_end = unit_normal_vector_start + unit_vector_displacement*search_radius;
-negative_sensor_vector_end = unit_normal_vector_start - unit_vector_displacement*search_radius;
-
-
-%% Define the path we are searching from the nearby traversal
-% Need to constrain this to be only within a small range of the s-distance?
-path_to_check = [nearby_traversal.X nearby_traversal.Y];
-traversal_to_check = fcn_Path_convertPathToTraversalStructure(path_to_check, -1);
-
-% Initialize the location of the hits to zeros
-locations_of_hits = zeros(Nstations,2);
-distances_of_hits = zeros(Nstations,1);
-
-%% Loop through all the stations, finding the hit points at each station
-for i_station=1:Nstations
-
-    % Check flag to see if we need to limit the station search range
-    if flag_limit_station_range
-        % Define the query station
-        query_station = query_stations(i_station,1);
-
-        % Define the search region by trimming it down?
-        s_coord_start = query_station - search_radius;
-        s_coord_end = query_station + search_radius;
-
-        % Format: [pathSXY_segment,flag_outside_start, flag_outside_end] = ...
-        [traversal_segment, ~, ~] = ...
-            fcn_Path_findTraversalStationSegment(traversal_to_check, s_coord_start,s_coord_end,-1);
-
-        path_segment_to_check = [traversal_segment.X traversal_segment.Y];
-    else
-        path_segment_to_check = [traversal_to_check.X traversal_to_check.Y];
-    end
-
-    if flag_do_debug
-        % Find results in the search region, plotting results
-        [positive_distance,positive_location] = ...
-            fcn_Path_findProjectionHitOntoPath(...
-            path_segment_to_check,...
-            sensor_vector_start(i_station,:),...
-            positive_sensor_vector_end(i_station,:),0,fig_debug);
-
-        [negative_distance,negative_location] = ...
-            fcn_Path_findProjectionHitOntoPath(...
-            path_segment_to_check,...
-            sensor_vector_start(i_station,:),...
-            negative_sensor_vector_end(i_station,:),0,fig_debug);
-
-    else
-        % Find results in the search region, no plotting
-        [positive_distance,positive_location] = ...
-            fcn_Path_findProjectionHitOntoPath(...
-            path_segment_to_check,...
-            sensor_vector_start(i_station,:),...
-            positive_sensor_vector_end(i_station,:),0,-1);
-        [negative_distance,negative_location] = ...
-            fcn_Path_findProjectionHitOntoPath(...
-            path_segment_to_check,...
-            sensor_vector_start(i_station,:),...
-            negative_sensor_vector_end(i_station,:),0,-1);
-    end
-
-    % make distance outputs positive and neg, based on directionality
-    negative_distance = -1*negative_distance;
-
-    % Check that the distances are not NaN values
-    if all(isnan(positive_distance))
-        positive_location = [nan nan];
-        positive_distance = nan;
-    end
-    if all(isnan(negative_distance))
-        negative_location = [nan nan];
-        negative_distance = nan;
-    end
-
-    % Fill in distances
-    if ~isnan(positive_distance) && ~isnan(negative_distance)
-        % Both positive and negative distances are real values
-        if abs(positive_distance) <= abs(negative_distance)  % Positive side is closer
-            locations_of_hits(i_station,:) = positive_location;
-            distances_of_hits(i_station,1) = positive_distance;
-        else % Negative side is closer
-            locations_of_hits(i_station,:) = negative_location;
-            distances_of_hits(i_station,1) = negative_distance;
-        end
-    elseif ~isnan(positive_distance) && isnan(negative_distance)
-        locations_of_hits(i_station,:) = positive_location;
-        distances_of_hits(i_station,1) = positive_distance;
-    elseif isnan(positive_distance) && ~isnan(negative_distance)
-        locations_of_hits(i_station,:) = negative_location;
-        distances_of_hits(i_station,1) = negative_distance;
-    elseif isnan(positive_distance) && isnan(negative_distance)
-        locations_of_hits(i_station,:) = nan;
-        distances_of_hits(i_station,1) = nan;
-    else
-        error('should not enter here!');
-    end
-end
-
-
-closest_path_points = locations_of_hits;
-closest_distances = distances_of_hits;
-
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    % Prep the figure for plotting
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
-    end
-
-
-    hold on;
-    grid on;
-
-    % Plot the central traversal
-    plot(central_traversal.X,central_traversal.Y,'k','Linewidth',3);
-
-    % Plot the path
-    % plot(path_to_check(:,1),path_to_check(:,2),'bo-','Linewidth',2);
-    plot(path_to_check(:,1),path_to_check(:,2),'o-','Linewidth',2);
-
-
-    axis equal;
-
-    % Plot the station points that originate the query
-    plot(unit_normal_vector_start(:,1),unit_normal_vector_start(:,2),'k.','Markersize',35);
-
-    if flag_do_debug
-        % Add text to indicate station values
-        text_locations = sensor_vector_start;
-        for ith_station = 1:length(query_stations(:,1))
-            text(text_locations(ith_station,1),text_locations(ith_station,2),sprintf('%.0f',query_stations(ith_station,1)),'Color',[0 0 0]);
-        end
-    end
-
-    %     % Show the unit vectors
-    %     normal_unit_vectors_at_stations = ...
-    %         unit_normal_vector_end - unit_normal_vector_start;
-    %     quiver(unit_normal_vector_start(:,1),unit_normal_vector_start(:,2),...
-    %         normal_unit_vectors_at_stations(:,1),normal_unit_vectors_at_stations(:,2),0,'g','Linewidth',3);
-    %
-    %
-    %     legend('Central traversal','Path to check','Station query points','Hit locations','Unit vectors');
-
-
-    % Show the sensor vectors
-    positive_sensor_vector = positive_sensor_vector_end - sensor_vector_start;
-    negative_sensor_vector = negative_sensor_vector_end - sensor_vector_start;
-
-    quiver(sensor_vector_start(:,1),sensor_vector_start(:,2),...
-        positive_sensor_vector(:,1),positive_sensor_vector(:,2),0,'g','Linewidth',3);
-    quiver(sensor_vector_start(:,1),sensor_vector_start(:,2),...
-        negative_sensor_vector(:,1),negative_sensor_vector(:,2),0,'c','Linewidth',3);
-
-    % Plot hit locations
-    plot(locations_of_hits(:,1),locations_of_hits(:,2),'r.','Markersize',30);
-
-    % Add a legend
-    legend('Central traversal','Path to check','Station query points','Sensor vectors (+)','Sensor vectors (-)','Hit locations');
-
-    % Add text to indicate distance result
-    text_locations = sensor_vector_start + unit_vector_displacement.*closest_distances/2;
-    for ith_distance = 1:length(closest_distances)
-        text(text_locations(ith_distance,1),text_locations(ith_distance,2),sprintf('%.2f',closest_distances(ith_distance,1)),'Color',[1 0 0]);
-    end
-
-    % Make axis slightly larger?
-    if flag_rescale_axis
-        temp = axis;
-        axis_range_x = temp(2)-temp(1);
-        axis_range_y = temp(4)-temp(3);
-        percent_larger = 0.3;
-        axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
-    end
-
-
-end % Ends the flag_do_plot if statement
+% The nearby traversal is given as [X Y], so the points found are [X Y] too,
+% as before
+[central_path, stationsToPath] = fcn_Path_convertTraversalToPath(central_traversal);
+[closest_path_points, closest_distances] = ...
+    fcn_Path_findOrthogonalHitFromPathToPath(...
+    stationsToPath(query_stations), central_path, ...
+    [nearby_traversal.X nearby_traversal.Y], ...
+    flag_rounding_type, search_radius, figNum);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
