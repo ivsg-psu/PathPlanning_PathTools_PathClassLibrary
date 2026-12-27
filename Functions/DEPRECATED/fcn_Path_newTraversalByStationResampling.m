@@ -61,6 +61,8 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_newPathByStationResampling
+%      fcn_Path_convertTraversalToPath
 %      fcn_Path_convertPathToTraversalStructure
 %
 % EXAMPLES:
@@ -79,6 +81,10 @@ end
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed heights of 3D traversals, which became zero
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_newPathByStationResampling,
+%   % with the same results
 
 % TO-DO
 % (none)
@@ -141,23 +147,13 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 7878; %#ok<NASGU>
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -168,104 +164,17 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-current_X = input_traversal.X;
-current_Y = input_traversal.Y;
-current_Station = input_traversal.Station;
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
+[input_path, stationsToPath] = fcn_Path_convertTraversalToPath(input_traversal);
+new_path = fcn_Path_newPathByStationResampling(input_path, stationsToPath(new_stations), figNum);
+new_traversal = fcn_Path_convertPathToTraversalStructure(new_path, -1);
 
-interp_X       = interp1(current_Station,current_X,new_stations,'linear','extrap');
-interp_Y       = interp1(current_Station,current_Y,new_stations,'linear','extrap');
-new_path       = [interp_X, interp_Y];
-
-% Keep the heights, if there are any
-if isfield(input_traversal,'Z') && any(input_traversal.Z~=0)
-    interp_Z = interp1(current_Station,input_traversal.Z,new_stations,'linear','extrap');
-    new_path = [new_path, interp_Z];
-end
-new_traversal  = fcn_Path_convertPathToTraversalStructure(new_path, -1);
-
-% The calculation of station is a bit off in the conversion, so fix it here
-% in the cases where the user explicitly starts the station count at zero.
-% For long station lists, this prevents round-off errors from accumulating.
+% If the stations start at zero, keep them as they were given: distances
+% along the INPUT traversal
 if 0==new_stations(1,1)
     new_traversal.Station = new_stations;
-end
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % Prep the figure for plotting
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
-    end
-
-    % Is this 2D or 3D?
-    dimension_of_points = 2;
-
-    % Find size of plotting domain
-    allPointsBeingPlotted = [input_traversal.X input_traversal.Y; new_traversal.X new_traversal.Y];
-    max_plotValues = max(allPointsBeingPlotted);
-    min_plotValues = min(allPointsBeingPlotted);
-    sizePlot = max(max_plotValues) - min(min_plotValues);
-    nudge = sizePlot*0.006; %#ok<NASGU>
-
-    % Find size of plotting domain
-    if flag_rescale_axis
-        percent_larger = 0.3;
-        axis_range = max_plotValues - min_plotValues;
-        if (0==axis_range(1,1))
-            axis_range(1,1) = 2/percent_larger;
-        end
-        if (0==axis_range(1,2))
-            axis_range(1,2) = 2/percent_larger;
-        end
-        if dimension_of_points==3 && (0==axis_range(1,3))
-            axis_range(1,3) = 2/percent_larger;
-        end
-
-        % Force the axis to be equal?
-        if 1==0
-            min_valuesInPlot = min(min_plotValues);
-            max_valuesInPlot = max(max_plotValues);
-        else
-            min_valuesInPlot = min_plotValues;
-            max_valuesInPlot = max_plotValues;
-        end
-
-        % Stretch the axes
-        stretched_min_vertexValues = min_valuesInPlot - percent_larger.*axis_range;
-        stretched_max_vertexValues = max_valuesInPlot + percent_larger.*axis_range;
-        axesTogether = [stretched_min_vertexValues; stretched_max_vertexValues];
-        newAxis = reshape(axesTogether, 1, []);
-        axis(newAxis);
-
-    end
-    % goodAxis = axis;
-
-    hold on;
-    grid on;
-
-    xlabel('X [m]');
-    ylabel('Y [m]');
-
-    plot(input_traversal.X,input_traversal.Y,'b.-','Linewidth',4,'Markersize',30);
-    plot(new_traversal.X,new_traversal.Y,'r.-','Linewidth',2,'Markersize',20);
-    legend('Input traversal','New traversal');
-    title('original traversal and resampled traversal');
-
 end
 
 if flag_do_debug

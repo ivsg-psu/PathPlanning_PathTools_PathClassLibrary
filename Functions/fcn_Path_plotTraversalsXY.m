@@ -1,4 +1,16 @@
 function h = fcn_Path_plotTraversalsXY(traversals,varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalsXY is being deprecated. ' ...
+        'Please use fcn_Path_plotPathsXY instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSXY','1');
+end
+
 % fcn_Path_plotTraversalsXY
 % Plots the XY positions of all paths existing in a data structure
 %
@@ -30,6 +42,7 @@ function h = fcn_Path_plotTraversalsXY(traversals,varargin)
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_plotPathsXY
 %
 % EXAMPLES:
 %
@@ -52,6 +65,11 @@ function h = fcn_Path_plotTraversalsXY(traversals,varargin)
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_plotPathsXY,
+%   % with the same results
 
 % TO-DO
 % (none)
@@ -111,29 +129,10 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 1; % Default is to make a plot
+% The figure number is passed on as it was given
 figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig = figure;
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
-end
-if flag_max_speed
-    flag_do_plots = 0; % Fast mode makes no figures
-    h = [];
-elseif isempty(figNum)
-    temp = figure;
-    figNum = temp.Number;
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
 %% Main code
@@ -147,47 +146,14 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-
-
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    figure(figNum);
-
-    % Check to see if hold is already on. If it is not, set a flag to turn it
-    % off after this function is over so it doesn't affect future plotting
-    flag_shut_hold_off = 0;
-    if ~ishold
-        flag_shut_hold_off = 1;
-        hold on
-    end
-
-    NumTraversals = length(traversals.traversal);
-    h = zeros(NumTraversals,1);
-    for i_path= 1:NumTraversals
-        h(i_path) = plot(traversals.traversal{i_path}.X,traversals.traversal{i_path}.Y,'-o');
-    end
-
-    % Shut the hold off?
-    if flag_shut_hold_off
-        hold off;
-    end
-
-    % Add labels
-    title('X vs Y')
-    xlabel('X [m]')
-    ylabel('Y [m]')
+cellArrayOfPaths = cell(length(traversals.traversal),1);
+for ith_path = 1:length(traversals.traversal)
+    cellArrayOfPaths{ith_path} = [traversals.traversal{ith_path}.X traversals.traversal{ith_path}.Y];
 end
+h = fcn_Path_plotPathsXY(cellArrayOfPaths, figNum);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

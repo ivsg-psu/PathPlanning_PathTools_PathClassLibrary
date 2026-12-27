@@ -17,6 +17,8 @@
 % 2022_01_03
 % - added more checks for positive and neg case distances
 % - output negative distances if in negative direction
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for 3D paths
 
 close all;
 
@@ -893,6 +895,22 @@ warning('on','all');
 [points_fast, distances_fast] = fcn_Path_findOrthogonalHitFromPathToPath([-1; 11],[0 0; 10 0],[0 1; 10 1],[],[],-1);
 assert(isequal(points_normal,[0 1; 10 1]) && isequal(distances_normal,[1; 1]));
 assert(isequal(points_fast,points_normal) && isequal(distances_fast,distances_normal));
+
+%% BUG case 90002 - 3D paths give 3D points, at the height of the nearby path
+% Before the 2026_12_27 fix, the heights were left out. The central path is a
+% 3-4-5 ramp; the nearby path climbs from 10 m to 14 m. The last station has
+% no hit, so its row must be NaN in all three columns
+central3D = [0 0 0; 4 0 3; 8 0 3];
+nearby3D  = [0 1 10; 4 1 14];
+[points3D, distances3D] = fcn_Path_findOrthogonalHitFromPathToPath([2.5; 5; 8],central3D,nearby3D,1,5,-1);
+assert(isequal(size(points3D),[3 3]));
+assert(max(abs(points3D(1:2,:) - [2 1 12; 4 1 14]),[],'all')<1E-10);
+assert(max(abs(distances3D(1:2) - 1))<1E-10);
+assert(all(isnan(points3D(3,:))) && isnan(distances3D(3)));
+
+% With a 2D nearby path, the points are 2D
+points2D = fcn_Path_findOrthogonalHitFromPathToPath(2.5,central3D,nearby3D(:,1:2),1,5,-1);
+assert(max(abs(points2D - [2 1]))<1E-10);
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

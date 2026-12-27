@@ -9,6 +9,11 @@
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
 % - Renamed function from fcn_Path_findIntersectionsBetweenTraversals
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Case 90101 now expects the height of a 3D path 1, which was left out
+% - Added cases 90102 and 90103, for the heights of 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all;
 
@@ -486,6 +491,12 @@ print_results(intersection_points,s_coordinates_in_path_1,s_coordinates_in_path_
 
 
 
+%% TEST case 29001 - an intersection exactly on a repeated point
+path_with_repeat = [0 0; 5 0; 5 0; 10 0];
+crossing_path = [5 -1; 5 1];
+assert(isequal(unique(fcn_Path_findIntersectionsBetweenPaths(path_with_repeat,crossing_path),'rows'),[5 0]));
+assert(isequal(unique(fcn_Path_findIntersectionsBetweenPaths(crossing_path,path_with_repeat),'rows'),[5 0]));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -650,9 +661,39 @@ assert(~any(figHandles==figNum));
 % Both stopped with an error before the 2026_12_26 fix. The second path is a
 % 3-4-5 ramp, crossed halfway: at a station of 5, measured along the slope.
 [points, s_1, s_2] = fcn_Path_findIntersectionsBetweenPaths([4 -3 0; 4 3 0],[0 0 0; 8 0 6]);
-assert(max(abs([points s_1 s_2] - [4 0 3 5]))<1E-12);
+assert(max(abs([points s_1 s_2] - [4 0 0 3 5]))<1E-12);
 [points, s_1, s_2] = fcn_Path_findIntersectionsBetweenPaths([4 -3; 4 -3; 4 3],[0 0; 0 0; 8 0; 8 0]);
 assert(max(abs([points s_1 s_2] - [4 0 3 4]))<1E-12);
+
+%% BUG case 90102 - 3D paths that cross at different heights, as at a bridge
+% The heights were left out before the 2026_12_27 change. Path 1 is crossed
+% halfway up its first segment (length 5, from height 0 to 3). Path 2 is a
+% ramp (length 10, from height 10 to 16) that is crossed at its middle.
+path_1 = [0 0 0; 4 0 3; 8 0 3];
+path_2 = [2 -4 10; 2 4 16];
+[points, s_1, s_2] = fcn_Path_findIntersectionsBetweenPaths(path_1,path_2);
+assert(max(abs([points s_1 s_2] - [2 0 1.5 2.5 5]))<1E-12);
+
+% The height of path 2, found from its station as the header says
+height_2 = interp1(fcn_Path_calcPathStation(path_2,-1), path_2(:,3), s_2);
+assert(abs(height_2 - 13)<1E-12);
+
+% The height is that of path 1, so it is given only if path 1 is 3D
+assert(isequal(size(fcn_Path_findIntersectionsBetweenPaths(path_1,path_2(:,1:2))),[1 3]));
+assert(isequal(size(fcn_Path_findIntersectionsBetweenPaths(path_1(:,1:2),path_2)),[1 2]));
+
+% No crossing: the results are empty, as in 2D
+assert(isempty(fcn_Path_findIntersectionsBetweenPaths(path_1,[0 5 0; 8 5 0])));
+
+%% BUG case 90103 - level 3D paths give the same rows, in the same order, as 2D
+% Path 1 crosses path 2 several times, also at corners, and lies on top of it
+path_1 = [0 0; 10 0; 10 5; 5 5; 5 -5; 0 -5; 0 5];
+path_2 = [-2 0; 3 0; 5 0; 12 3; 5 3; 5 -5; -2 -5];
+[points_2D, s_1_2D, s_2_2D] = fcn_Path_findIntersectionsBetweenPaths(path_1,path_2);
+[points_3D, s_1_3D, s_2_3D] = fcn_Path_findIntersectionsBetweenPaths([path_1 7*ones(7,1)],[path_2 9*ones(7,1)]);
+assert(size(points_2D,1)>4);
+assert(isequal(points_3D(:,1:2),points_2D) && isequal(s_1_3D,s_1_2D) && isequal(s_2_3D,s_2_2D));
+assert(all(points_3D(:,3)==7));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

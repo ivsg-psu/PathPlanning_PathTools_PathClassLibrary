@@ -12,7 +12,8 @@ function fcn_Path_plotPathXYWithVarianceBands(path, varargin)
 % INPUTS:
 %
 %      path: a N x 2 or N x 3 set of coordinates representing the 
-%      [X Y] or [X Y Z] coordinates, in sequence, of a path
+%      [X Y] or [X Y Z] coordinates, in sequence, of a path. The plot is
+%      drawn as seen from above, so Z is not shown.
 %
 %      (OPTIONAL INPUTS)
 %
@@ -35,7 +36,7 @@ function fcn_Path_plotPathXYWithVarianceBands(path, varargin)
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_Path_calcSinglePathStandardDeviation
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
+%      fcn_Path_findOrthogonalPathVectorsAtStations
 %      fcn_Path_plotPathXYWithUpperLowerBands
 %
 % EXAMPLES:
@@ -62,6 +63,8 @@ function fcn_Path_plotPathXYWithVarianceBands(path, varargin)
 % plotTraversalXYWithVarianceBounds
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed the band, which shrank to a point at the start and end of the path
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Header now says how 3D paths are drawn, and names the right dependency
 
 % TO-DO
 % (none)

@@ -3,6 +3,17 @@ function [closestXs, closestYs, closestDistances] = ...
     reference_station_points, reference_traversal, ...
     all_traversals, varargin)
 
+MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER = getenv("MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_findOrthoScatterFromTraversalToTraversals is being deprecated. ' ...
+        'Please use fcn_Path_findOrthoScatterFromPathToPaths instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_FINDORTHOSCATTER','1');
+end
+
 % fcn_Path_findOrthoScatterFromTraversalToTraversals
 % Given a central traversal and a set of stations along that traversal,
 % finds the locations on the nearby traversals that are closest to the central
@@ -92,9 +103,8 @@ function [closestXs, closestYs, closestDistances] = ...
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_findOrthogonalHitFromTraversalToTraversal
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_findOrthoScatterFromPathToPaths
+%      fcn_Path_convertTraversalToPath
 %
 % EXAMPLES:
 %
@@ -124,6 +134,11 @@ function [closestXs, closestYs, closestDistances] = ...
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed plotting with an empty search radius, which stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_findOrthoScatterFromPathToPaths,
+%   % with the same results
 
 % TO-DO
 % (none)
@@ -189,13 +204,33 @@ if 0==flag_max_speed
     end
 end
 
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
+end
+
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
+
+% Round stations outside the traversal to its first or last station
+reference_station_points = min(max(reference_station_points, reference_traversal.Station(1,1)), reference_traversal.Station(end,1));
+
 % Does the user want to give a rounding type?
-flag_rounding_type = 1;
+flag_rounding_type = []; % Default is that of the path version
 if 4 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        flag_rounding_type = temp;
-    end
+    flag_rounding_type = varargin{1};
 end
 
 % Define search radius?
@@ -207,202 +242,15 @@ if 5 <= nargin
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 3454;
-    end
+[reference_path, stationsToPath] = fcn_Path_convertTraversalToPath(reference_traversal);
+all_paths = cell(length(all_traversals.traversal),1);
+for ith_path = 1:length(all_paths)
+    all_paths{ith_path} = fcn_Path_convertTraversalToPath(all_traversals.traversal{ith_path});
 end
-
-
-%% Start of main code
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _
-%  |  \/  |     (_)
-%  | \  / | __ _ _ _ __
-%  | |\/| |/ _` | | '_ \
-%  | |  | | (_| | | | | |
-%  |_|  |_|\__,_|_|_| |_|
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% Fil in default values
-Nstations = length(reference_station_points(:,1));
-Ntraversals = length(all_traversals.traversal);
-
-%% Initialize matrices
-% These are used to save the current reference traversal (so we can
-% check changes after this is updated) and initialize arrays for the loop
-
-closestXs = zeros(Nstations,Ntraversals);
-closestYs = zeros(Nstations,Ntraversals);
-closestDistances = zeros(Nstations,Ntraversals);
-
-if flag_do_debug
-    % Plot the paths
-    fcn_Path_plotTraversalsXY(all_traversals,27272);
-end
-
-%% For each traversal, project from reference orthogonally
-% Search nearest points from reference path to each of the other
-% traversals, saving the results as "closest" values
-
-for ith_traversal = 1:Ntraversals
-    nearby_traversal = all_traversals.traversal{ith_traversal};
-
-    if flag_do_debug
-        [closest_path_points,closest_distances] = ...
-            fcn_Path_findOrthogonalHitFromTraversalToTraversal(...
-            reference_station_points,...
-            reference_traversal,...
-            nearby_traversal,...
-            flag_rounding_type,...
-            search_radius,fig_debug);
-    else
-        [closest_path_points,closest_distances] = ...
-            fcn_Path_findOrthogonalHitFromTraversalToTraversal(...
-            reference_station_points,...
-            reference_traversal,...
-            nearby_traversal,...
-            flag_rounding_type,...
-            search_radius, -1);
-    end
-
-    % Save final results as closest points
-    closestXs(:,ith_traversal) = closest_path_points(:,1);
-    closestYs(:,ith_traversal)  = closest_path_points(:,2);
-    closestDistances(:,ith_traversal) = closest_distances;
-end
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
-    end
-
-    % Is this 2D or 3D?
-    dimension_of_points = 2;
-
-    % Find size of plotting domain
-    allPointsBeingPlotted = [reference_traversal.X reference_traversal.Y; closestXs(:,1),closestYs(:,1)];
-
-    max_plotValues = max(allPointsBeingPlotted);
-    min_plotValues = min(allPointsBeingPlotted);
-    sizePlot = max(max_plotValues) - min(min_plotValues);
-    nudge = sizePlot*0.006; %#ok<NASGU>
-
-    % Find size of plotting domain
-    if flag_rescale_axis
-        percent_larger = 0.3;
-        axis_range = max_plotValues - min_plotValues;
-        if (0==axis_range(1,1))
-            axis_range(1,1) = 2/percent_larger;
-        end
-        if (0==axis_range(1,2))
-            axis_range(1,2) = 2/percent_larger;
-        end
-        if dimension_of_points==3 && (0==axis_range(1,3))
-            axis_range(1,3) = 2/percent_larger;
-        end
-
-        % Force the axis to be equal?
-        if 1==0
-            min_valuesInPlot = min(min_plotValues);
-            max_valuesInPlot = max(max_plotValues);
-        else
-            min_valuesInPlot = min_plotValues;
-            max_valuesInPlot = max_plotValues;
-        end
-
-        % Stretch the axes
-        stretched_min_vertexValues = min_valuesInPlot - percent_larger.*axis_range;
-        stretched_max_vertexValues = max_valuesInPlot + percent_larger.*axis_range;
-        axesTogether = [stretched_min_vertexValues; stretched_max_vertexValues];
-        newAxis = reshape(axesTogether, 1, []);
-        axis(newAxis);
-
-    end
-    % goodAxis = axis;
-
-    hold on;
-    grid on;
-
-    xlabel('X [m]');
-    ylabel('Y [m]');
-    axis equal;
-
-    % Plot the central traversal
-    plot(reference_traversal.X,reference_traversal.Y,'k.-','Linewidth',3,'Markersize',25);
-
-    % Plot the paths
-    fcn_Path_plotTraversalsXY(all_traversals,figNum);
-
-    % Setup to plot the station points (green dots) and sensor vectors
-    % (green and cyan arrows)
-
-    % Find the unit normal vectors at each of the station points
-    [unit_normal_vector_start, unit_normal_vector_end] = ...
-        fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-        reference_station_points,reference_traversal,flag_rounding_type, -1);
-
-    unit_vector_displacement = unit_normal_vector_end - unit_normal_vector_start;
-    sensor_vector_start = unit_normal_vector_start;
-    postive_sensor_vector_end = unit_normal_vector_start + unit_vector_displacement*search_radius;
-    negative_sensor_vector_end = unit_normal_vector_start - unit_vector_displacement*search_radius;
-
-    % Plot the sensor vector origin as green dots
-    plot(sensor_vector_start(:,1),sensor_vector_start(:,2),'g.','Markersize',35);
-
-    % Show the sensor vectors as green arrows (+) and cyan (-)
-    positive_normal_vectors_at_stations = ...
-        postive_sensor_vector_end - sensor_vector_start;
-    negative_normal_vectors_at_stations = ...
-        negative_sensor_vector_end - sensor_vector_start;
-    quiver(sensor_vector_start(:,1),sensor_vector_start(:,2),...
-        positive_normal_vectors_at_stations(:,1),positive_normal_vectors_at_stations(:,2),0,'g','Linewidth',3);  % The 0 term is to prevent scaling
-    quiver(sensor_vector_start(:,1),sensor_vector_start(:,2),...
-        negative_normal_vectors_at_stations(:,1),negative_normal_vectors_at_stations(:,2),0,'c','Linewidth',3);  % The 0 term is to prevent scaling
-
-    % Plot the hits as red circles
-    INTERNAL_plot_only_hits(closestXs,closestYs);
-
-    % If there is only one query trajectory, print the distance
-    if isscalar(all_traversals.traversal)
-
-        % Add a legend - note that the line style, etc tries to be consistent
-        % with the legend in:
-        % fcn_Path_findOrthogonalHitFromTraversalToTraversal
-        legend('Central traversal','Path to check','Station query points','Sensor vectors (+)','Sensor vectors (-)','Hit locations');
-
-        % Add text to indicate distance result
-        text_locations = sensor_vector_start + unit_vector_displacement.*closestDistances/2;
-        for ith_distance = 1:length(closestDistances)
-            text(text_locations(ith_distance,1),text_locations(ith_distance,2),sprintf('%.2f',closestDistances(ith_distance,1)),'Color',[1 0 0]);
-        end
-    end
-
-end % Ends the flag_do_plot if statement
+[closestXs, closestYs, closestDistances] = ...
+    fcn_Path_findOrthoScatterFromPathToPaths(...
+    stationsToPath(reference_station_points), reference_path, all_paths, ...
+    flag_rounding_type, search_radius, figNum);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
@@ -421,28 +269,3 @@ end % Ends the function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-function INTERNAL_plot_only_hits(all_xdata,all_ydata)
-
-xdata_to_keep = [];
-ydata_to_keep = [];
-for i_point = 1:length(all_xdata(:,1))
-
-    % Grab the ith row of data for x and y, convert into columns
-    xdata = all_xdata(i_point,:)';
-    ydata = all_ydata(i_point,:)';
-
-    % Find indices that are not NaN
-    good_x_indices = find(~isnan(xdata));
-    good_y_indices = find(~isnan(ydata));
-    good_indices = intersect(good_x_indices,good_y_indices);
-
-    % Save values
-    xdata_to_keep = [xdata_to_keep; NaN; xdata(good_indices)]; %#ok<AGROW>
-    ydata_to_keep = [ydata_to_keep; NaN; ydata(good_indices)]; %#ok<AGROW>
-end
-
-% Put all the data into a plot
-plot(xdata_to_keep,ydata_to_keep,'ro-','Markersize',15,'Linewidth',3);
-
-end

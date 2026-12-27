@@ -12,6 +12,9 @@
 % - Removed traversal input type and replaced with cell array of paths
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Added BUG cases 90001 and 90002
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90003 and 90004, for 3D reference paths
+% - Changed BUG case 90001: a 3D reference path now gives a 3D path
 close all
 
 
@@ -590,7 +593,7 @@ for Npoints = 2:7
     end
 end
 random_paths = fcn_Path_fillRandomPathsAboutPath([straightPath straightPath(:,1)/10],1);
-assert(isequal(size(random_paths{1}),[11 2]) && ~any(isnan(random_paths{1}),'all'));
+assert(isequal(size(random_paths{1}),[11 3]) && ~any(isnan(random_paths{1}),'all'));
 random_paths = fcn_Path_fillRandomPathsAboutPath(straightPath,1,1,20,0);
 assert(isequal(size(random_paths{1}),[11 2]));
 
@@ -608,6 +611,40 @@ for ith_path = 1:5
     X_values = random_paths{ith_path}(:,1);
     assert(all(diff(X_values)>=-1E-10) && abs(X_values(1))<1E-10 && abs(X_values(end)-100)<1E-10);
 end
+
+%% BUG case 90003 - a sloped 3D reference path keeps its heights
+% Before the 2026_12_27 fix, the heights were left out. The path climbs 3
+% meters over its first 4 meters of X, then is level. As seen from above it
+% is a straight line along X, so swerving changes only Y, and the height at
+% any X is 3/4 of X, but no more than 3
+slopedPath = [0 0 0; 4 0 3; 8 0 3];
+random_paths = fcn_Path_fillRandomPathsAboutPath(slopedPath,1,3,[],0); % At the vertices
+for ith_path = 1:3
+    assert(max(abs(random_paths{ith_path}(:,[1 3]) - [0 0; 4 3; 8 3]),[],'all')<1E-10);
+end
+random_paths = fcn_Path_fillRandomPathsAboutPath(slopedPath,1,3,50,1); % At random stations
+for ith_path = 1:3
+    assert(isequal(size(random_paths{ith_path}),[50 3]));
+    assert(max(abs(random_paths{ith_path}(:,3) - min(3,0.75*random_paths{ith_path}(:,1))))<1E-10);
+    assert(std(random_paths{ith_path}(:,2))>0.1); % It does swerve
+end
+
+%% BUG case 90004 - a level 3D reference gives the same XY as a 2D one
+paths_array = fcn_Path_fillSamplePaths;
+path2D = paths_array{1};
+Npoints = length(path2D(:,1));
+oldRandomState = rng;
+for flag_generate_random_stations = 0:1
+    rng(7); % The same random numbers for both calls
+    random_paths_2D = fcn_Path_fillRandomPathsAboutPath(path2D,2,3,[],flag_generate_random_stations,10);
+    rng(7);
+    random_paths_level = fcn_Path_fillRandomPathsAboutPath([path2D 7*ones(Npoints,1)],2,3,[],flag_generate_random_stations,10);
+    for ith_path = 1:3
+        assert(isequal(random_paths_level{ith_path}(:,1:2),random_paths_2D{ith_path}));
+        assert(max(abs(random_paths_level{ith_path}(:,3) - 7))<1E-10);
+    end
+end
+rng(oldRandomState);
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

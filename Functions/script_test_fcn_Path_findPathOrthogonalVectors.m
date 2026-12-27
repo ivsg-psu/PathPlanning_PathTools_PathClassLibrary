@@ -8,6 +8,8 @@
 %     -- first write of the code
 %     2026_12_25 by S. Brennan (drafted with Claude)
 %     -- added BUG case 90001, for 3D paths
+%     2026_12_27 by S. Brennan (drafted with Claude)
+%     -- added BUG case 90003, for repeated points and vertical steps
 
 close all;
 
@@ -136,6 +138,21 @@ for i_Path = 1:3
 end
 
 
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findPathOrthogonalVectors([0 0; 10 0],5), 'Unrecognized method';
+    @() fcn_Path_findPathOrthogonalVectors([0 0 0 0; 1 0 0 0],1,-1), '2D or 3D vector'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -283,6 +300,24 @@ end
 for flag_rounding_type = 3:4
     [~, joints] = fcn_Path_findPathOrthogonalVectors([0 0; 1 0; 0 0],flag_rounding_type,-1);
     assert(isequal(joints(2,:),[0 1]));
+end
+
+%% BUG case 90003 - repeated points, and vertical steps of a 3D path
+% These have no direction as seen from above. Before the 2026_12_27 fix, the
+% vectors there were NaN. Now they are those of the segment before the step, or,
+% at the start, of the first segment that has a length.
+step_in_middle = [0 0 0; 2 0 0; 2 0 1; 2 0 2; 2 4 2];
+step_at_start  = [0 0 0; 0 0 1; 0 4 1];
+step_at_end    = [0 0 0; 4 0 0; 4 0 1];
+[midpoints, joints] = fcn_Path_findPathOrthogonalVectors(step_in_middle);
+assert(isequal(midpoints,[0 1 0; 0 1 0; 0 1 0; -1 0 0]));
+assert(isequal(joints,[0 1 0; 0 1 0; 0 1 0; 0 1 0; -1 0 0]));
+assert(isequal(fcn_Path_findPathOrthogonalVectors(step_at_start),[-1 0 0; -1 0 0]));
+assert(isequal(fcn_Path_findPathOrthogonalVectors(step_at_end),[0 1 0; 0 1 0]));
+assert(isequal(fcn_Path_findPathOrthogonalVectors(step_in_middle(:,1:2)),midpoints(:,1:2))); % repeated points in 2D
+for flag_rounding_type = 1:4
+    [midpoints, joints] = fcn_Path_findPathOrthogonalVectors(step_in_middle,flag_rounding_type,-1);
+    assert(~any(isnan([midpoints; joints]),'all'));
 end
 
 

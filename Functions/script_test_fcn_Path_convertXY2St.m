@@ -7,6 +7,8 @@
 % - first write of the code
 % 2026_12_25 by S. Brennan (drafted with Claude)
 % - Added BUG cases 90001 to 90003, for 3D points
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 
 
@@ -208,6 +210,22 @@ title('St coordinates');
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_convertXY2St([0 0; 10 0],[1 0 0]), 'must match the dimension';
+    @() fcn_Path_convertXY2St([0 0; 10 0],[1 0],'Height','full3D'), 'Unknown option';
+    @() fcn_Path_convertXY2St([0 0; 10 0],[1 0],HeightMatching='3D'), 'fromAbove'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

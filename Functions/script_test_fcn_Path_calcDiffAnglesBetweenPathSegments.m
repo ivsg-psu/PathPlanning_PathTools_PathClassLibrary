@@ -11,6 +11,8 @@
 %   % * added edgeLengths to variable testing
 %   % * renamed other variables to match inputs
 %   % * added a trival but problem test case from real-world data
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90004, for 3D paths
 
 close all
 
@@ -226,6 +228,23 @@ changeInAngles = fcn_Path_calcDiffAnglesBetweenPathSegments([0 0; 0 0; 1 0; 1 0;
 assert(max(abs(changeInAngles - [0; 0; pi/2]))<1E-12);
 changeInAngles = fcn_Path_calcDiffAnglesBetweenPathSegments([0 0; 1 0; 0 0; 0 0],-1);
 assert(max(abs(changeInAngles - [-pi; 0]))<1E-12);
+
+%% BUG case 90004 - 3D paths: angles from above, lengths along the slope
+% These stopped at the input check before the 2026_12_27 fix. In fast mode,
+% the slope was mixed into the angles
+figNum = 90004;
+fprintf(1,'Figure %.0f: BUG case: 3D paths\n',figNum);
+slopedPath = [0 0 0; 4 0 3; 8 4 3; 8 8 6]; % turns left by 45 degrees, twice
+[changeInAngles, edgeLengths] = fcn_Path_calcDiffAnglesBetweenPathSegments(slopedPath,figNum);
+assert(max(abs(changeInAngles - [pi/4; pi/4]))<1E-12);
+assert(max(abs(edgeLengths - [5; sqrt(32); 5]))<1E-12);
+assert(isequal(changeInAngles, fcn_Path_calcDiffAnglesBetweenPathSegments(slopedPath(:,1:2),-1)));
+assert(isequal(changeInAngles, fcn_Path_calcDiffAnglesBetweenPathSegments(slopedPath,-1)));
+
+% A vertical step has a length, but no heading: it adds no change in angle
+[changeInAngles, edgeLengths] = fcn_Path_calcDiffAnglesBetweenPathSegments([0 0 0; 4 0 0; 4 0 2; 4 4 2],-1);
+assert(max(abs(changeInAngles - [0; pi/2]))<1E-12);
+assert(isequal(edgeLengths,[4; 2; 4]));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

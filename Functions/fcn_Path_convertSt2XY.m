@@ -85,6 +85,9 @@ function XY_points = fcn_Path_convertSt2XY(referencePath,St_input_points, vararg
 % - Updated debugging and input checks
 % 2026_12_25 - S. Brennan (drafted with Claude)
 % - Fixed 3D points, which stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Follows fcn_Path_findOrthogonalPathVectorsAtStations, which now gives 3D
+%   % vectors for 3D paths. The results are unchanged
 
 % TO-DO
 % (none)
@@ -195,6 +198,9 @@ modified_stations = max(modified_stations,0);
 [unit_normal_vector_start, unit_normal_vector_end] = ...
     fcn_Path_findOrthogonalPathVectorsAtStations(modified_stations,central_path, flag_rounding_type, -1);
 
+% The heights are added below, so only the XY of the vectors is used
+unit_normal_vector_start = unit_normal_vector_start(:,1:2);
+unit_normal_vector_end   = unit_normal_vector_end(:,1:2);
 unit_orthogonal_vectors = unit_normal_vector_end - unit_normal_vector_start;
 
 rotation_matrix = [0 1; -1 0];

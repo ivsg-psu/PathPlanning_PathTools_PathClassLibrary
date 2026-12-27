@@ -44,8 +44,10 @@ function [closestXs,closestYs,closestZs,closestYaws] = ...
 %
 % OUTPUTS:
 %
-%      [closestXs,closestYs,closestZs,closestYaws]  = ...
-%          the lane type of each lane, format:table
+%      [closestXs,closestYs,closestZs,closestYaws]: each is N x M, with one
+%      row for each point of the reference path and one column for each path.
+%      closestZs has the heights of the paths at the closest points; for
+%      paths that are 2D, it is 0. closestYaws is 0 unless flag_yaw is 1.
 %
 % DEPENDENCIES:
 %
@@ -80,6 +82,10 @@ function [closestXs,closestYs,closestZs,closestYaws] = ...
 % - Fixed the yaw angles of 3D paths, which included the slope
 % - Fixed plotting of 3D paths, which stopped with an error
 % - Added flag_3D = 1, which stopped with "not yet implemented"
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Fixed several 3D paths that climb at different places: the search looked
+%   % at the wrong part of the path
+% - 2D and 3D paths can now be given together
 
 % TO-DO
 % (none)
@@ -192,15 +198,31 @@ Npaths = length(cellArrayOfPaths);
 
 dimension_of_points = length(cellArrayOfPaths{1,1}(1,:));
 
+if flag_3D
+    allPathDimensions = cellfun(@(thisPath) length(thisPath(1,:)), cellArrayOfPaths);
+    if length(reference_path(1,:))~=3 || any(allPathDimensions(:)~=3)
+        error('With flag_3D set to 1, all paths must be 3D');
+    end
+end
+
+% The stations here only decide where to search. When matching from above,
+% they are measured from above too: two roads side by side that climb at
+% different places have different stations along their slopes
+if flag_3D
+    columns_for_stations = 1:3;
+else
+    columns_for_stations = 1:2;
+end
+
 last_station = zeros(Npaths,1); % extract the max station of each path
 cellArrayOfPathStations = cell(Npaths,1);
 for ith_path = 1:Npaths
-    cellArrayOfPathStations{ith_path,1} = fcn_Path_calcPathStation(cellArrayOfPaths{ith_path},-1);
+    cellArrayOfPathStations{ith_path,1} = fcn_Path_calcPathStation(cellArrayOfPaths{ith_path}(:,columns_for_stations),-1);
     last_station(ith_path)  = cellArrayOfPathStations{ith_path,1}(end);
 end
 
 % Calculate the maximum and minimum lengths of stations
-Station_reference = fcn_Path_calcPathStation(reference_path,-1);
+Station_reference = fcn_Path_calcPathStation(reference_path(:,columns_for_stations),-1);
 longest_station = max(max(last_station), Station_reference(end));
 shortest_station = min(min(last_station), Station_reference(end));
 
@@ -222,14 +244,6 @@ for ith_path = 1:Npaths
     longest_segment = max(longest_segment, max(diff(cellArrayOfPathStations{ith_path,1})));
 end
 station_bound = max(station_bound, longest_segment);
-
-if flag_3D
-    allPathDimensions = cellfun(@(thisPath) length(thisPath(1,:)), cellArrayOfPaths);
-    if length(reference_path(1,:))~=3 || any(allPathDimensions(:)~=3)
-        error('With flag_3D set to 1, all paths must be 3D');
-    end
-end
-
 
 % initializing variables that will record the closest values of each path
 % to the reference path
@@ -286,8 +300,9 @@ for index_reference_path = 1:length(reference_path(:,1)) % loop through all the 
         % pull the X,Y,Z data that are within this station range
         X_tra = cellArrayOfPaths{ith_path}(index_in_station_range,1);
         Y_tra = cellArrayOfPaths{ith_path}(index_in_station_range,2);
-        if 3==dimension_of_points
-            Z_tra = cellArrayOfPaths{ith_path}(index_in_station_range,3);
+        flag_path_has_heights = 3==length(cellArrayOfPaths{ith_path}(1,:));
+        if flag_path_has_heights
+            Z_tra =cellArrayOfPaths{ith_path}(index_in_station_range,3);
         end
 
         % Yaw index cannot be larger than N-1
@@ -312,7 +327,7 @@ for index_reference_path = 1:length(reference_path(:,1)) % loop through all the 
         closestXs(index_reference_path,ith_path) = closest_path_point(1);
         closestYs(index_reference_path,ith_path) = closest_path_point(2);
 
-        if 3==dimension_of_points
+        if flag_path_has_heights
             % interplate Zup
             nearest_Z1 = Z_tra(first_path_point_index);
             nearest_Z2 = Z_tra(second_path_point_index);

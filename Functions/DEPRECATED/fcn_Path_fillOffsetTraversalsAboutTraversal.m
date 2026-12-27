@@ -59,10 +59,8 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_calcSingleTraversalStandardDeviation
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
+%      fcn_Path_fillOffsetPathsAboutPath
 %      fcn_Path_convertPathToTraversalStructure
-%      fcn_Path_plotTraversalsXY
 %
 % EXAMPLES:
 %
@@ -85,6 +83,9 @@ end
 % - fixed some comments
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper, with the same results, around the path version:
+%   % fcn_Path_fillOffsetPathsAboutPath
 
 
 % TO-DO
@@ -147,32 +148,14 @@ if 0==flag_max_speed
 
     end
 end
-% Does user want to specify flag_rounding_type?
-flag_rounding_type = []; % Default is to not do any plotting
-if 3 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        flag_rounding_type = temp;
-    end
+
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-end
-
-if flag_do_debug
-    fig_debug = 12312; %#ok<NASGU>
-end
-
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -183,84 +166,22 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Set defaults
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-Station_reference = reference_traversal.Station;
-Nstations = length(Station_reference);
-% the default number of trajectories to use
-num_trajectories = length(offsets(:,1));
-
-% the default number of points to use
-num_points = Nstations;
-
-
-
-%% Fill in the array of reference station points
-% Each column corresponds to one trajectory.
-
-% Duplicate the station reference points across all trajectories
-reference_station_points = Station_reference*ones(1,num_trajectories);
-
-
-%% Fill in the array of offset distances.
-% Each column corresponds to one trajectory. The matrix multiplication
-% below is (Num_points x 1 ) X (1 x offsets) = Numpoints x offsets
-offsets_from_reference = ones(num_points,1)*offsets';
-
-%% Find projection from reference orthogonally
-
-% Find the unit normal vectors at each of the station points
-[unit_normal_vector_start, unit_normal_vector_end] = ...
-    fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-    reference_station_points(:,1),reference_traversal,flag_rounding_type, -1);
-unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
-
-%% Perform iterations over trajectories
-
-for ith_trajectory =1:num_trajectories
-    % Show user what we are doing?
-    if flag_do_debug
-        fprintf(1,'Generating offset trajectory: %.0d / %.0d \n',ith_trajectory,num_trajectories);
-    end
-
-    % Calculate random path and traversal and save into final structure
-    offset_path = unit_normal_vector_start + unit_vectors.*offsets_from_reference(:,ith_trajectory);
-    offset_traversal = fcn_Path_convertPathToTraversalStructure(offset_path);
-    offset_traversals.traversal{ith_trajectory} = offset_traversal;
-
+% Does user want to specify flag_rounding_type?
+flag_rounding_type = []; % Default is that of the path version
+if 3 <= nargin
+    flag_rounding_type = varargin{1};
 end
 
+% Only XY is used, so the results have no heights, as before
+offset_paths = fcn_Path_fillOffsetPathsAboutPath([reference_traversal.X reference_traversal.Y], ...
+    offsets, flag_rounding_type, figNum);
 
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % plot the final XY result
-    figure(figNum);
-    hold on;
-
-    % Plot the reference trajectory first
-    plot(reference_traversal.X,reference_traversal.Y,'b.-','Linewidth',4,'Markersize',20);
-
-    % Plot the ofset results
-    fcn_Path_plotTraversalsXY(offset_traversals,figNum);
-    title('Reference traversal and offset traversals');
-    xlabel('X [m]');
-    ylabel('Y [m]');
-
-    % Add a legend
-    legend('Reference traversal', 'Offset traversals');
-
+% Convert the resulting paths to traversals
+for ith_path = 1:length(offset_paths)
+    offset_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(offset_paths{ith_path}, -1);
 end
 
 if flag_do_debug

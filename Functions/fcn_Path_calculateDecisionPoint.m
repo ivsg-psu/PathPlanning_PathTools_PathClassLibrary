@@ -28,7 +28,8 @@ function [decisionPoints, metersPerSigma, branchingPoints] = fcn_Path_calculateD
 % INPUTS:
 %
 %      path_1: an N x 2 list of [X Y] points, or N x 3 list of [X Y Z]
-%      points, with N>=2. Heights are not used.
+%      points, with N>=2. The decision point is found as seen from above,
+%      whatever the heights.
 %
 %      sigma_1: the standard deviation of the drives' sideways position
 %      about path_1, in meters: an N x 1 column, one for each point, or one
@@ -51,19 +52,26 @@ function [decisionPoints, metersPerSigma, branchingPoints] = fcn_Path_calculateD
 %      decisionPoints: a K x 2 list of [X Y] points, one for each fork, in
 %      the order of path_1. A row is NaN if its fork has PVIPs for fewer
 %      than two band widths. Empty (0 x 2) if the routes never split.
+%      If both paths are 3D, the list is K x 3, [X Y Z], where Z is the mean
+%      of the heights of the two paths, each at the place closest to the
+%      decision point as seen from above. If only one path is 3D, the list
+%      is K x 2.
 %
 %      metersPerSigma: a K x 1 column: how far the place where the bands
 %      stop overlapping moves for each standard deviation, in meters. It
 %      tells how sharply the decision point is defined: small for a sharp
-%      turn, large for a gentle split. The plot shows it as a circle.
+%      turn, large for a gentle split. The plot shows it as a circle. It is
+%      measured as seen from above.
 %
-%      branchingPoints: a K x 2 list of [X Y] points, where the gap between
-%      the routes reaches GapLimit (see fcn_Path_branchingPointOfPaths)
+%      branchingPoints: a K x 2 list of [X Y] points, or K x 3 if both paths
+%      are 3D, where the gap between the routes reaches GapLimit (see
+%      fcn_Path_branchingPointOfPaths)
 %
 % DEPENDENCIES:
 %
 %      fcn_Path_calculatePathOffsets (for plotting)
 %      fcn_Path_obtainPVIPs
+%      fcn_Path_snapPointToPathViaVectors (for 3D paths)
 %
 % EXAMPLES:
 %
@@ -91,6 +99,9 @@ function [decisionPoints, metersPerSigma, branchingPoints] = fcn_Path_calculateD
 %   % * Finds the forks by itself: the number of forks is no longer an input
 %   % * Plots only when asked. The circle has the radius metersPerSigma, as
 %   %   % the thesis circle for 1 standard deviation
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Two 3D paths now give 3D points; the heights were left out before
 
 % TO-DO:
 %
@@ -188,9 +199,22 @@ for ith_fork = 1:numForks
         continue % A line needs two different widths
     end
     % Fit PVIP = decisionPoint + sigmaMultiple * movement, for X and Y
-    fitted = [ones(size(theseMultiples)) theseMultiples]\PVIPs(flagsThisFork,:);
+    fitted = [ones(size(theseMultiples)) theseMultiples]\PVIPs(flagsThisFork,1:2);
     decisionPoints(ith_fork,:) = fitted(1,:);
     metersPerSigma(ith_fork,1) = norm(fitted(2,:));
+end
+
+% If both paths are 3D, add the heights: the mean of the two paths. Forks
+% with no decision point have NaN in all columns.
+if size(path_1,2)==3 && size(path_2,2)==3 && numForks>0
+    heights = nan(numForks,1);
+    flagsFound = ~isnan(decisionPoints(:,1));
+    if any(flagsFound)
+        heights1 = fcn_INTERNAL_heightAtClosestPlace(decisionPoints(flagsFound,:), path_1);
+        heights2 = fcn_INTERNAL_heightAtClosestPlace(decisionPoints(flagsFound,:), path_2);
+        heights(flagsFound) = (heights1 + heights2)/2;
+    end
+    decisionPoints = [decisionPoints heights];
 end
 
 %% Plot the results (for debugging)?
@@ -228,7 +252,7 @@ if flag_do_plots
     plot(axesHandle, decisionPoints(:,1), decisionPoints(:,2), 'p', 'Color',[0 0 0], 'MarkerFaceColor',[1 0.85 0], 'MarkerSize',16, 'DisplayName','Decision points');
     angles = linspace(0,2*pi,100)';
     for ith_fork = 1:numForks
-        circleXY = decisionPoints(ith_fork,:) + metersPerSigma(ith_fork)*[cos(angles) sin(angles)];
+        circleXY = decisionPoints(ith_fork,1:2) + metersPerSigma(ith_fork)*[cos(angles) sin(angles)];
         plot(axesHandle, circleXY(:,1), circleXY(:,2), '-', 'Color',[0.5 0.5 0.5], 'LineWidth',1, 'HandleVisibility','off');
     end
     xlabel(axesHandle,'X [m]');
@@ -237,7 +261,7 @@ if flag_do_plots
     legend(axesHandle,'Location','southoutside','NumColumns',2);
     if ~isempty(PVIPs)
         % Look closer: all the marked points, with some space around
-        shownPoints = [PVIPs; branchingPoints; decisionPoints(~isnan(decisionPoints(:,1)),:)];
+        shownPoints = [PVIPs(:,1:2); branchingPoints(:,1:2); decisionPoints(~isnan(decisionPoints(:,1)),1:2)];
         margin = 0.25*max([max(shownPoints) - min(shownPoints), 20]);
         axis(axesHandle, [min(shownPoints(:,1))-margin, max(shownPoints(:,1))+margin, min(shownPoints(:,2))-margin, max(shownPoints(:,2))+margin]);
     end
@@ -260,4 +284,13 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% (none)
+
+%% fcn_INTERNAL_heightAtClosestPlace
+function heights = fcn_INTERNAL_heightAtClosestPlace(pointsXY, path3D)
+% The height of a 3D path at the place closest to each point, as seen from
+% above. Points before the start or after the end get the height of that end.
+% (fcn_Path_obtainPVIPs has the same helper.)
+[~, ~, firstRows, secondRows, fractions] = ...
+    fcn_Path_snapPointToPathViaVectors(pointsXY, path3D(:,1:2), 1, -1);
+heights = path3D(firstRows,3) + fractions.*(path3D(secondRows,3) - path3D(firstRows,3));
+end % Ends fcn_INTERNAL_heightAtClosestPlace

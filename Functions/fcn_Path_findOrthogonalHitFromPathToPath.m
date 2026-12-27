@@ -81,10 +81,12 @@ function [closest_path_points,closest_distances] = ...
 %
 %      closest_path_points: a vector of coordinates (N x 2) containing the
 %      [X Y] locations of the nearest points on the target trajectory with
-%      projections from the central trajectory.
+%      projections from the central trajectory. If nearby_path is 3D, the
+%      points are N x 3, [X Y Z], where Z is the height of nearby_path there.
 %
 %      closest_distances: a vector of scalars (Nx1) representing the
-%      distances from the central trajectory to the target trajectory
+%      distances from the central trajectory to the target trajectory. They
+%      are measured as seen from above, also for 3D paths.
 %
 % DEPENDENCIES:
 %
@@ -135,6 +137,8 @@ function [closest_path_points,closest_distances] = ...
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed fast mode for stations outside the path: it gave NaN, while normal
 %   % mode rounds to the closest station. Now both round
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D nearby paths now give 3D points; the heights were left out before
 
 % TO-DO
 % (none)
@@ -271,6 +275,10 @@ Nstations = length(query_stations(:,1));
 [unit_normal_vector_start, unit_normal_vector_end] = ...
     fcn_Path_findOrthogonalPathVectorsAtStations(...
     query_stations,central_path,flag_rounding_type,-1);
+
+% The search is done as seen from above, also for 3D paths
+unit_normal_vector_start = unit_normal_vector_start(:,1:2);
+unit_normal_vector_end   = unit_normal_vector_end(:,1:2);
 unit_vector_displacement = unit_normal_vector_end - unit_normal_vector_start;
 
 %% Define the sensor vector from the unit vector
@@ -283,8 +291,10 @@ negative_sensor_vector_end = unit_normal_vector_start - unit_vector_displacement
 % Need to constrain this to be only within a small range of the s-distance?
 path_to_check = nearby_path;
 
-% Initialize the location of the hits to zeros
-locations_of_hits = zeros(Nstations,2);
+% Initialize the location of the hits to zeros. The hits are on the nearby
+% path, so they are 3D if that path is
+Ndimensions = length(nearby_path(1,:));
+locations_of_hits = zeros(Nstations,Ndimensions);
 distances_of_hits = zeros(Nstations,1);
 
 %% Loop through all the stations, finding the hit points at each station
@@ -341,11 +351,11 @@ for i_station=1:Nstations
 
     % Check that the distances are not NaN values
     if all(isnan(positive_distance))
-        positive_location = [nan nan];
+        positive_location = nan(1,Ndimensions);
         positive_distance = nan;
     end
     if all(isnan(negative_distance))
-        negative_location = [nan nan];
+        negative_location = nan(1,Ndimensions);
         negative_distance = nan;
     end
 

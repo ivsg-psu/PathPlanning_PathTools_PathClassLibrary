@@ -1,4 +1,16 @@
 function fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal, upper_traversal, lower_traversal, varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalXYWithUpperLowerBands is being deprecated. ' ...
+        'Please use fcn_Path_plotPathXYWithUpperLowerBands instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYUPPERLOWER','1');
+end
+
 % fcn_Path_plotTraversalXYWithUpperLowerBands
 % Plots a traversal with a band defined by an upper and lower traversal.
 % All traversals must have the same data length.
@@ -37,6 +49,7 @@ function fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal, upper_tra
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_plotPathXYWithUpperLowerBands
 %
 % EXAMPLES:
 %
@@ -53,6 +66,10 @@ function fcn_Path_plotTraversalXYWithUpperLowerBands(middle_traversal, upper_tra
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
+% - Now a thin wrapper, with the same results, around the path version:
+%   % fcn_Path_plotPathXYWithUpperLowerBands
 
 % TO-DO
 % (none)
@@ -119,46 +136,10 @@ if 0==flag_max_speed
     end
 end
 
-% Grab key variables
-X_middle = middle_traversal.X;
-Y_middle = middle_traversal.Y;
-Nstations = length(X_middle(:,1));
-
-X_upper = upper_traversal.X;
-Y_upper = upper_traversal.Y;
-if Nstations~=length(X_upper(:,1))
-    error('The number of data points in the upper_traversal must match the middle_traversal');
-end
-
-X_lower = lower_traversal.X;
-Y_lower = lower_traversal.Y;
-if Nstations~=length(X_lower(:,1))
-    error('The number of data points in the lower_traversal must match the middle_traversal');
-end
-
-
-% Does user want to show the plots?
-flag_do_plots = 1; % Default is to make a plot
+% The figure number is passed on as it was given
 figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig = figure;
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
-end
-if flag_max_speed
-    flag_do_plots = 0; % Fast mode makes no figures
-elseif isempty(figNum)
-    temp = figure;
-    figNum = temp.Number;
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
 %% Main code
@@ -172,60 +153,13 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Generate top and bottom paths
-top_path = [X_upper, Y_upper];
-bottom_path = [X_lower, Y_lower];
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % plot the final XY result
-    figure(figNum);
-
-    % Check to see if the hold was on?
-    flag_hold_was_off = 0;
-    if ~ishold
-        flag_hold_was_off = 1;
-        hold on;
-    end
-
-    % Plot the reference trajectory first
-    main_plot_handle = plot(X_middle,Y_middle,'.-','Linewidth',4,'Markersize',20);
-    plot_color = get(main_plot_handle,'Color');
-
-    % % Now make the patch as one object (THIS ONLY WORKS IF NO CROSSINGS)
-    % x_vector = [top_path(:,1)', fliplr(bottom_path(:,1)')];
-    % y_vector = [top_path(:,2)', fliplr(bottom_path(:,2)')];
-    % patch = fill(x_vector, y_vector,[128 193 219]./255);
-    % set(patch, 'edgecolor', 'none');
-    % set(patch, 'FaceAlpha', 0.5);
-
-    % Now make the patch segment by segment
-    for i_patch = 2:Nstations
-        x_vector = [top_path((i_patch-1):i_patch,1)', fliplr(bottom_path((i_patch-1):i_patch,1)')];
-        y_vector = [top_path((i_patch-1):i_patch,2)', fliplr(bottom_path((i_patch-1):i_patch,2)')];
-        patch = fill(x_vector, y_vector,plot_color);
-        %patch = fill(x_vector, y_vector,(plot_color*0.8 + 0.2*[1 1 1]));
-        set(patch, 'edgecolor', 'none');
-        set(patch, 'FaceAlpha', 0.2);
-    end
-
-    % Put hold back to the original state
-    if flag_hold_was_off
-        hold off;
-    end
-end
+fcn_Path_plotPathXYWithUpperLowerBands(...
+    [middle_traversal.X middle_traversal.Y], ...
+    [upper_traversal.X upper_traversal.Y], ...
+    [lower_traversal.X lower_traversal.Y], figNum);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

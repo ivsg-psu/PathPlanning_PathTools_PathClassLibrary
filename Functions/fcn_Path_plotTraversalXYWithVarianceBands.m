@@ -1,4 +1,16 @@
 function fcn_Path_plotTraversalXYWithVarianceBands(reference_traversal, varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalXYWithVarianceBands is being deprecated. ' ...
+        'Please use fcn_Path_plotPathXYWithVarianceBands instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALXYVARIANCE','1');
+end
+
 % fcn_Path_plotTraversalXYWithVarianceBands
 % Plots a traversal with a variance band around the path
 %
@@ -34,10 +46,9 @@ function fcn_Path_plotTraversalXYWithVarianceBands(reference_traversal, varargin
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_convertPathToTraversalStructure
+%      fcn_Path_plotPathXYWithVarianceBands
+%      fcn_Path_convertTraversalToPath
 %      fcn_Path_calcSingleTraversalStandardDeviation
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
-%      fcn_Path_plotTraversalXYWithUpperLowerBands
 %
 % EXAMPLES:
 %
@@ -60,6 +71,11 @@ function fcn_Path_plotTraversalXYWithVarianceBands(reference_traversal, varargin
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed the band, which shrank to a point at the start and end
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_plotPathXYWithVarianceBands,
+%   % as seen from above, also for 3D traversals
 
 % TO-DO
 % (none)
@@ -120,35 +136,13 @@ if 0==flag_max_speed
     end
 end
 
-% Does the user want to specify standard deviation?
-std_deviation = fcn_Path_calcSingleTraversalStandardDeviation(reference_traversal); % Default
-if 2 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        std_deviation = temp;
-    end
-end
-
-
-
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT make a plot
+% The figure number is passed on as it was given
 figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 8838; %#ok<NASGU>
-    end
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -159,61 +153,19 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Grab key variables
-Station_reference = reference_traversal.Station;
-Nstations = length(Station_reference(:,1));
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-% the default number of points to use
-num_points = Nstations;
-
-%% Fill in the array of stations.
-reference_station_points = Station_reference;
-
-%% Fill in the array of offset distances.
-% Each column corresponds to one trajectory.
-offsets_from_reference = std_deviation*ones(num_points,1);
-
-%% Find offsets from trajectory
-% Set the projection type (see help in function below for details)
-flag_rounding_type = 4; % This averages the projection vectors along segments
-
-% Find the unit normal vectors at each of the station points
-[unit_normal_vector_start, unit_normal_vector_end] = ...
-    fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-    reference_station_points(:,1),reference_traversal,flag_rounding_type);
-unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
-
-% At the start and end, the vectors of this rounding type point along the
-% traversal, which would shrink the band to a point. So use the sideways
-% vectors of the first and last segments there.
-flags_at_ends = reference_station_points==reference_station_points(1) | reference_station_points==reference_station_points(end);
-[end_vector_start, end_vector_end] = ...
-    fcn_Path_findOrthogonalTraversalVectorsAtStations(...
-    reference_station_points(flags_at_ends),reference_traversal,1);
-unit_vectors(flags_at_ends,:) = end_vector_end - end_vector_start;
-
-%% Calculate random path and traversal and save into final structure
-top_path = unit_normal_vector_start + unit_vectors.*offsets_from_reference(:,1);
-bottom_path = unit_normal_vector_start - unit_vectors.*offsets_from_reference(:,1);
-upper_traversal = fcn_Path_convertPathToTraversalStructure(top_path);
-lower_traversal = fcn_Path_convertPathToTraversalStructure(bottom_path);
-
-
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    fcn_Path_plotTraversalXYWithUpperLowerBands( reference_traversal, upper_traversal, lower_traversal, figNum);
+% Does the user want to specify standard deviation?
+std_deviation = [];
+if 2 <= nargin
+    std_deviation = varargin{1};
 end
+if isempty(std_deviation)
+    std_deviation = fcn_Path_calcSingleTraversalStandardDeviation(reference_traversal, -1); % Default
+end
+
+fcn_Path_plotPathXYWithVarianceBands(fcn_Path_convertTraversalToPath(reference_traversal), std_deviation, figNum);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
@@ -234,5 +186,3 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-

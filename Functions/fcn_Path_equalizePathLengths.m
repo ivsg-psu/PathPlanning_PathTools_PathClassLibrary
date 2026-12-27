@@ -16,8 +16,11 @@ function [cellArrayOfEqualizedPaths, leastExtensionIndex, bestStartIndex, bestEn
 % INPUTS:
 %
 %     cellArrayOfUnequalPaths: a cell array of paths, with each path
-%     containing Nx2 vectors containing [X, Y] positions. Note, the value
-%     of N may be different for each entry in the cell array.
+%     containing Nx2 or Nx3 vectors containing [X, Y] or [X, Y, Z]
+%     positions. Note, the value of N may be different for each entry in the
+%     cell array. Lengths, extensions and cuts are as seen from above (XY),
+%     so roads on different levels, such as on and under a bridge, cannot be
+%     told apart.
 %
 %     (OPTIONAL INPUTS)
 %
@@ -31,7 +34,12 @@ function [cellArrayOfEqualizedPaths, leastExtensionIndex, bestStartIndex, bestEn
 %
 %     cellArrayOfEqualizedPaths: a cell array of paths, with each path
 %     containing Nx2 vectors containing [X, Y] positions. Note, the value
-%     of N may be different for each entry in the cell array.
+%     of N may be different for each entry in the cell array. A path given
+%     as Nx3 comes back as Nx3, also if others are Nx2. The height of a new
+%     end is that of the path itself: where a path is cut, it is the height
+%     of the path at the cut. Where a path is extended, the new piece goes
+%     straight on with the slope of the segment it extends. If that segment
+%     is very short, a small error in its heights gives a steep extension.
 %
 %     leastExtensionIndex: the index of the path that had the least amount
 %     of extension. This is useful to identify which path is likely the
@@ -68,6 +76,11 @@ function [cellArrayOfEqualizedPaths, leastExtensionIndex, bestStartIndex, bestEn
 % - Fixed paths that must be shortened: they got a new end behind their old
 %   % one, so they doubled back. They are now cut at the new end
 % - Fixed closed loops, which lost their closing point
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now takes 3D paths too, which stopped with an error before: the work is
+%   % done as seen from above, and the new ends get a height
+% - Added a warning if paths do not overlap at all
+% - The debug plot's legend says path, not traversal
 
 % TO DO
 % (none)
@@ -167,18 +180,19 @@ if flag_do_debug
     colorsPerData = zeros(Npaths,3);
     for ith_data = 1:Npaths
         h_plot = plot(cellArrayOfUnequalPaths{ith_data}(:,1), cellArrayOfUnequalPaths{ith_data}(:,2),...
-            '.-','LineWidth',5,'MarkerSize',20, 'DisplayName',sprintf('Traversal %.0f',ith_data));
+            '.-','LineWidth',5,'MarkerSize',20, 'DisplayName',sprintf('Path %.0f',ith_data));
         colorsPerData(ith_data,:) = get(h_plot,'Color');
     end
     legend
 end  
 
 % Remove any points that repeat the one just before them. (Points that are
-% visited again later, such as the end of a closed loop, are kept.)
+% visited again later, such as the end of a closed loop, are kept.) Only XY is
+% compared: from above, two heights at one place are the same point.
 goodCellArrayOfUnequalPaths = cell(Npaths,1);
 for ith_path = 1:Npaths
     thisPath = cellArrayOfUnequalPaths{ith_path};
-    goodCellArrayOfUnequalPaths{ith_path,1} = thisPath([true; any(diff(thisPath,1,1)~=0,2)],:);
+    goodCellArrayOfUnequalPaths{ith_path,1} = thisPath([true; any(diff(thisPath(:,1:2),1,1)~=0,2)],:);
 end
 
 % Project paths to be exactly as long as the longest one
@@ -238,13 +252,13 @@ if flag_do_plots
         flag_rescale_axis = 1;
     end
     
-    % Is this 2D or 3D?
+    % The plot is drawn as seen from above, also for 3D paths
     dimension_of_points = 2;
 
     % Find size of plotting domain
     allPointsBeingPlotted = [];
     for ith_data = 1:Npaths
-        allPointsBeingPlotted = [allPointsBeingPlotted; cellArrayOfUnequalPaths{ith_data}; cellArrayOfEqualizedPaths{ith_data}]; %#ok<AGROW>
+        allPointsBeingPlotted = [allPointsBeingPlotted; cellArrayOfUnequalPaths{ith_data}(:,1:2); cellArrayOfEqualizedPaths{ith_data}(:,1:2)]; %#ok<AGROW>
     end
     max_plotValues = max(allPointsBeingPlotted);
     min_plotValues = min(allPointsBeingPlotted);
@@ -466,15 +480,18 @@ end % Ends fcn_INTERNAL_findPathThatSticksOutMost
 %% fcn_INTERNAL_extendPaths
 function [cellArrayOfEqualizedPaths, distanceExtended] = fcn_INTERNAL_extendPaths(cellArrayOfUnequalPaths)
 
+% Where each path must end is decided as seen from above, so with XY only
+cellArrayOfXYPaths = cellfun(@(thisPath) thisPath(:,1:2), cellArrayOfUnequalPaths, 'UniformOutput', false);
+
 % Find all the endPoints and endVectors of all the traversals
-[allEndPositions, allEndVectors] = fcn_INTERNAL_getLastPointAndLastVector(cellArrayOfUnequalPaths);
+[allEndPositions, allEndVectors] = fcn_INTERNAL_getLastPointAndLastVector(cellArrayOfXYPaths);
 
 % Find the longest distance from one path's tail to another
 longestDistance = fcn_INTERNAL_findMaxTailDistanceDisparity(allEndPositions);
  
 % Using the longest distance, see which traversal extends out the
 % furthest from the others. 
-[index_of_longest, flag_ExtendPaths] = fcn_INTERNAL_findPathThatSticksOutMost(cellArrayOfUnequalPaths, longestDistance);
+[index_of_longest, flag_ExtendPaths] = fcn_INTERNAL_findPathThatSticksOutMost(cellArrayOfXYPaths, longestDistance);
 
 % Project paths to be exactly as long as the longest one?
 
@@ -515,10 +532,13 @@ for ith_wall = 1:Npaths
         [cutPath, flag_was_cut] = fcn_INTERNAL_cutAtLine(cellArrayOfUnequalPaths{this_wall}, longest_pathPoint, longest_pathVector);
         if flag_was_cut
             cellArrayOfEqualizedPaths{this_wall} = cutPath;
-            newEndLocations(this_wall,:) = cutPath(end,:);
+            newEndLocations(this_wall,:) = cutPath(end,1:2);
             continue
         end
     end
+
+    % The new end of this path, with a height if the path is 3D
+    newEnd = fcn_INTERNAL_addHeightToNewEnd(cellArrayOfUnequalPaths{this_wall}, newEndLocations(this_wall,:));
 
     % Make path longer? or replace end?
     % If flag_ExtendPaths is equal to 1, then we need to make the path
@@ -526,7 +546,7 @@ for ith_wall = 1:Npaths
     if 1==flag_ExtendPaths(ith_wall,1)
         % Make path longer
         if ith_wall~=index_of_longest
-            cellArrayOfEqualizedPaths{this_wall} = [cellArrayOfUnequalPaths{this_wall}; newEndLocations(this_wall,:)];
+            cellArrayOfEqualizedPaths{this_wall} = [cellArrayOfUnequalPaths{this_wall}; newEnd];
         else
             % Keep original path
             cellArrayOfEqualizedPaths{this_wall} = cellArrayOfUnequalPaths{this_wall};
@@ -535,7 +555,7 @@ for ith_wall = 1:Npaths
         % Replace end
         if ith_wall~=index_of_longest
             cellArrayOfEqualizedPaths{this_wall} = cellArrayOfUnequalPaths{this_wall};
-            cellArrayOfEqualizedPaths{this_wall}(end,:) = newEndLocations(this_wall,:);
+            cellArrayOfEqualizedPaths{this_wall}(end,:) = newEnd;
         else
             % Keep original path
             cellArrayOfEqualizedPaths{this_wall} = cellArrayOfUnequalPaths{this_wall};
@@ -546,22 +566,39 @@ end
 distanceExtended = sum((allEndPositions-newEndLocations).^2,2).^0.5;
 end % Ends fcn_INTERNAL_extendPaths
 
+%% fcn_INTERNAL_addHeightToNewEnd
+function newEnd = fcn_INTERNAL_addHeightToNewEnd(path, newEndXY)
+% The new end lies on the straight line through the last segment of the path.
+% If the path is 3D, adds the height of that line at the new end.
+newEnd = newEndXY;
+if 3==size(path,2)
+    lastVector = path(end,:) - path(end-1,:);
+
+    % How far the new end is past the old one, as a fraction of the length of
+    % the last segment, seen from above (negative: before the old end)
+    fraction = ((newEndXY-path(end,1:2))*lastVector(1,1:2)')/sum(lastVector(1,1:2).^2);
+    newEnd = [newEndXY, path(end,3) + fraction*lastVector(1,3)];
+end
+end % Ends fcn_INTERNAL_addHeightToNewEnd
+
 %% fcn_INTERNAL_cutAtLine
 function [cutPath, flag_was_cut] = fcn_INTERNAL_cutAtLine(path, linePoint, forwardVector)
 % If the end of the path is past a line, cuts the path at the place, nearest
 % to its end, where it crosses the line. The line goes through linePoint, at
-% a right angle to forwardVector.
+% a right angle to forwardVector. Both are XY. A 3D path is cut as seen from
+% above, and gets its own height at the cut.
 cutPath = path;
 flag_was_cut = false;
 
 % How far each point is ahead of the line (negative: before it)
-aheadOfLine = (path-linePoint)*forwardVector';
+aheadOfLine = (path(:,1:2)-linePoint)*forwardVector';
 if aheadOfLine(end)<=0
     return % The end is not past the line
 end
 
 lastPointBefore = find(aheadOfLine<=0,1,'last');
 if isempty(lastPointBefore)
+    warning('A path lies completely beyond the end of another one. It cannot be cut to the same length, so its new end is behind its old one.');
     return % The path never crosses the line
 end
 fraction = -aheadOfLine(lastPointBefore)/(aheadOfLine(lastPointBefore+1)-aheadOfLine(lastPointBefore));

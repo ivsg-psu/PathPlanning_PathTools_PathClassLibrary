@@ -36,6 +36,11 @@
 % - Added full assertion tests on output variables
 % - Added figure open/close assertions
 % - Added automated assertion testing
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 
@@ -845,6 +850,19 @@ assert(isequal(path_segments,1));
 % This stopped with an error before the 2026_12_26 fix
 distance = fcn_Path_findProjectionHitOntoPath([0 1; 2 1],[1 0],[1 2],[],[]);
 assert(1==distance);
+
+%% BUG case 90002 - a 3D path gives 3D locations, at the height of the path
+% Before the 2026_12_27 fix, 3D paths were refused. The path climbs from 10 m
+% to 14 m over 4 m, then stays level. The beam crosses it at X = 1 and X = 7
+path3D = [0 0 10; 4 4 14; 8 0 14];
+[distances, locations, segments] = fcn_Path_findProjectionHitOntoPath(path3D,[0 1],[8 1],2,[]);
+assert(max(abs(distances - [1; 7]))<1E-10);
+assert(max(abs(locations - [1 1 11; 7 1 14]),[],'all')<1E-10);
+assert(isequal(segments,[1; 2]));
+
+% A miss gives NaN in all three columns
+[distance, location] = fcn_Path_findProjectionHitOntoPath(path3D,[0 9],[8 9],0,-1);
+assert(isnan(distance) && isequal(size(location),[1 3]) && all(isnan(location)));
 
 % %% Non intersection cases
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -2356,4 +2374,18 @@ if isfield(plotting,'FigureExpected') && plotting.FigureExpected==1
     assert(isequal(get(gcf,'Number'),inputs.figNum));
 end
 
+end
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findProjectionHitOntoPath([0 0; 10 0],[5 -1],[5 1],7), 'unrecognized value'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
 end

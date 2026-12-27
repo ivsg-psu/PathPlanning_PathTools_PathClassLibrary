@@ -70,6 +70,8 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_findPathStationSegment
+%      fcn_Path_convertTraversalToPath
 %      fcn_Path_convertPathToTraversalStructure
 %
 % EXAMPLES:
@@ -98,6 +100,10 @@ end
 % - Fixed the flags: a query exactly at the first or last station was
 %   % reported as outside
 % - Fixed heights of 3D traversals, which became zero
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_findPathStationSegment,
+%   % with the same results
 
 % TO-DO
 % (none)
@@ -164,31 +170,13 @@ if 0==flag_max_speed
     end
 end
 
-% Check that the start is strictly before the end
-if s_coord_start>s_coord_end
-    warning('S coordinates of start and end are out of order. These will be automatically corrected, but the results may be incorrect.');
-    temp = s_coord_end;
-    s_coord_end = s_coord_start;
-    s_coord_start = temp;
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 272763; %#ok<NASGU>
-    end
-end
-
-
-%% Find the closest point
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _       
 %  |  \/  |     (_)      
@@ -198,143 +186,15 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Are the input vectors the right shape?
-Npoints_in_path = length(long_traversal.Station);
 
-% Set default outputs
-flag_outside_start = 0;
-flag_outside_end   = 0;
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-% Use find function to grab values
-path_segment_start_index = find(long_traversal.Station < s_coord_start,1,'last');
-path_segment_end_index   = find(long_traversal.Station >s_coord_end,1,'first');
-
-% Check if we've gone past the ends of the path
-if isempty(path_segment_start_index) % There is no s-coordinate in the path smaller than the start
-    path_segment_start_index = 1;
-    % Exactly at the first station is not outside
-    flag_outside_start = double(s_coord_start<long_traversal.Station(1));
-end
-if isempty(path_segment_end_index) % There is no s-coordinate in the path larger than the end
-    path_segment_end_index = Npoints_in_path;
-    % Exactly at the last station is not outside
-    flag_outside_end   = double(s_coord_end>long_traversal.Station(end));
-end
-
-% Check to see if start index is the end of path
-% Are all path s-coordinates are smaller than the start?
-if Npoints_in_path == path_segment_start_index  
-    path_segment_start_index = Npoints_in_path - 1;
-    path_segment_end_index = Npoints_in_path;
-end
-
-% Check to see if end index is the start of path?
-if 1 == path_segment_end_index  % All path s-coordinates are larger than the end
-    path_segment_start_index = 1;
-    path_segment_end_index = 2;
-end
-
-% Check to see if start and end of segment are the same (degenerate case)
-if path_segment_start_index == path_segment_end_index
-    path_segment_start_index = path_segment_end_index - 1;
-end
-
-% Grab the path segment that is closest to the given s-coordinates
-traversal_trimmed_path = ...
-    [long_traversal.X(path_segment_start_index:path_segment_end_index,:),...
-    long_traversal.Y(path_segment_start_index:path_segment_end_index,:)];
-
-% Keep the heights, if there are any
-if isfield(long_traversal,'Z') && any(long_traversal.Z~=0)
-    traversal_trimmed_path = [traversal_trimmed_path, ...
-        long_traversal.Z(path_segment_start_index:path_segment_end_index,:)];
-end
-
-traversal_trimmed = fcn_Path_convertPathToTraversalStructure(traversal_trimmed_path,-1);
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _                 
-%  |  __ \     | |                
-%  | |  | | ___| |__  _   _  __ _ 
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/ 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
- % Prep the figure for plotting
-    temp_h = figure(figNum);
-    flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
-        flag_rescale_axis = 1;
-    end
-    
-    % Is this 2D or 3D?
-    dimension_of_points = 2;
-
-    % Find size of plotting domain
-    allPointsBeingPlotted = [long_traversal.X,long_traversal.Y; traversal_trimmed.X,traversal_trimmed.Y];
-    max_plotValues = max(allPointsBeingPlotted);
-    min_plotValues = min(allPointsBeingPlotted);
-    sizePlot = max(max_plotValues) - min(min_plotValues);
-    nudge = sizePlot*0.006; %#ok<NASGU>
-
-    % Find size of plotting domain
-    if flag_rescale_axis
-        percent_larger = 0.3;
-        axis_range = max_plotValues - min_plotValues;
-        if (0==axis_range(1,1))
-            axis_range(1,1) = 2/percent_larger;
-        end
-        if (0==axis_range(1,2))
-            axis_range(1,2) = 2/percent_larger;
-        end
-        if dimension_of_points==3 && (0==axis_range(1,3))
-            axis_range(1,3) = 2/percent_larger;
-        end
-
-        % Force the axis to be equal?
-        if 1==1
-            min_valuesInPlot = min(min_plotValues);
-            max_valuesInPlot = max(max_plotValues);
-        else
-            min_valuesInPlot = min_plotValues;
-            max_valuesInPlot = max_plotValues;
-        end
-
-        % Stretch the axes
-        stretched_min_vertexValues = min_valuesInPlot - percent_larger.*axis_range;
-        stretched_max_vertexValues = max_valuesInPlot + percent_larger.*axis_range;
-        axesTogether = [stretched_min_vertexValues; stretched_max_vertexValues];
-        newAxis = reshape(axesTogether, 1, []);
-        axis(newAxis);
-
-    end
-    % goodAxis = axis;
-
-    hold on;
-    grid on;
-    axis equal;
-
-    xlabel('X [m]');
-    ylabel('Y [m]');
-
-
-    % Plot the path
-    plot(long_traversal.X,long_traversal.Y,'r.-','Linewidth',5, 'MarkerSize',30,'DisplayName','Input path');       
-    
-    % Plot the results
-    plot(traversal_trimmed.X,traversal_trimmed.Y,'b.-','Linewidth',3,'MarkerSize',15,'DisplayName','Trimmed path');   
-
-    legend;
-
-    text(traversal_trimmed.X(1),traversal_trimmed.Y(1),'Start');   
-    text(traversal_trimmed.X(end),traversal_trimmed.Y(end),'End');     
-    
-end % Ends the flag_do_debug if statement
-
+[long_path, stationsToPath] = fcn_Path_convertTraversalToPath(long_traversal);
+[path_trimmed, flag_outside_start, flag_outside_end] = ...
+    fcn_Path_findPathStationSegment(long_path, ...
+    stationsToPath(s_coord_start), stationsToPath(s_coord_end), figNum);
+traversal_trimmed = fcn_Path_convertPathToTraversalStructure(path_trimmed, -1);
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 

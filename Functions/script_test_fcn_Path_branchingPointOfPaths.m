@@ -7,6 +7,10 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - first write of the code
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90001, for the heights and stations of 3D paths
+% - Changed test case 20007, which checked that heights were left out
 
 % TO-DO:
 %
@@ -166,15 +170,21 @@ X = (0:100)';
 branchingPoints = fcn_Path_branchingPointOfPaths([X 0*X], [50 -50; 50 50]);
 assert(size(branchingPoints,1)==1 && abs(branchingPoints(1)-50.75)<0.01 && abs(branchingPoints(2))<1E-9);
 
-%% TEST case: Heights are not used
+%% TEST case: Heights do not move the branching point, as seen from above
 figNum = 20007;
-titleString = sprintf('TEST case: Heights are not used');
+titleString = sprintf('TEST case: Heights do not move the branching point, as seen from above');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [straightPath, arcPath] = fcn_INTERNAL_arcFork(0, 1);
 branchingPoint2D = fcn_Path_branchingPointOfPaths(straightPath, arcPath);
 branchingPoint3D = fcn_Path_branchingPointOfPaths([straightPath straightPath(:,1)/10], [arcPath 0*arcPath(:,1)]);
-assert(isequal(branchingPoint2D, branchingPoint3D));
+assert(isequal(size(branchingPoint3D),[1 3]) && isequal(branchingPoint2D, branchingPoint3D(1:2)));
+
+% Level paths: the stations are the same as in 2D also
+[~, stations1_2D, stations2_2D, sides2D] = fcn_Path_branchingPointOfPaths(straightPath, arcPath);
+[levelPoint, stations1, stations2, sides] = fcn_Path_branchingPointOfPaths([straightPath 0*straightPath(:,1)+5], [arcPath 0*arcPath(:,1)+9]);
+assert(isequal(levelPoint,[branchingPoint2D 5]) && isequal(sides,sides2D));
+assert(abs(stations1-stations1_2D)<1E-9 && abs(stations2-stations2_2D)<1E-9);
 
 %% TEST case: Wrong inputs are errors
 figNum = 20008;
@@ -268,8 +278,36 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',[slow_meth
 
 % close all;
 
-%% BUG
-% (none yet)
+%% BUG case 90001 - 3D paths give heights, and stations along the slope
+% Before the 2026_12_27 fix, heights were left out, and stations were as seen
+% from above
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: 3D paths give heights, and stations along the slope\n',figNum);
+
+% Path 2 crosses path 1 at X = 4, so the gap after it is X-4. It is 1.5 at
+% X = 5.5, which is 0.375 of the way along the last segment of path 1. That
+% segment is 5 long (4 ahead, 3 up). Path 2 is 20 long (16 ahead, 12 up), and
+% is crossed halfway.
+path_1 = [0 0 0; 4 0 0; 8 0 3];
+path_2 = [4 -8 0; 4 8 12];
+[branchingPoint, stations1, stations2, sides] = fcn_Path_branchingPointOfPaths(path_1, path_2, FigNum=figNum);
+assert(max(abs(branchingPoint - [4.75 0 0.375*3]))<1E-9);
+assert(abs(stations1 - (4+0.375*5))<1E-9 && abs(stations2 - 10)<1E-9);
+
+% The same in 2D: the same place, with stations as seen from above
+[branchingPoint2D, stations1, stations2, sides2D] = fcn_Path_branchingPointOfPaths(path_1(:,1:2), path_2(:,1:2));
+assert(isequal(branchingPoint2D,branchingPoint(1:2)) && isequal(sides2D,sides));
+assert(abs(stations1 - 5.5)<1E-9 && abs(stations2 - 8)<1E-9);
+
+% Only one path is 3D: no height, but its station is along its slope
+[branchingPoint, stations1, stations2] = fcn_Path_branchingPointOfPaths(path_1, path_2(:,1:2));
+assert(isequal(branchingPoint,branchingPoint2D) && abs(stations1 - 5.875)<1E-9 && abs(stations2 - 8)<1E-9);
+[branchingPoint, stations1, stations2] = fcn_Path_branchingPointOfPaths(path_1(:,1:2), path_2);
+assert(isequal(branchingPoint,branchingPoint2D) && abs(stations1 - 5.5)<1E-9 && abs(stations2 - 10)<1E-9);
+
+% No split: empty, as in 2D
+assert(isequal(size(fcn_Path_branchingPointOfPaths(path_1, path_1)),[0 2]));
+
 %% Fail conditions
 if 1==0
 

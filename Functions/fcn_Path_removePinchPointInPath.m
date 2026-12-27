@@ -32,12 +32,15 @@ function [path_no_pinch_point] = ...
 %
 %      path_no_pinch_point: a path structure that specifies the
 %      path, s-coordinates, etc of a traveral with the pinch points
-%      removed.
+%      removed. It has the same columns as the input. Pinch points of 3D
+%      paths are found as seen from above, and Z at the place where the path
+%      crosses itself is the height of the segment that arrives there first.
 %
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_plotTraversalsXY
+%      fcn_Path_findProjectionHitOntoPath
+%      fcn_Path_plotPathsXY
 %
 % EXAMPLES:
 %
@@ -59,6 +62,10 @@ function [path_no_pinch_point] = ...
 % - Fixed closed loops, which were cut down to a single point
 % - Fixed 3D paths, and paths with repeated points, which stopped with an
 %   % error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Fixed 3D paths that come back to one of their own points at another
+%   % height: that point was given twice, or with its later height
+% - The plot's legend, and the header, say path, not traversal
 
 % TO-DO
 % (none)
@@ -219,9 +226,10 @@ else
             remaining_path = [hit_location; remaining_path(path_segments+1:end,:)];
 
             % Make sure we didn't just repeat a point in the path (which
-            % happens if the loop comes back onto itself)
+            % happens if the loop comes back onto itself). Keep the hit, as it
+            % has the height of the segment that leads to it
             if length(remaining_path(:,1))>1 && isequal(remaining_path(1,1:2),remaining_path(2,1:2))
-                remaining_path = remaining_path(2:end,:);
+                remaining_path = remaining_path([1 3:end],:);
             end
 
         end % Ends check to see if distance is empty
@@ -230,10 +238,10 @@ else
     no_pinch_path = [no_pinch_path; remaining_path];
 
     % Clean up the path by removing repeats - these can occur when the path
-    % loops back onto itself
+    % loops back onto itself. Repeats are found as seen from above
     cleaned_path = no_pinch_path(1,:);
     for ith_row = 2:length(no_pinch_path(:,1))
-        if ~isequal(no_pinch_path(ith_row,:),no_pinch_path(ith_row-1,:))
+        if ~isequal(no_pinch_path(ith_row,1:2),no_pinch_path(ith_row-1,1:2))
             cleaned_path = [cleaned_path; no_pinch_path(ith_row,:)]; %#ok<AGROW>
         end
     end % Ends the for loop over rows, to clean repeats
@@ -266,7 +274,7 @@ if flag_do_plots
     data{2} = path_no_pinch_point;
     fcn_Path_plotPathsXY(data,figNum);
 
-    legend('Original path with pinch point', 'Traversal with no pinch');
+    legend('Original path with pinch point', 'Path with no pinch point');
 end % Ends the flag_do_plot if statement
 
 if flag_do_debug

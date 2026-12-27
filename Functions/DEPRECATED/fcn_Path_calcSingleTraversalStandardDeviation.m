@@ -46,8 +46,9 @@ end
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_calcDiffAnglesBetweenPathSegments
-%      fcn_Path_plotTraversalXYWithVarianceBands
+%      fcn_Path_calcSinglePathStandardDeviation
+%      fcn_Path_convertTraversalToPath
+%      fcn_Path_calcPathStation
 %
 % EXAMPLES:
 %
@@ -68,6 +69,10 @@ end
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed traversals with 2 points, which stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_calcSinglePathStandardDeviation,
+%   % as seen from above, also for 3D traversals
 
 % TO-DO
 % (none)
@@ -127,25 +132,13 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig = figure;  
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -156,49 +149,24 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Standard deviation: this is calculated by the standard deviation in path
-% angles times the mean segment length. The reason for this is that this
-% distance represents the average deviation laterally, right or left, of
-% each segment. This is a good first guess to produce paths of similar
-% curviness to the original path.
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-% FIll in useful variables
-X_reference = reference_traversal.X;
-Y_reference = reference_traversal.Y;
-Station_reference = reference_traversal.Station;
-reference_path = [X_reference Y_reference];
+path = fcn_Path_convertTraversalToPath(reference_traversal);
+std_deviation = fcn_Path_calcSinglePathStandardDeviation(path, -1);
 
-% Calculate angle changes between points
-if length(reference_path(:,1))>2
-    diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(reference_path,-1);
-    std_angles = std(diff_angles);
-else
-    std_angles = 0; % A traversal with only 2 points is one straight line
-end
-mean_segment_length = mean(diff(Station_reference));
-std_deviation = std_angles*mean_segment_length;
+% The standard deviation grows with the average segment length. Resampled
+% traversals store longer stations than the distances between their points
+% (see fcn_Path_convertTraversalToPath): keep using the stored ones
+path_stations = fcn_Path_calcPathStation(path, -1);
+std_deviation = std_deviation * ...
+    (reference_traversal.Station(end) - reference_traversal.Station(1))/path_stations(end);
 
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % Plot the results
-    fcn_Path_plotTraversalXYWithVarianceBands(reference_traversal,...
-    std_deviation,figNum);
+if ~isempty(figNum) && ~isequal(figNum,-1)
+    fcn_Path_plotPathXYWithVarianceBands(path, std_deviation, figNum);
     title(sprintf('Standard deviation found to be: %.2f',std_deviation));
     xlabel('X [m]');
-    ylabel('Y [m]'); 
-    
+    ylabel('Y [m]');
 end
 
 if flag_do_debug

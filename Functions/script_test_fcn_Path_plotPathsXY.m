@@ -12,6 +12,10 @@
 % 2025_07_01 - S. Brennan
 % - removed traversal type to convert function to path type, using
 % fcn_Path_plotTraversalsXY as template
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for paths with NaN values
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 
@@ -55,6 +59,21 @@ fcn_Path_plotPathsXY(data,figNum);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_plotPathsXY([0 0; 10 0]), 'must be a cell type';
+    @() fcn_Path_plotPathsXY({[1; 2]}), 'N x 2 or N x 3'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -186,6 +205,13 @@ assert(isequal(get(gcf,'Number'),figNum));
 %% BUG 
 
 
+
+%% BUG case 90002 - a path with a NaN gap is plotted, with the gap
+% It was refused before the 2026_12_27 change (Sean, Q022)
+figNum = 90002;
+gapPath = [0 0; 5 0; NaN NaN; 10 2; 15 2];
+h = fcn_Path_plotPathsXY({gapPath},figNum);
+assert(isequaln(get(h(1),'XData')',gapPath(:,1)) && isequaln(get(h(1),'YData')',gapPath(:,2)));
 
 %% BUG case 90001 - fast mode (-1) opens no figure
 % It opened one before the 2026_12_26 fix

@@ -92,11 +92,17 @@ function [centerline_points_projected,unit_vectors_orthogonal] = ...
 %
 %      centerline_points_projected: a Mx2 vector containing the [X Y]
 %      locations of the projected centerline, one for each station
-%      point in the "from" path. For 3D paths, heights are not included.
+%      point in the "from" path. If both paths are 3D, it is Mx3, [X Y Z]:
+%      Z is the average of the heights of the two paths there, or, if
+%      flag_project_full_distance = 1, the height of the "to" path. Where the
+%      projection does not hit anything, the nearest neighbor's difference in
+%      height is used, as is its distance. If only one path is 3D, only
+%      [X Y] is given. Projections and distances are as seen from above.
 %
 %      unit_vectors_orthogonal: vectors at each centerline point that are
 %      unit vectors orthogonal to the projection used in the "from"
-%      path.
+%      path. If the "from" path is 3D, they are Mx3. They are level, so the
+%      third column is 0.
 %
 % EXAMPLES:
 %
@@ -128,6 +134,8 @@ function [centerline_points_projected,unit_vectors_orthogonal] = ...
 % fcn_Path_findCenterlineVoteFromTraversalToTraversal
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed 3D paths, which stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now give 3D outputs; the heights were left out before
 
 % TO-DO
 % (none)
@@ -258,7 +266,7 @@ end
 
 from_Stations = fcn_Path_calcPathStation(from_path,-1);
 
-[~,distances_between] = ...
+[hit_points,distances_between] = ...
     fcn_Path_findOrthogonalHitFromPathToPath(...
     from_Stations,...
     from_path,to_path,...
@@ -278,7 +286,8 @@ full_distances_between = fillmissing(distances_between, 'nearest');
     from_Stations,...
     from_path,...
     flag_rounding_type, -1);
-unit_vectors = unit_normal_vector_end - unit_normal_vector_start;
+% The projections are as seen from above, also for 3D paths
+unit_vectors = unit_normal_vector_end(:,1:2) - unit_normal_vector_start(:,1:2);
 
 if 0==flag_project_full_distance
     centerline_points_projected = from_path(:,1:2)  + (unit_vectors/2).*full_distances_between;
@@ -287,6 +296,21 @@ else
 end
 
 unit_vectors_orthogonal = unit_vectors*[0 -1; 1 0];
+
+% If both paths are 3D, add the heights. The difference in height is treated
+% as the distance is: where nothing was hit, the nearest neighbor's is used
+if size(from_path,2)==3 && size(to_path,2)==3
+    height_differences = fillmissing(hit_points(:,3) - from_path(:,3), 'nearest');
+    if 0==flag_project_full_distance
+        height_differences = height_differences/2;
+    end
+    centerline_points_projected = [centerline_points_projected, from_path(:,3) + height_differences];
+end
+
+% Sideways vectors are level, so they have no height
+if size(from_path,2)==3
+    unit_vectors_orthogonal = [unit_vectors_orthogonal, zeros(size(unit_vectors_orthogonal,1),1)];
+end
 
 
 %% Plot the results (for debugging)?

@@ -21,7 +21,7 @@ function [pathLeft, pathRight] = fcn_Path_calculatePathOffsets(path, sigma, opti
 % INPUTS:
 %
 %      path: an N x 2 list of [X Y] points, or N x 3 list of [X Y Z]
-%      points, with N>=2. Heights are not used.
+%      points, with N>=2.
 %
 %      sigma: the standard deviation of the sideways position, in meters:
 %      an N x 1 column, one for each point of the path, or one number for
@@ -47,6 +47,10 @@ function [pathLeft, pathRight] = fcn_Path_calculatePathOffsets(path, sigma, opti
 %
 %      pathRight: the same, for the edge to the right
 %
+%      If the path is 3D, both edges are N x 3, [X Y Z]. The band is level:
+%      its width is measured as seen from above, and each edge point has the
+%      height of its point of the path.
+%
 % DEPENDENCIES:
 %
 %      fcn_Path_calcPathStation
@@ -71,6 +75,9 @@ function [pathLeft, pathRight] = fcn_Path_calculatePathOffsets(path, sigma, opti
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Brought into the library from OLD_CODE_TO_ADD, for plain paths. Every
 %   % point of the path now has its edge points: the old code left some out
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now give 3D edges; the heights were left out before
 
 % TO-DO:
 %
@@ -173,6 +180,11 @@ vectorsLeft = vectorEnds - vectorStarts;
 distances = options.SigmaMultiple*sigma;
 pathLeft  = pathXY + vectorsLeft.*distances;
 pathRight = pathXY - vectorsLeft.*distances;
+
+% For a 3D path, each edge point has the height of its point of the path. (For
+% a 2D path, path(:,3:end) has no columns, so nothing is added.)
+pathLeft  = [pathLeft  path(:,3:end)];
+pathRight = [pathRight path(:,3:end)];
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

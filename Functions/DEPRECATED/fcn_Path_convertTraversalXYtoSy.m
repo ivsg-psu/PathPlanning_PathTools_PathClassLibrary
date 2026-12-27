@@ -9,7 +9,7 @@ if isempty(MATLABFLAG_PATH_FLAG_WARN_CONVERTTRAVERSALXYTOSY)
 
     warning('on','backtrace');
     warning(['The function fcn_Path_convertTraversalXYtoSy is being deprecated. ' ...
-        'Please use fcn_Path_convertXY2St instead.']);
+        'Please use fcn_Path_findOrthoScatterFromPathToPaths instead.']);
 
 
     setenv('MATLABFLAG_PATH_FLAG_WARN_CONVERTTRAVERSALXYTOSY','1');
@@ -120,9 +120,11 @@ end
 %
 % DEPENDENCIES:
 %
-%      fcn_Path_FindOrthogonalHitFromTraversalToTraversals
-%      fcn_Path_findOrthogonalTraversalVectorsAtStations
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_convertTraversalToPath
+%      fcn_Path_findOrthoScatterFromPathToPaths
+%      fcn_Path_findOrthogonalTraversalVectorsAtStations (for plotting)
+%      fcn_Path_plotTraversalsXY (for plotting)
 %
 % This function was written on 2021_03_21 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
@@ -144,6 +146,10 @@ end
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed plotting of more traversals than stations, which stopped with an
 %   % error, and empty options, which now use the defaults
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - The calculation is now done by the path version, with the same results:
+%   % fcn_Path_findOrthoScatterFromPathToPaths
+% - The warning now names that function (was: fcn_Path_convertXY2St)
 
 % TO-DO
 % (none)
@@ -212,8 +218,6 @@ if 0==flag_max_speed
 end
 
 % Fil in default values
-Nstations = length(reference_station_points(:,1));
-Ntraversals = length(all_traversals.traversal);
 Station_central = reference_traversal.Station;
 
 flag_rounding_type = 1;
@@ -261,35 +265,22 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% Initialize matrices
-% These are used to save the current reference traversal (so we can
-% check changes after this is updated) and initialize arrays for the loop
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation. The plot is its own, since it
+% also shows the sideways distances against the stations
 
-closestXs = zeros(Nstations,Ntraversals);
-closestYs = zeros(Nstations,Ntraversals);
-closestDistances = zeros(Nstations,Ntraversals);
+% Round stations outside the traversal to its first or last station
+reference_station_points = min(max(reference_station_points, Station_central(1,1)), Station_central(end,1));
 
-
-%% For each traversal, project from reference orthogonally
-% Search nearest points from reference path to each of the other
-% traversals, saving the results as "closest" values
-
-for ith_traversal = 1:Ntraversals
-    nearby_traversal = all_traversals.traversal{ith_traversal};
-
-    [closest_path_points,closest_distances] = ...
-        fcn_Path_findOrthogonalHitFromTraversalToTraversal(...
-        reference_station_points,...
-        reference_traversal,...
-        nearby_traversal,...
-        flag_rounding_type,...
-        search_radius, -1);
-
-    % Save final results as closest points
-    closestXs(:,ith_traversal) = closest_path_points(:,1);
-    closestYs(:,ith_traversal)  = closest_path_points(:,2);
-    closestDistances(:,ith_traversal) = closest_distances;
+[reference_path, stationsToPath] = fcn_Path_convertTraversalToPath(reference_traversal);
+all_paths = cell(length(all_traversals.traversal),1);
+for ith_traversal = 1:length(all_paths)
+    all_paths{ith_traversal} = fcn_Path_convertTraversalToPath(all_traversals.traversal{ith_traversal});
 end
+[closestXs, closestYs, closestDistances] = ...
+    fcn_Path_findOrthoScatterFromPathToPaths(...
+    stationsToPath(reference_station_points), reference_path, all_paths, ...
+    flag_rounding_type, search_radius, -1);
 
 
 %% Plot the results (for debugging)?

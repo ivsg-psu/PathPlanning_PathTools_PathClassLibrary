@@ -7,6 +7,9 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - first write of the code
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90001, for the heights of 3D paths
 
 % TO-DO:
 %
@@ -235,8 +238,32 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',[slow_meth
 
 % close all;
 
-%% BUG
-% (none yet)
+%% BUG case 90001 - 3D paths give the height of the decision point
+% The heights were left out before the 2026_12_27 fix
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: 3D paths give the height of the decision point\n',figNum);
+
+% The PVIPs are [4+0.5*m, 0.5*m] for m standard deviations (see the test of
+% fcn_Path_obtainPVIPs), so the decision point is where the paths cross, at
+% [4 0]. Path 1 is 0 high there and path 2 is 6 high: the mean is 3.
+path_1 = [0 0 0; 4 0 0; 8 0 3];
+path_2 = [4 -8 0; 4 8 12];
+[decisionPoint, metersPerSigma, branchingPoint] = ...
+    fcn_Path_calculateDecisionPoint(path_1, 0.5, path_2, 0.5, SigmaMultiples=[1; 2; 3], FigNum=figNum);
+assert(max(abs(decisionPoint - [4 0 3]))<1E-9);
+assert(abs(metersPerSigma - norm([0.5 0.5]))<1E-9); % as seen from above
+assert(max(abs(branchingPoint - [4.75 0 1.125]))<1E-9);
+
+% The same place as in 2D. If only one path is 3D, there is no height
+decisionPoint2D = fcn_Path_calculateDecisionPoint(path_1(:,1:2), 0.5, path_2(:,1:2), 0.5, SigmaMultiples=[1; 2; 3]);
+assert(isequal(decisionPoint2D,decisionPoint(1:2)));
+assert(isequal(decisionPoint2D,fcn_Path_calculateDecisionPoint(path_1(:,1:2), 0.5, path_2, 0.5, SigmaMultiples=[1; 2; 3])));
+
+% One band width gives NaN in all three columns, and no split gives nothing
+decisionPoint = fcn_Path_calculateDecisionPoint(path_1, 0.5, path_2, 0.5, SigmaMultiples=1, FigNum=figNum);
+assert(isequal(size(decisionPoint),[1 3]) && all(isnan(decisionPoint)));
+assert(isequal(size(fcn_Path_calculateDecisionPoint(path_1, 0.5, path_1, 0.5)),[0 2]));
+
 %% Fail conditions
 if 1==0
 

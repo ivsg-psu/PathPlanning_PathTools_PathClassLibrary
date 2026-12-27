@@ -32,11 +32,11 @@ function [TransitionCurves, ...
 %
 % INPUTS:
 %
-%       path_1 : data array in XY coordinates in [N x 2] that will be the
-%       entry path into the transition curve
+%       path_1 : data array in XY coordinates in [N x 2], or XYZ in [N x 3],
+%       that will be the entry path into the transition curve
 %
-%       path_2 : data array in XY coordinates in [N x 2] that will be the
-%       exit path out of the transition curve
+%       path_2 : data array in XY coordinates in [N x 2], or XYZ in [N x 3],
+%       that will be the exit path out of the transition curve
 %
 %       radius_of_curve : radius of the transition curve between the two
 %       line segmnets. Is positive for a curve to the left side according
@@ -87,6 +87,14 @@ function [TransitionCurves, ...
 %      angle_end_radians: Angle of the intersection point between the
 %      transition curve and path_2 measured from the center of
 %      the transition curve, relative to the x-axis
+%
+%      The curve is built as seen from above. If both paths are 3D, the curve
+%      and the intersection points are given as [X Y Z]. Each intersection
+%      point has the height of its own path there, and the height along the
+%      curve changes evenly from the first to the last. An intersection point
+%      beyond the end of its path (or before the start of path_2) has the
+%      height found by continuing the slope of the segment at that end. If
+%      only one path is 3D, only [X Y] is given.
 %
 % DEPENDENCIES:
 %
@@ -148,6 +156,13 @@ function [TransitionCurves, ...
 %   % was used, not the first one along path_1
 % - Fixed negative radii, which stopped with an error
 % - Fixed the check for "no curve possible", which never worked
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths are accepted, and give 3D curves and points
+% - Fixed paths that never cross, or meet along the same line: these stopped
+%   % with an unclear MATLAB error, not with the message meant for them
+% - Fixed path_2 starting (or bending) exactly on path_1: the turn was measured
+%   % one segment too far ahead, so the curve could be on the wrong side
+% - Fixed debug mode, which stopped with an error
 
 % TO-DO
 % (none)
@@ -203,10 +218,10 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check the path_1 input
-        fcn_DebugTools_checkInputsToFunctions(path_1, 'path');
+        fcn_DebugTools_checkInputsToFunctions(path_1, 'path2or3D');
 
         % Check the path_2 input
-        fcn_DebugTools_checkInputsToFunctions(path_2, 'path');
+        fcn_DebugTools_checkInputsToFunctions(path_2, 'path2or3D');
 
         % Check the radius_of_curve input
         fcn_DebugTools_checkInputsToFunctions(radius_of_curve, '1column_of_numbers',[1 1]);
@@ -269,11 +284,9 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
         figure(figNum);
         flag_do_plots = 1;
     end
-else
-    if flag_do_debug
-        fig_debug = 9999;
-        flag_do_plots = 1;
-    end
+end
+if flag_do_debug
+    fig_debug = 9999;
 end
 
 
@@ -287,6 +300,16 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% The curve is built as seen from above, so only the XY of the paths is used.
+% The heights of 3D paths are kept aside, and used at the end
+flag_is_3D = size(path_1,2)==3 && size(path_2,2)==3;
+if flag_is_3D
+    path_1_heights = path_1(:,3);
+    path_2_heights = path_2(:,3);
+end
+path_1 = path_1(:,1:2);
+path_2 = path_2(:,1:2);
 
 %% Step 1:
 % extend segment 1 end by amount of radius+10% and extend segment 2
@@ -360,7 +383,7 @@ end
     path_2_extended, -1);
 
 % Show the results?
-if flag_do_debug == 1
+if flag_do_debug == 1 && ~isempty(extended_paths_intersections)
     figure(fig_debug);
     plot(extended_paths_intersections(:,1), extended_paths_intersections(:,2),'color','black','Marker','o','MarkerSize',10);
 end
@@ -368,7 +391,7 @@ end
 %% 1b. check the type of intersection
 
 % get the intersection point of the extended paths
-number_of_extended_intersections = length(extended_paths_intersections(:,1));
+number_of_extended_intersections = size(extended_paths_intersections,1); % 0 if there are none
 
 if number_of_extended_intersections == 0
     % If paths never intersect, throw an error!
@@ -417,8 +440,17 @@ if flag_do_debug == 1
         '-','color',[0 1 1],'LineWidth',2);
 end
 
-unit_vector_into_intersection  = fcn_INTERNAL_calcUnitVector(path_1_extended(prior_segment_path_1,:),extended_intersection_point);
-unit_vector_outof_intersection = fcn_INTERNAL_calcUnitVector(extended_intersection_point,path_2_extended(post_segment_path_2+1,:));
+% The directions of the two segments. (Not from or to the intersection point: it
+% can be the same as an end of the segment, which leaves no direction.)
+unit_vector_into_intersection  = fcn_INTERNAL_calcUnitVector(path_1_extended(prior_segment_path_1,:),path_1_extended(prior_segment_path_1+1,:));
+unit_vector_outof_intersection = fcn_INTERNAL_calcUnitVector(path_2_extended(post_segment_path_2,:),path_2_extended(post_segment_path_2+1,:));
+
+% If the paths run along the same line where they meet, there is no corner to
+% round off, and no side to put the curve on
+sine_of_turn = unit_vector_into_intersection(1)*unit_vector_outof_intersection(2) - unit_vector_into_intersection(2)*unit_vector_outof_intersection(1);
+if abs(sine_of_turn)<1E-10
+    error('Paths are collinear where they meet, curve is not possible between them');
+end
 
 % Show the results?
 if flag_do_debug == 1
@@ -666,6 +698,21 @@ angle_end_radians = angle_start_radians + angle_change_radians;
 thetas_radians = (linspace(angle_start_radians,angle_end_radians,number_of_points_on_curve))';
 TransitionCurves = center_transition_curve + radius_of_curve*[cos(thetas_radians) sin(thetas_radians)]; % data for n points on circle
 
+% For 3D paths, add the heights. The tangent points have the heights of their
+% own paths. The points on the curve are equally spaced, so a height that
+% changes evenly along the curve changes evenly from point to point
+if flag_is_3D
+    % In path_2_extended, one point was added before the start of path_2, so
+    % the segment numbers are one higher than in path_2
+    height_1 = fcn_INTERNAL_findHeightOnPath(path_1, path_1_heights, path_1_segment_hit,   closest_path_point1);
+    height_2 = fcn_INTERNAL_findHeightOnPath(path_2, path_2_heights, path_2_segment_hit-1, closest_path_point2);
+    closest_path_point1 = [closest_path_point1 height_1];
+    closest_path_point2 = [closest_path_point2 height_2];
+    curve_heights = linspace(height_1,height_2,number_of_points_on_curve)';
+    curve_heights(any(isnan(TransitionCurves),2)) = nan; % No point, so no height
+    TransitionCurves = [TransitionCurves curve_heights];
+end
+
 % Show the results?
 if flag_do_debug == 1
     figure(fig_debug);
@@ -776,13 +823,9 @@ path_to_check_Station = fcn_Path_calcPathStation(path_to_check,-1);
 
 path_1_segment_intersecting_end   = find(path_to_check_Station>s_coordinate,1,'first');
 path_1_segment_intersecing_on     = interp1(path_to_check_Station,(1:length(path_to_check_Station))',s_coordinate);
+% If the intersection is on a vertex, rounding down gives the segment that
+% starts there, which is the one that follows
 post_intersecting_segment_number       = floor(path_1_segment_intersecing_on);
-
-% If the intersection is on a vertex, then the rounding down will match the
-% current position. If so, we want to use the vertex that follows
-if path_1_segment_intersecing_on == post_intersecting_segment_number
-    post_intersecting_segment_number = post_intersecting_segment_number+1;
-end
 
 % Check if the intersection is exactly at the end of the traversal - if so,
 % then need to use the prior segment number
@@ -839,6 +882,22 @@ if 1==0
 end
 
 end % Ends fcn_INTERNAL_findOrthogonalOffsetTraversal
+
+
+%% fcn_INTERNAL_findHeightOnPath
+function height = fcn_INTERNAL_findHeightOnPath(path_XY, path_heights, segment_number, point_XY)
+% Finds the height of a path at a point on one of its segments. A segment
+% number before the first or after the last segment means that the point is on
+% the extension of the path. Then the slope of the path's end is continued.
+segment_number = min(max(segment_number,1), length(path_heights)-1);
+segment_start  = path_XY(segment_number,:);
+segment_vector = path_XY(segment_number+1,:) - segment_start;
+
+% How far along the segment is the point, as seen from above? This is less
+% than 0 before the start of the segment, and more than 1 after its end.
+fraction = sum((point_XY - segment_start).*segment_vector,2)/sum(segment_vector.^2,2);
+height = path_heights(segment_number) + fraction*(path_heights(segment_number+1) - path_heights(segment_number));
+end % Ends fcn_INTERNAL_findHeightOnPath
 
 
 %% fcn_INTERNAL_findAngleBetweenUnitVectors

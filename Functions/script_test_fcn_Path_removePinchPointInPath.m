@@ -7,6 +7,10 @@
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
 % - Renamed function from fcn_Path_removePinchPointInTraversal
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added cases 90003 and 90004, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 
@@ -309,6 +313,9 @@ title(titleString, 'Interpreter','none');
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% TEST case 29001 - a path of two points has no pinch point
+assert(isequal(fcn_Path_removePinchPointInPath([0 0; 10 0]),[0 0; 10 0]));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -465,6 +472,27 @@ assert(isequal(fcn_Path_removePinchPointInPath(loop_with_pinch), [0 0; 10 0; 10 
 path_with_pinch = [0 0 0; 10 0 2; 10 5 3; 5 5 4; 5 -5 5];
 assert(isequal(fcn_Path_removePinchPointInPath(path_with_pinch), [0 0 0; 5 0 1; 5 -5 5]));
 assert(isequal(fcn_Path_removePinchPointInPath(path_with_pinch([1 1 2 3 3 4 5 5],1:2)), [0 0; 5 0; 5 -5]));
+
+%% BUG case 90003 - 3D paths that come back to one of their own points
+% The path passes [5 0] at a height of 1, and comes back there at a height of
+% 5. Only the first height must be kept. Before the 2026_12_27 fix, the
+% point was given twice, or with a height of 5.
+expected_path = [0 0 0; 5 0 1; 5 -5 6];
+path_through_point = [0 0 0; 5 0 1; 10 0 2; 10 5 3; 5 5 4; 5 0 5; 5 -5 6];
+assert(isequal(fcn_Path_removePinchPointInPath(path_through_point), expected_path));
+path_through_segment = path_through_point([1 3:end],:);
+assert(isequal(fcn_Path_removePinchPointInPath(path_through_segment), expected_path));
+
+%% BUG case 90004 - the XY of 3D results is the same as the 2D result
+% The first path is a loop that climbs, without a pinch point. The second is a
+% loop with a pinch point at [6 10], crossed at a height of 2 + 0.4 on the way.
+climbing_loop = [0 0 0; 10 0 1; 10 10 2; 0 0 3];
+assert(isequal(fcn_Path_removePinchPointInPath(climbing_loop), climbing_loop));
+loop_with_pinch = [0 0 0; 10 0 1; 10 10 2; 0 10 3; 0 12 4; 6 12 5; 6 8 6; 0 8 7; 0 0 8];
+path_3D = fcn_Path_removePinchPointInPath(loop_with_pinch);
+path_2D = fcn_Path_removePinchPointInPath(loop_with_pinch(:,1:2));
+assert(isequal(path_3D(:,1:2), path_2D));
+assert(max(abs(path_3D(:,3) - [0; 1; 2; 2.4; 6; 7; 8]))<1E-12);
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

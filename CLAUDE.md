@@ -32,10 +32,10 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 - No rebuild or batch command.
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/DEPRECATED/`: 14 older functions and their tests. Still on the MATLAB path, and still needed (see Gotchas).
+- `Functions/DEPRECATED/`: 13 older functions, a helper for them (`fcn_Path_convertTraversalToPath`), and their tests. Still on the MATLAB path, and still needed (see Gotchas).
 - `OLD_CODE_TO_ADD/`: code from earlier projects, not on the path; some is meant to be brought in (from script_demo_Path.m, TO-DO list).
 - `DemoScripts/`: the demos of the menu, one topic each, explained in `Documents/Documentation_Path_DemoExplanation_<topic>.md`.
-- `Examples/`: the old main demo's examples, word for word (`script_demo_Path_walkthrough`), and a demo of `fcn_Path_findSensorHitOnWall`.
+- `Examples/`: the old main demo's examples, changed to plain paths on 2026-12-27 (`script_demo_Path_walkthrough`), and a demo of `fcn_Path_findSensorHitOnWall`.
 - `Data/`: five `.mat` files that three test scripts load, for `cleanPathFromForwardBackwardJogs`, `equalizePathLengths` and `findAveragePath`.
 - `Utilities/`: downloaded dependencies, git-ignored, never edited here (from .gitignore:35).
 
@@ -71,9 +71,10 @@ State: released code. In 2025-2026 the "traversal" functions were deprecated in 
 - **No function is renamed, and no input or output changed, until its callers in other repos are listed through a request to RepoCensus** (skill `change-requests`). The list of 2026-12-24 covers public repos only, so "no caller found" does not mean safe (work_queue.md, Item notes, W006).
 - Running `script_demo_Path` changes files: the installer deletes older copies in `Utilities/`, downloads the newest releases, and overwrites the tracked `Installer/fcn_DebugTools_autoInstallRepos.m` with the newest DebugTools copy. It also changes folder and clears global `FLAG_*` variables (from script_demo_Path.m, the bootstrap block).
 - `fcn_INTERNAL_clearUtilitiesFromPathAndFolders` deletes all of `Utilities/`; it is off (`if 1==0`) (from script_demo_Path.m, the installer section).
-- `Functions/DEPRECATED/` cannot be deleted yet: two functions outside it call into it (from fcn_Path_findOrthogonalHitFromTraversalToTraversal.m:306, fcn_Path_plotTraversalXYWithVarianceBands.m:122).
+- `Functions/DEPRECATED/` cannot be deleted yet: traversal functions outside it use its helper `fcn_Path_convertTraversalToPath`, and other repos call four of its functions (work_queue.md, Item notes, W006).
+- The traversal functions are thin wrappers around the path functions since 2026-12-27 (`Documents/Claude/traversal_wrappers.md`): fix a fault in the path function, never in the wrapper.
 - 3D paths are matched from above by default, which cannot tell the levels of a bridge apart; there, use `HeightMatching='full3D'` (D004, from fcn_Path_snapPointToPathViaVectors.m, header).
 - A call with fewer than all optional inputs reads a figure number as the option in that place. Give `[]` for the options before it (from fcn_Path_cleanPathFromForwardBackwardJogs.m:128-149).
 - A test script wrapped in `if 1==0` passes without running anything; it once hid a function that did not run (B002).
-- With `flag_rounding_type = 4`, a point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; not with `HeightMatching='full3D'` (from fcn_Path_snapPointToPathViaVectors.m, header).
-- The README's chapter "Path Functions" describes the current functions; the chapters after it describe mostly the older traversal functions.
+- With `flag_rounding_type = 4`, the vectors at the two ends of a path point along it, outward, by design since 2023 (from fcn_Path_findOrthogonalPathVectorsAtStations.m, header). A point usually does not snap to the nearest place on the path but to the one whose blended vector points at it; not with `HeightMatching='full3D'` (from fcn_Path_snapPointToPathViaVectors.m, header).
+- The README describes many functions twice: shortly in the chapter "Path Functions", and in depth in a later section "More on fcn_Path_...". Change both. Some of its picture files keep "Traversal" in their names; the pictures themselves show paths.

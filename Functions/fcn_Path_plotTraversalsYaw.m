@@ -1,4 +1,16 @@
 function h = fcn_Path_plotTraversalsYaw(data,varargin)
+
+MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW = getenv("MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW");
+
+if isempty(MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW)
+
+    warning('on','backtrace');
+    warning(['The function fcn_Path_plotTraversalsYaw is being deprecated. ' ...
+        'Please use fcn_Path_plotPathsYaw instead.']);
+
+    setenv('MATLABFLAG_PATH_FLAG_WARN_PLOTTRAVERSALSYAW','1');
+end
+
 % fcn_Path_plotTraversalsYaw
 % Plots the Yaw angles of all traversals existing in a data structure
 %
@@ -30,6 +42,8 @@ function h = fcn_Path_plotTraversalsYaw(data,varargin)
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_plotPathsYaw
+%      fcn_Path_convertTraversalToPath
 %
 % EXAMPLES:
 %
@@ -54,6 +68,11 @@ function h = fcn_Path_plotTraversalsYaw(data,varargin)
 % - Updated debugging and input checks
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added a warning, once per session, that this function is being deprecated
+% - Now a thin wrapper around the path version:
+%   % fcn_Path_plotPathsYaw,
+%   % which adds markers to the lines
 
 % TO-DO
 % (none)
@@ -113,29 +132,10 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 1; % Default is to make a plot
+% The figure number is passed on as it was given
 figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig = figure;
-        figNum = fig.Number;
-        flag_do_plots = 1;
-    end
-end
-if flag_max_speed
-    flag_do_plots = 0; % Fast mode makes no figures
-    h = [];
-elseif isempty(figNum)
-    temp = figure;
-    figNum = temp.Number;
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
 
 %% Main code
@@ -149,46 +149,19 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
+cellArrayOfPaths = cell(length(data.traversal),1);
+for ith_path = 1:length(data.traversal)
+    cellArrayOfPaths{ith_path} = fcn_Path_convertTraversalToPath(data.traversal{ith_path});
+end
+h = fcn_Path_plotPathsYaw(cellArrayOfPaths, figNum);
 
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    figure(figNum);
-
-    % Check to see if hold is already on. If it is not, set a flag to turn it
-    % off after this function is over so it doesn't affect future plotting
-    flag_shut_hold_off = 0;
-    if ~ishold
-        flag_shut_hold_off = 1;
-        hold on
-    end
-
-    NumTraversals = length(data.traversal);
-    h = zeros(NumTraversals,1);
-    for i_path= 1:NumTraversals
-        h(i_path) = plot(data.traversal{i_path}.Station(1:end-1,1),data.traversal{i_path}.Yaw*180/pi);
-    end
-
-    % Shut the hold off?
-    if flag_shut_hold_off
-        hold off;
-    end
-
-    % Add labels
-    title('Station vs Yaw')
-    xlabel('Station [m]')
-    ylabel('Yaw [degree]')
-
+% Plot against the stations that the traversals store. These differ from
+% those of the paths if a traversal was resampled
+for ith_path = 1:length(h)
+    set(h(ith_path), 'XData', data.traversal{ith_path}.Station(1:end-1,1));
 end
 
 if flag_do_debug

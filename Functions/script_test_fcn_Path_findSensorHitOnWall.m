@@ -12,6 +12,8 @@
 % - Added full assertion tests on output variables
 % - Added figure open/close assertions
 % - Added automated assertion testing
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 
@@ -570,6 +572,23 @@ for ith_return = 1:length(return_flags)
         end % Ends loop through tolerance flags
     end % Ends loop through range flags
 end % Ends loop throough return flags
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findSensorHitOnWall([1 1],[1 1],[0 0],[0 0]), 'cannot both be single points';
+    @() fcn_Path_findSensorHitOnWall([5 -1],[5 1],[0 0],[10 0],0,7), 'Bad flag_search_range_type';
+    @() fcn_Path_findSensorHitOnWall([5 0],[6 0],[0 0],[10 0],0,7), 'Bad flag_search_range_type';
+    @() fcn_Path_findSensorHitOnWall([5 -1],[5 1],[0 0],[10 0],7), 'Bad flag_search_return_type'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

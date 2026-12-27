@@ -10,7 +10,8 @@ function h = fcn_Path_plotPathsXY(cellArrayOfPaths,varargin)
 %
 %      cellArrayOfPaths: a cell array of paths to plot, with each path being a N x 2
 %      or N x 3 set of coordinates representing the [X Y] or [X Y Z]
-%      coordinates, in sequence, of a path
+%      coordinates, in sequence, of a path. A row of NaN leaves a gap in the
+%      line.
 %
 %     (OPTIONAL INPUTS)
 %
@@ -26,7 +27,7 @@ function h = fcn_Path_plotPathsXY(cellArrayOfPaths,varargin)
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      (none)
 %
 % EXAMPLES:
 %
@@ -52,6 +53,8 @@ function h = fcn_Path_plotPathsXY(cellArrayOfPaths,varargin)
 % fcn_Path_plotTraversalsXY as template
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Paths with NaN values are now accepted, and plotted with gaps (Sean, Q022)
 
 % TO-DO
 % (none)
@@ -110,8 +113,13 @@ if 0==flag_max_speed
         if ~iscell(cellArrayOfPaths)
             error('cellArrayOfPaths input must be a cell type');
         end
+        % NaN values are allowed: they leave a gap in the line. So is a path
+        % with only one point
         for ith_cell = 1:length(cellArrayOfPaths)
-            fcn_DebugTools_checkInputsToFunctions(cellArrayOfPaths{ith_cell}, 'path2or3D');
+            thisPath = cellArrayOfPaths{ith_cell};
+            if ~isnumeric(thisPath) || ~ismatrix(thisPath) || ~any(size(thisPath,2)==[2 3])
+                error('Path:plotPathsXY:badPath','Each path must be an N x 2 or N x 3 list of points. Path %.0f is not.',ith_cell);
+            end
         end
     end
 end

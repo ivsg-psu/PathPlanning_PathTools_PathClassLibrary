@@ -18,6 +18,9 @@
 % 2025_07_06 - S. Brennan
 % - Added test to see if station is strictly increasing. Otherwise,
 % interpolation will fail
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90002, for 3D paths
+% - Added BUG cases 90003 and 90004, for vertical steps
 
 close all;
 
@@ -522,6 +525,20 @@ end
 % % Make sure plot opened up
 % assert(isequal(get(gcf,'Number'),figNum));
 
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findOrthogonalPathVectorsAtStations(11,[0 0; 10 0]), 'within the range of stations'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -674,6 +691,39 @@ for flag_rounding_type = 1:4
     lengths = sum((vector_end - vector_start).^2,2).^0.5;
     assert(max(abs(lengths-1))<1E-10);
 end
+
+%% BUG case 90002 - a 3D path gives 3D vectors, level, at the height of the path
+% Before the 2026_12_27 fix, the heights were left out. The path climbs 3 m
+% over 4 m (a 3-4-5 ramp), so station 2.5 is halfway up
+path3D = [0 0 0; 4 0 3; 4 4 3];
+for flag_rounding_type = 1:4
+    [start3D, end3D] = fcn_Path_findOrthogonalPathVectorsAtStations([2.5; 7],path3D,flag_rounding_type,-1);
+    assert(max(abs(start3D - [2 0 1.5; 4 2 3]),[],'all')<1E-10);
+    assert(max(abs(end3D(:,3) - start3D(:,3)))<1E-10);
+    assert(max(abs(end3D - [2 1 1.5; 3 2 3]),[],'all')<1E-10);
+end
+
+%% BUG case 90003 - vertical steps of a 3D path
+% Before the 2026_12_27 fix, these gave NaN, and an error if the step was at the
+% end of the path. Station 2.5 is halfway up the step in the middle.
+for flag_rounding_type = 1:4
+    [start3D, end3D] = fcn_Path_findOrthogonalPathVectorsAtStations(2.5,[0 0 0; 2 0 0; 2 0 1; 4 0 1],flag_rounding_type,-1);
+    assert(max(abs([start3D; end3D] - [2 0 0.5; 2 1 0.5]),[],'all')<1E-10);
+
+    for step_path = {[0 0 0; 0 0 1; 4 0 1], [0 0 0; 4 0 0; 4 0 1]} % at the start, and at the end
+        [start3D, end3D] = fcn_Path_findOrthogonalPathVectorsAtStations((0:0.5:5)',step_path{1},flag_rounding_type,-1);
+        assert(max(abs(sum((end3D - start3D).^2,2).^0.5 - 1))<1E-10);
+    end
+end
+
+%% BUG case 90004 - a path that goes only up has no sideways direction
+errorMessage = '';
+try
+    fcn_Path_findOrthogonalPathVectorsAtStations(0.5,[1 2 0; 1 2 3]);
+catch ME
+    errorMessage = ME.message;
+end
+assert(contains(errorMessage,'no sideways direction'));
 
 
 

@@ -20,8 +20,9 @@ function [distance,location,path_segment, t, u] = ...
 %
 % INPUTS:
 %
-%      path: an N x 2 vector containing the X,Y points of the path to be
-%      checked for intersections
+%      path: an N x 2 or N x 3 vector containing the X,Y or X,Y,Z points of
+%      the path to be checked for intersections. A 3D path is checked as
+%      seen from above.
 %
 %      sensor_vector_start: a 1 x 2 vector containing the X,Y points of the
 %      sensor's start location
@@ -80,9 +81,11 @@ function [distance,location,path_segment, t, u] = ...
 % OUTPUTS:
 %
 %      distance: a 1 x 1 scalar representing the distance to the closest
-%      intersection of the sensor with the path
+%      intersection of the sensor with the path. It is measured as seen from
+%      above, also for 3D paths.
 %
-%      location: a 1 x 2 vector of the X,Y location of intersection point
+%      location: a 1 x 2 vector of the X,Y location of intersection point.
+%      For a 3D path, a 1 x 3 vector, where Z is the height of the path there
 %
 %      path_segment: the segment number of the path that was hit (1 is the
 %      first segment, 2 is the second, etc)
@@ -139,6 +142,8 @@ function [distance,location,path_segment, t, u] = ...
 % - changed _GEOMETRY_ to _PATH_ in global variables
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed an empty flag_search_type, which stopped with an error
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths are accepted, and give 3D hit locations
 
 
 %% Set up for debugging
@@ -198,7 +203,7 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check path input
-        fcn_DebugTools_checkInputsToFunctions(path, 'path');
+        fcn_DebugTools_checkInputsToFunctions(path, 'path2or3D');
 
     end
 end
@@ -307,6 +312,21 @@ tolerance = [];
     (flag_search_return_type), (flag_search_range_type), ...
     (tolerance), -1);
 
+% For 3D paths, add the height of the path at each hit, found from how far
+% the hit is along its segment as seen from above
+if size(path,2)==3
+    hit_heights = nan(size(location,1),1);
+    good_hits = find(~isnan(path_segment) & all(isfinite(location),2));
+    if ~isempty(good_hits)
+        hit_segments = path_segment(good_hits);
+        segment_vectors = wall_end(hit_segments,:) - wall_start(hit_segments,:);
+        squared_lengths = sum(segment_vectors.^2,2);
+        fractions = sum((location(good_hits,:) - wall_start(hit_segments,:)).*segment_vectors,2)./squared_lengths;
+        fractions(squared_lengths==0) = 0; % A repeated point has no direction
+        hit_heights(good_hits) = path(hit_segments,3) + fractions.*(path(hit_segments+1,3) - path(hit_segments,3));
+    end
+    location = [location hit_heights];
+end
 
 %% Any debugging?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

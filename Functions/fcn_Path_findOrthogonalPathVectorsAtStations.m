@@ -52,7 +52,11 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %          projections along segments should be calculated at the midpoints
 %          of each segment, and then for each station query, the vector
 %          projections are interpolated from their prior and subsequent
-%          vectors.
+%          vectors. Exception to the note above: at the very first and the
+%          very last point, the vector points along the path, outward, and
+%          it turns sideways toward the midpoint of that segment. So points
+%          beyond the ends of a path can be converted to station coordinates
+%          and back.
 %
 %     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
@@ -69,6 +73,11 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %      unit_normal_vector_end: a Nx2 vector containing the [X2 Y2] location
 %      of the end point of the unit vector. On both outputs, there are N
 %      rows, one row for each station.
+%
+%      If the central path is 3D, both outputs are Nx3, [X Y Z], where Z is
+%      the height of the path at the station. The vectors are level: they
+%      are sideways as seen from above, whatever the slope of the path. On a
+%      vertical step, they are those of the segment before the step.
 %
 % DEPENDENCIES:
 %
@@ -108,6 +117,12 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 % interpolation will fail.
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed NaN vectors near a straight reversal, for flag_rounding_type = 4
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - 3D paths now give 3D outputs; the heights were left out before
+% - Fixed vertical steps of 3D paths, which gave NaN, or an error if the step
+%   % was at the end of the path
+% - Said in the header where the vectors of flag_rounding_type = 4 point at the
+%   % two ends of a path
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -228,6 +243,11 @@ else
 end
 
 
+
+% A path that does not move in X or Y has no sideways direction
+if all(X_central==X_central(1)) && all(Y_central==Y_central(1))
+    error('All points of the central_path are the same as seen from above, so it has no sideways direction.');
+end
 
 %% Find the midpoint and joint tangent vectors for all segments
 % Call the function fcn_Path_findPathOrthogonalVectors
@@ -357,6 +377,14 @@ end
 %% Create unit vectors
 unit_normal_vector_start = [X_central_at_stations Y_central_at_stations];
 unit_normal_vector_end   = [X_central_at_stations Y_central_at_stations] + normal_unit_vectors_at_stations;
+
+% For 3D paths, add the height of the path at each station. The vectors are
+% level, so the start and the end have the same height
+if size(central_path,2)==3
+    Z_central_at_stations = interp1(Station_central,central_path(:,3),station_queries,'linear');
+    unit_normal_vector_start = [unit_normal_vector_start Z_central_at_stations];
+    unit_normal_vector_end   = [unit_normal_vector_end Z_central_at_stations];
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

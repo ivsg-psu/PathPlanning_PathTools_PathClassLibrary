@@ -33,21 +33,20 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Release PathClass_v2026_12_26b: see Documentation_Path_ReleaseNotes.md
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Release PathClass_v2026_12_27: 3D paths keep their heights, and paths
+%   % replace traversals. See Documentation_Path_ReleaseNotes.md
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
 % - look at script_main_laneChange.m. Can clean this up by taking Guangwei's
 %    functions and adding them into these functions too (the four functions
-%    for forks were added on 2026_12_26; the lane-change method itself was not)
+%    for forks were added on 2026_12_26; the lane-change method itself was not).
+%    This and the next item wait for drives with known lane changes
 % - add a function that finds where intersections and lange changes occur
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path
-% - pull out the spatial smoothing of offsets within function: 
-%    fcn_Path_fillRandomTraversalsAboutTraversal into another stand-alone
-%    function: fcn_Path_spatialLowPassFilter(path, smoothingDistance)
-% - 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-%   % * Need to update fcn_Path_plotTraversalsYaw to take XY inputs or cell
-%   %   % arrays of XY inputs
 
 
 %% Make sure we are running out of root directory

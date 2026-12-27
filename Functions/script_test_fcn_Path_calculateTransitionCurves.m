@@ -9,6 +9,10 @@
 %  -- slight reformatting, including renaming segments to paths
 % 2023_08_09 by S. Brennan
 % - Converted this function over to Path library from LoadWZ librar
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added cases 90103 and 90104, for 3D paths
+% - Added case 90105, for paths that no curve can join
+% - Added case 90106, for a path that starts exactly on the other
 
 %% clear the workspace
 close all
@@ -547,6 +551,20 @@ assert(isequal(get(gcf,'Number'),figNum));
 % assert(isequal(get(gcf,'Number'),figNum));
 
 
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_calculateTransitionCurves([0 0; 10 0],[10 5; 10 -5],1,1), 'greater than or equal to 2'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -779,6 +797,69 @@ assert(max(abs(sum((transition_curve - [9 1]).^2,2).^0.5 - 1))<1E-10); % on the 
 curve_positive = fcn_Path_calculateTransitionCurves([0 0; 10 0],[10 5; 10 -5],2);
 assert(max(abs(curve_start - [8 0]))<1E-10 && max(abs(curve_end - [10 -2]))<1E-10);
 assert(isequal(curve_negative,curve_positive));
+
+%% BUG case 90103 - 3D paths
+% These were refused before the 2026_12_27 change. The curve leaves path 1 at
+% X = 8, where its height is 8, and meets path 2 at Y = -2, where its height
+% is 6. Five points on the curve have evenly spaced heights between these.
+figNum = 90103;
+path_1 = [0 0 0; 10 0 10];
+path_2 = [10 5 20; 10 -5 0];
+[curve_3D, start_3D, end_3D, angle_1_3D, angle_2_3D] = fcn_Path_calculateTransitionCurves(path_1,path_2,2,5,[],[],'',figNum);
+[curve_2D, start_2D, end_2D, angle_1_2D, angle_2_2D] = fcn_Path_calculateTransitionCurves(path_1(:,1:2),path_2(:,1:2),2,5);
+assert(max(abs(start_3D - [8 0 8]))<1E-10 && max(abs(end_3D - [10 -2 6]))<1E-10);
+assert(max(abs(curve_3D(:,3) - [8; 7.5; 7; 6.5; 6]))<1E-10);
+
+% Seen from above, the results are those of the 2D paths
+assert(isequal(curve_3D(:,1:2),curve_2D) && isequal(start_3D(1:2),start_2D) && isequal(end_3D(1:2),end_2D));
+assert(isequal([angle_1_3D angle_2_3D],[angle_1_2D angle_2_2D]));
+
+% If only one path is 3D, only XY is given
+assert(isequal(fcn_Path_calculateTransitionCurves(path_1,path_2(:,1:2),2,5),curve_2D));
+
+%% BUG case 90104 - a 3D curve that starts and ends beyond the ends of the paths
+% The curve starts at X = 3, just after the end of path 1, which climbs 1 for
+% each 1 along X. It ends at Y = 2, just before the start of path 2, which
+% climbs 2 for each 1 along Y: 0.1 before its start, it is 0.2 lower.
+[curve_3D, start_3D, end_3D] = fcn_Path_calculateTransitionCurves([0 0 0; 2.9 0 2.9],[5 2.1 10; 5 6.1 18],2);
+assert(max(abs(start_3D - [3 0 3]))<1E-10 && max(abs(end_3D - [5 2 9.8]))<1E-10);
+assert(max(abs(curve_3D([1 end],:) - [start_3D; end_3D]),[],'all')<1E-10);
+
+%% BUG case 90105 - paths that no curve can join give a clear message
+% Before the 2026_12_27 fix, paths that never cross stopped with "Index in
+% position 2 exceeds array bounds", and paths on one line with "Inputs must be
+% scalars"
+cases = {
+    [0 0; 10 0],     [0 5; 10 5],     1,   'Paths never intersect';    % parallel
+    [0 0 0; 10 0 1], [0 5 0; 10 5 1], 1,   'Paths never intersect';    % parallel, 3D
+    [0 0; 1 0],      [50 5; 50 10],   1,   'Paths never intersect';    % too far apart
+    [0 0; 10 0],     [0 0; 10 0],     1,   'Paths are collinear';      % the same path
+    [0 0; 10 0],     [5 0; 20 0],     1,   'Paths are collinear';      % on one line, same direction
+    [0 0; 10 0],     [20 0; 5 0],     1,   'Paths are collinear';      % on one line, opposite direction
+    [0 0; 10 0; 10 1], [8 -1; 8 1; 9 1], 500, 'No intersections found'}; % the radius is too large
+for ith_case = 1:size(cases,1)
+    for flag_fast = 0:1
+        figNum = [];
+        if flag_fast
+            figNum = -1;
+        end
+        errorMessage = '';
+        try
+            fcn_Path_calculateTransitionCurves(cases{ith_case,1},cases{ith_case,2},cases{ith_case,3},[],[],[],[],figNum);
+        catch ME
+            errorMessage = ME.message;
+        end
+        assert(startsWith(errorMessage,cases{ith_case,4}));
+    end
+end
+
+%% BUG case 90106 - path 2 starts exactly on path 1, then bends back
+% Path 2 leaves to the left, so the curve goes around [9.5 0.5]. Before the
+% 2026_12_27 fix, the direction of its second segment was used, which points to
+% the right, and the curve was on the wrong side.
+[transition_curve, curve_start, curve_end] = fcn_Path_calculateTransitionCurves([0 0; 10 0],[10 0; 10 2; 20 -20],0.5);
+assert(max(abs(curve_start - [9.5 0]))<1E-10 && max(abs(curve_end - [10 0.5]))<1E-10);
+assert(max(abs(sum((transition_curve - [9.5 0.5]).^2,2).^0.5 - 0.5))<1E-10); % on the circle
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

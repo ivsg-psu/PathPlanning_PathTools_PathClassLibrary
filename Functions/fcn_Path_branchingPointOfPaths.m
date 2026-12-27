@@ -30,8 +30,9 @@ function [branchingPoints, stationsOnPath1, stationsOnPath2, sides] = fcn_Path_b
 % INPUTS:
 %
 %      path_1: an N x 2 list of [X Y] points, or N x 3 list of [X Y Z]
-%      points, with N>=2. Heights are not used. Its points should be closer
-%      together than the length of the shortest split to be found.
+%      points, with N>=2. The gap between the paths is measured as seen from
+%      above, whatever their heights. The points should be closer together
+%      than the length of the shortest split to be found.
 %
 %      path_2: the same, for the other path. It may have a different number
 %      of points, and may run in either direction.
@@ -50,9 +51,13 @@ function [branchingPoints, stationsOnPath1, stationsOnPath2, sides] = fcn_Path_b
 %      the order of path_1, halfway between the two paths. Empty (0 x 2) if
 %      the paths never split. Paths that only cross each other also count:
 %      they are together at the crossing, and split after it.
+%      If both paths are 3D, the list is K x 3, [X Y Z], where Z is the
+%      height of path_1 at the station given in stationsOnPath1. If only one
+%      path is 3D, it is K x 2.
 %
 %      stationsOnPath1, stationsOnPath2: K x 1 columns, the station of each
-%      branching point along each path
+%      branching point along each path. Stations of a 3D path are measured
+%      along its slope.
 %
 %      sides: a K x 2 list. The first column is 1 where path_2 leaves to
 %      the left of path_1, and -1 where it leaves to the right. The second
@@ -87,6 +92,11 @@ function [branchingPoints, stationsOnPath1, stationsOnPath2, sides] = fcn_Path_b
 % - Brought into the library from OLD_CODE_TO_ADD, for plain paths. The
 %   % point is now exactly where the gap reaches the limit (Sean, Q017), and
 %   % the limit can be chosen
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Two 3D paths now give 3D branching points; the heights were left out before
+% - Stations of 3D paths are now measured along the slope, as in the rest of
+%   % the library (were: as seen from above)
 
 % TO-DO:
 %
@@ -217,8 +227,26 @@ if ~isempty(splitIndices)
     pointsOnPath1 = fcn_Path_newPathByStationResampling(path1XY, stationsOnPath1, -1);
 
     % The branching point is halfway to path 2
-    [pointsOnPath2, stationsOnPath2] = fcn_Path_snapPointToPathViaVectors(pointsOnPath1, path2XY, 1, -1);
+    [pointsOnPath2, stationsOnPath2, firstRows, secondRows, fractionsOnPath2] = ...
+        fcn_Path_snapPointToPathViaVectors(pointsOnPath1, path2XY, 1, -1);
     branchingPoints = (pointsOnPath1 + pointsOnPath2)/2;
+
+    % For 3D paths, change the stations from "as seen from above" to "along
+    % the slope". The fraction along a segment is the same in both.
+    if size(path_1,2)==3
+        slopeStations1 = fcn_Path_calcPathStation(path_1,-1);
+        stationsOnPath1 = slopeStations1(splitIndices-1) + fractions.*(slopeStations1(splitIndices) - slopeStations1(splitIndices-1));
+    end
+    if size(path_2,2)==3
+        slopeStations2 = fcn_Path_calcPathStation(path_2,-1);
+        stationsOnPath2 = slopeStations2(firstRows) + fractionsOnPath2.*(slopeStations2(secondRows) - slopeStations2(firstRows));
+    end
+
+    % If both paths are 3D, add the height of path 1 at this place
+    if size(path_1,2)==3 && size(path_2,2)==3
+        heights = path_1(splitIndices-1,3) + fractions.*(path_1(splitIndices,3) - path_1(splitIndices-1,3));
+        branchingPoints = [branchingPoints heights];
+    end
 
     % On which side of path 1 is path 2, and the other way round? This is
     % found from the first point past the limit.

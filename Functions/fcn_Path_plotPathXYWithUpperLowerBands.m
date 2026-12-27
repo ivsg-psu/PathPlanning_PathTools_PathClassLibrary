@@ -14,8 +14,9 @@ function fcn_Path_plotPathXYWithUpperLowerBands(middle_path, upper_path, lower_p
 % INPUTS:
 %
 %      middle_path: the traversal that is being used for the middle
-%      plot, where a path is a N x 2 set of coordinates representing the 
-%      [X Y] positions, in sequence, of a path
+%      plot, where a path is a N x 2 or N x 3 set of coordinates
+%      representing the [X Y] or [X Y Z] positions, in sequence, of a path.
+%      The plot is drawn as seen from above, so Z is not shown.
 %
 %      upper_path: the path that is being used to define the
 %      upper band
@@ -57,6 +58,8 @@ function fcn_Path_plotPathXYWithUpperLowerBands(middle_path, upper_path, lower_p
 % plotTraversalXYWithUpperLowerBounds
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed figNum = -1, which opened a figure although the header says not to
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Header now says that 3D paths work, drawn as seen from above
 
 % TO-DO
 % (none)

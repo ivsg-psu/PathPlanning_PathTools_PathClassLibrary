@@ -60,3 +60,40 @@ Inputs: "Paths", as in the rest of the library.  ← Q016
 Branching point: "Exactly at the gap", with the 1.5 m as an optional input.  ← Q017
 Why: the names tie the functions to the thesis.
 Affects: W014; fcn_Path_calculatePathOffsets, fcn_Path_branchingPointOfPaths, fcn_Path_obtainPVIPs, fcn_Path_calculateDecisionPoint; style_exceptions.md.
+
+## D009 · 2026-12-27 02:20 AM ET · Sean Brennan (in this repo's chat)
+"Let's fix XY(Z) issue first throughout repo, then items 1 and 2 in retire traversals, then smoothing as own function." Items 1 and 2 are the two missing path versions and the five missing warnings.  ← Q018 (A)
+"When all retire transversals are ready, we'll create wrapper functions for the deprecated traversal functions, to expose warnings and suggest path usage. After that, we'll update the examples."
+Why: "trying to deprecate the use of "Traversals" where not necessary, and use paths instead that are defined as XY(Z)" (Sean, 2026-12-26 11:46 PM).
+Affects: W018 to W022. It replaces the choice of 2026-12-26 (release_audit.md, E11) to leave out heights: functions that got a 3D path and gave [X Y] now give [X Y Z]. 2D results do not change. Chosen by Claude, for Sean to correct: where two 3D paths cross, Z is the height of path_1.
+
+## D010 · 2026-12-27, between 3:57 and 4:00 AM ET · Sean Brennan (clicked in this repo's chat)
+Wrappers for resampled traversals: "Convert stations", so that results stay as they are.  ← Q020 (A)
+3D traversals in the standard deviation, variance band and random functions: "Yes, path results". 2D does not change.  ← Q021 (A)
+The last four functions: "Yes, all four", with their changes: a 3D fault fixed in the closest points, closest points of the average up to 10 m to each side, round markers in the yaw plot, and fcn_Path_plotPathsXY accepts NaN gaps.  ← Q022 (A)
+Why: not given.
+Affects: W021; all traversal functions; fcn_Path_plotPathsXY; Documents/Claude/traversal_wrappers.md.
+
+## D011 · 2026-12-27 04:55 AM ET · Sean Brennan (in this repo's chat)
+fcn_Path_findNearestPathPoints: "Match from above should be default (e.g. XY distance, no Z), but an optional input should allow 3D distance option".  ← Q019 (B, with the option)
+Why: not given.
+Affects: W023; fcn_Path_findNearestPathPoints, whose option is HeightMatching='full3D', the same name as in the snapping function (D004).
+
+## D012 · 2026-12-27 04:55 AM ET · Sean Brennan (in this repo's chat)
+Next release: "Goal is to do a clean-as-possible release, so no release until known issues are, to extent possible, fixed." And: "every function should have a test case (this is part of the template) [...] All functions should have been run, if they are to be release ready."
+W016: "Let's keep this as a someday. It's highly unlikely."
+Lane changes and intersections from yaw, and the lane-change method: "This is something that can't really be done well, or even perhaps correctly, without data. So proceeding without that data is likely to actually add bugs, not remove them. So this must wait."
+Notes inside functions (several points at once in fcn_Path_snapPointOntoNearestPath; a search radius as input of the two vector functions; fcn_Path_addElevationToPath through fcn_Path_findSensorHitOnWall): "These are feature requests. These can wait until release."
+L001, no dotted lines: "let's fix this if we have to rerun the demos for any reason. But if not, this is small enough to wait until the next release."
+05:12 AM: Sean rests, and asks Claude to go on "as much as possible in unattended mode".
+Affects: W016, W023 to W025, L001; the next release.
+
+## D013 · 2026-12-27 09:45 AM ET · Sean Brennan (in this repo's chat)
+The old copy fcn_Path_findProjectionHitOntoPath_BAD.m and its script, in Functions/DEPRECATED: "Remove both".  ← Q023 A
+Why: not given. (Claude's reason for proposing it: a faulty copy, called by nothing in this repo, and the only function without a working test.)
+Affects: Functions/DEPRECATED; git history keeps both files (last in commit 33a904f).
+
+## D014 · 2026-12-27, about 11:45 AM ET · Sean Brennan (in this repo's chat)
+The older README pictures that still print "traversal": redraw them before the release.  ← Q024 A
+Why: not given. (The goal of D012: a clean-as-possible release.)
+Affects: 35 pictures in Images/, and the README sizes and texts beside some of them; the release PathClass_v2026_12_27.

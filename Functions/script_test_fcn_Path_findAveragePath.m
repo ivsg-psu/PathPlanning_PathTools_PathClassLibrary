@@ -28,6 +28,11 @@
 %   % * Some were broken from prior edits
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Added BUG cases 90101 to 90103
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Changed BUG case 90103: 3D paths now give a 3D average
+% - Added BUG cases 90104 to 90107, for the heights
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 
 %      [path_average, closestXs, closestYs, closestDistances] = ...
@@ -229,6 +234,24 @@ assert(isequal(size(closestDistances),[NreferencePoints length(cellArrayOfPaths)
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findAveragePath([0 0; 10 0]), 'must be a cell type';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},0), 'stationInterval must be greater';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},1,-1), 'must not be negative';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},1,5,0), 'exit_tolerance must be greater';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},1,5,0.1,[1 1 1]), 'same length as paths'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -624,11 +647,73 @@ assert(isequal(average_row,average_column));
 assert(max(abs(average_row(end,:) - [100 3]))<1E-6);
 
 %% BUG case 90103 - 3D paths give the same average as their XY
-% These stopped with an error before the 2026_12_26 fix
+% These stopped with an error before the 2026_12_26 fix. Since 2026_12_27, the
+% average of 3D paths has heights too, so only the XY columns are compared.
 two_paths = {[0 0; 100 0],[0 4; 100 4]};
 average_2D = fcn_Path_findAveragePath(two_paths,10,[],[],[],-1);
 average_3D = fcn_Path_findAveragePath({[two_paths{1} [0; 5]],[two_paths{2} [1; 9]]},10,[],[],[],-1);
-assert(isequal(average_2D,average_3D));
+assert(isequal(average_2D,average_3D(:,1:2)));
+
+% The same for three curved paths, and for all outputs
+paths_2D = fcn_INTERNAL_loadData;
+paths_3D = cell(3,1);
+for ith_path = 1:3
+    paths_3D{ith_path} = [paths_2D{ith_path} 0.1*paths_2D{ith_path}(:,1)];
+end
+[average_2D, Xs_2D, Ys_2D, distances_2D, Zs_2D] = fcn_Path_findAveragePath(paths_2D,5,10,[],[],-1);
+[average_3D, Xs_3D, Ys_3D, distances_3D, Zs_3D] = fcn_Path_findAveragePath(paths_3D,5,10,[],[],-1);
+assert(isequal(size(average_3D,2),3) && isequal(average_2D,average_3D(:,1:2)));
+assert(isequaln({Xs_2D, Ys_2D, distances_2D},{Xs_3D, Ys_3D, distances_3D}));
+assert(isempty(Zs_2D));
+% These paths lie on a tilted plane, Z = 0.1*X, so their closest points do too
+assert(isequal(isnan(Zs_3D),isnan(Xs_3D)));
+assert(max(abs(Zs_3D - 0.1*Xs_3D),[],'all')<1E-6);
+
+%% BUG case 90104 - the height of the average is the average of the heights
+% One path climbs 3 meters over the first 4, then stays level. The other is
+% level, at a height of 5. Halfway up, at X = 2, the first is at 1.5.
+figNum = 90104;
+figure(figNum); clf;
+two_paths = {[0 0 0; 4 0 3; 8 0 3],[0 2 5; 4 2 5; 8 2 5]};
+[path_average, ~, ~, closestDistances, closestZs] = fcn_Path_findAveragePath(two_paths,2,[],[],[],figNum);
+assert(max(abs(closestZs - [0 5; 1.5 5; 3 5; 3 5; 3 5]),[],'all')<1E-6);
+assert(max(abs(path_average - [0 1 2.5; 2 1 3.25; 4 1 4; 6 1 4; 8 1 4]),[],'all')<1E-6);
+% The distances are as seen from above: 1 meter to each side
+assert(max(abs(closestDistances - ones(5,1)*[-1 1]),[],'all')<1E-6);
+
+% Asking for the average only gives the same
+assert(isequal(path_average, fcn_Path_findAveragePath(two_paths,2,[],[],[],-1)));
+
+%% BUG case 90105 - the heights are weighted as the paths are
+% With weights of 1/4 and 3/4, the average is at Y = 1.5, and at a height of
+% 0.25*3 + 0.75*5 = 4.5 where the first path is level
+two_paths = {[0 0 0; 4 0 3; 8 0 3],[0 2 5; 4 2 5; 8 2 5]};
+path_average = fcn_Path_findAveragePath(two_paths,2,[],[],[0.25 0.75],-1);
+assert(max(abs(path_average(:,2) - 1.5))<1E-6);
+assert(max(abs(path_average(:,3) - [3.75; 4.125; 4.5; 4.5; 4.5]))<1E-6);
+
+% Averaging one path after the other (weights of -1): all count the same
+path_average = fcn_Path_findAveragePath(two_paths,2,[],[],-1,-1);
+assert(max(abs(path_average(:,3) - [2.5; 3.25; 4; 4; 4]))<1E-6);
+
+%% BUG case 90106 - heights where paths are missing
+% The second path is only there from X = 2 to X = 6. Elsewhere, the average
+% has the height of the first path alone.
+two_paths = {[0 0 0; 4 0 3; 8 0 3],[1.5 2 5; 6.5 2 5]};
+[path_average, ~, ~, ~, closestZs] = fcn_Path_findAveragePath(two_paths,2,[],[],[],-1);
+assert(isequal(isnan(closestZs),logical([0 1; 0 0; 0 0; 0 0; 0 1])));
+assert(max(abs(path_average(:,3) - [0; 3.25; 4; 4; 3]))<1E-6);
+
+% Paths more than 20 meters apart are not found from their average, so there
+% are no heights to average
+path_average = fcn_Path_findAveragePath({[0 0 1; 100 0 1],[0 30 3; 100 30 3]},10,[],[],[],-1);
+assert(all(isnan(path_average(:,3))) && max(abs(path_average(:,2)-15))<1E-6);
+
+%% BUG case 90107 - 2D and 3D paths together give a 2D average
+two_paths = {[0 0 0; 4 0 3; 8 0 3],[0 2; 4 2; 8 2]};
+[path_average, closestXs, ~, ~, closestZs] = fcn_Path_findAveragePath(two_paths,2,[],[],[],-1);
+assert(max(abs(path_average - [0 1; 2 1; 4 1; 6 1; 8 1]),[],'all')<1E-6);
+assert(isequal(size(closestXs),[5 2]) && isempty(closestZs));
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

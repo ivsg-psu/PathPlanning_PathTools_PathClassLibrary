@@ -70,7 +70,9 @@ end
 %
 % DEPENDENCIES:
 %
-%     fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_Path_convertTraversalToPath
+%      fcn_Path_snapPointOntoNearestPath
 %
 % EXAMPLES:
 %
@@ -95,6 +97,9 @@ end
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Fixed stations on 3D traversals, which ignored the slope
 % - The Yaw field is no longer required, as the header says
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now a thin wrapper, with the same results, around the path version:
+%   % fcn_Path_snapPointOntoNearestPath
 
 % TO-DO
 % Allow multiple points, e.g.
@@ -156,22 +161,11 @@ if 0==flag_max_speed
     end
 end
 
-% Does user want to show the plots?
-flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        figure(figNum);
-        flag_do_plots = 1;
-    end
-else
-    if flag_do_debug
-        fig_debug = 38383; %#ok<NASGU>
-    end
+% The figure number is passed on as it was given
+figNum = [];
+if MAX_NARGIN == nargin
+    figNum = varargin{end};
 end
-
-
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -184,183 +178,17 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% The solution method is as follows:
-%  1. Find the closest point on the path to the query point
-%   -> Check for end cases
-%  2. Find path points behind and ahead of the closest point from 1
-%  3. Find percentage of travel on both the segments using dot products
-%  4. Find projected point on the segment that has percentage of travel
-%  between 0 and 1
-%  5. If percentage of travel is not between 0 and 1 for both the segments,
-%  then choose the projected point as closest point from 1
+% This function is a thin wrapper: it converts traversals to paths, and calls
+% the path version, which does the calculation and the plotting
 
-path = [traversal.X, traversal.Y];
-% Npoints = length(path(:,1));
-% path_station = traversal.Station;
-if isfield(traversal,'Yaw')
-    path_yaw = traversal.Yaw;
-else
-    path_yaw = fcn_Path_calcYawFromPathSegments(path,-1);
-end
-
-% If the traversal has heights, include them, so that stations are measured
-% along the slope. The point is matched from above, so its height has no
-% effect.
-if isfield(traversal,'Z') && any(traversal.Z~=0)
-    path  = [path, traversal.Z];
-    point = [point(1,1:2) 0];
-end
-
-[closest_path_point,s_coordinate,...
+% The path version gives [X Y Z] for traversals with heights. This function
+% gives [X Y] only, as it always has
+[closest_path_point,s_coordinate,path_point_yaw,...
     first_path_point_index,...
     second_path_point_index,...
     percent_along_length] = ...
-    fcn_Path_snapPointToPathViaVectors(point, path);
+    fcn_Path_snapPointOntoNearestPath(point, fcn_Path_convertTraversalToPath(traversal), figNum);
 closest_path_point = closest_path_point(:,1:2);
-
-path_point_yaw    = path_yaw(min(first_path_point_index,length(path_yaw)));
-
-%
-% % Find square of the distance from a point to every point on the path
-% squared_distances_point_to_path = sum((path - point).^2,2); % Calculate square of distances
-% [~,closest_path_point_index] = min(squared_distances_point_to_path);  % Grab index of the closest point
-%
-% % First check if we are in one of the end cases
-% if 1 == closest_path_point_index || Npoints == closest_path_point_index
-%     if 1 == closest_path_point_index
-%         first_path_point_index  = 1;
-%         second_path_point_index = 2;
-%     else
-%         first_path_point_index  = Npoints-1;
-%         second_path_point_index = Npoints;
-%     end
-%
-%     % Do the dot products - define the vectors first
-%     % See: https://mathinsight.org/dot_product for explanation
-%     % Basically, we are seeing what amount the point_vector points in the
-%     % direction of the path_vector
-%     path_vector  = path(second_path_point_index,:)-path(first_path_point_index,:);
-%     path_segment_length  = sum(path_vector.^2,2).^0.5;
-%     point_vector = point-path(first_path_point_index,:);
-%     projection_distance  = dot(path_vector,point_vector)/path_segment_length; % Do dot product
-%     percent_along_length = projection_distance/path_segment_length;
-%
-%     % Calculate the outputs
-%     closest_path_point = path(first_path_point_index,:) + path_vector*percent_along_length;
-%     s_coordinate       = path_station(first_path_point_index,1) + path_segment_length*percent_along_length;
-%     path_point_yaw     = path_yaw(first_path_point_index);
-% else
-%     % Do the dot products - define the vectors first
-%     % See: https://mathinsight.org/dot_product for explanation
-%     % Basically, we are seeing what amount the front_point_vector points in
-%     % the direction of the front_path_vector
-%     front_path_vector  = path(closest_path_point_index+1,:)-path(closest_path_point_index,:);
-%     front_path_segment_length  = sum(front_path_vector.^2,2).^0.5;
-%     front_point_vector = point-path(closest_path_point_index,:);
-%     front_projection_distance  = dot(front_path_vector,front_point_vector)/front_path_segment_length; % Do dot product
-%     front_percent_along_length = front_projection_distance/front_path_segment_length;
-%
-%     % Do the dot products - define the vectors first
-%     % See: https://mathinsight.org/dot_product for explanation
-%     % Basically, we are seeing what amount the back_point_vector points in
-%     % the direction of the back_path_vector
-%     back_path_vector  = path(closest_path_point_index,:)-path(closest_path_point_index-1,:);
-%     back_path_segment_length  = sum(back_path_vector.^2,2).^0.5;
-%     back_point_vector = point-path(closest_path_point_index-1,:);
-%     back_projection_distance  = dot(back_path_vector,back_point_vector)/back_path_segment_length;    % Do dot product
-%     back_percent_along_length = back_projection_distance/back_path_segment_length;
-%
-%     if 0 > back_percent_along_length % Point is located BEHIND the vector that is the rear-most vector
-%         error('ERROR: Point is lying BEHIND the BACK segment on path');
-%     elseif 1 < back_percent_along_length  % Point is in front of vector that is the rear-most vector
-%         if 1 < front_percent_along_length % Point is ahead of the vector that is in front
-%             error('ERROR: Point is lying AHEAD of the FRONT segment on path');
-%         elseif 0 > front_percent_along_length  % point is BEFORE start of front and AHEAD start of back - this is normal
-%             first_path_point_index  = closest_path_point_index;
-%             second_path_point_index = closest_path_point_index;
-%             percent_along_length    = 0;
-%
-%             % Calculate the outputs
-%             closest_path_point = path(closest_path_point_index,:);
-%             s_coordinate       = path_station(closest_path_point_index,1);
-%             path_point_yaw     = path_yaw(first_path_point_index);
-%
-%         else  % Only way to enter here is if point is ahead of back, and ON the front vector
-%             first_path_point_index  = closest_path_point_index;
-%             second_path_point_index = closest_path_point_index+1;
-%             percent_along_length    = front_percent_along_length;
-%
-%             % Calculate the outputs
-%             closest_path_point = path(first_path_point_index,:) + ...
-%                 front_path_vector*front_percent_along_length;
-%             s_coordinate       = path_station(first_path_point_index,1) + ...
-%                 front_path_segment_length*front_percent_along_length;
-%             path_point_yaw     = path_yaw(first_path_point_index);
-%         end
-%     else % Only way to enter here is if point is on the back vector
-%
-%         first_path_point_index  = closest_path_point_index-1;
-%         second_path_point_index = closest_path_point_index;
-%         percent_along_length    = back_percent_along_length;
-%
-%         % Calculate the outputs
-%         closest_path_point = path(first_path_point_index,:) + ...
-%             back_path_vector*back_percent_along_length;
-%         s_coordinate       = path_station(first_path_point_index,1) + ...
-%             back_path_segment_length*back_percent_along_length;
-%         path_point_yaw     = path_yaw(first_path_point_index);
-%     end
-% end
-
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-    figure(figNum);
-    hold on;
-    grid on;
-
-    % Plot the path
-    plot(path(:,1),path(:,2),'r-','Linewidth',5);
-    plot(path(:,1),path(:,2),'ro','Markersize',20);
-
-    axis equal;
-
-    % Plot the query point
-    plot(point(:,1),point(:,2),'ko');
-    text(point(:,1),point(:,2),'Query point');
-
-    % Plot the closest path points;
-    plot(...
-        path(first_path_point_index:second_path_point_index,1),...
-        path(first_path_point_index:second_path_point_index,2),'r*');
-
-    % % Label the points with distances?
-    % for i_point = 1:length(path(:,1))
-    %     text(path(i_point,2),path(i_point,3),sprintf('%.2f',distances_point_to_path(i_point)));
-    % end
-
-    %     % Plot the closest point on path
-    %     plot(closest_path_point(:,1),closest_path_point(:,2),'go','Markersize',20);
-    %     quiver(closest_path_point(1), closest_path_point(2), ...
-    %            cos(path_point_yaw), sin(path_point_yaw), 0.3, 'g', 'Linewidth', 3);
-    %     text(closest_path_point(:,1),closest_path_point(:,2),'Snap Point on Path');
-
-    % Connect closest point on path to query point
-    plot(...
-        [point(:,1) closest_path_point(:,1)],...
-        [point(:,2) closest_path_point(:,2)],'g-','Linewidth',2);
-
-
-end % Ends the flag_do_plots if statement
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
@@ -379,4 +207,3 @@ end % Ends the function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-

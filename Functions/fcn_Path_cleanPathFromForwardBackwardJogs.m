@@ -13,7 +13,10 @@ function pathWithNoJogs = fcn_Path_cleanPathFromForwardBackwardJogs...
 %
 % INPUTS:
 %
-%     pathWithJogs: a paths type consisting of (N x 2) array with N>=3
+%     pathWithJogs: a paths type consisting of (N x 2) or (N x 3) array with
+%     N>=3, containing the [X Y] or [X Y Z] coordinates. The jogs of a 3D
+%     path are found as seen from above (XY only), so a bump in height alone
+%     is not a jog.
 %
 %     (OPTIONAL INPUTS)
 %
@@ -29,7 +32,10 @@ function pathWithNoJogs = fcn_Path_cleanPathFromForwardBackwardJogs...
 %
 % OUTPUTS:
 %
-%      pathWithNoJogs: the resulting path
+%      pathWithNoJogs: the resulting path, with as many columns as the input.
+%      In a 3D path, the points that are kept keep their heights. Where
+%      points in a row have the same XY, only the first one is kept, even if
+%      their heights differ.
 %
 % DEPENDENCIES:
 %
@@ -68,6 +74,8 @@ function pathWithNoJogs = fcn_Path_cleanPathFromForwardBackwardJogs...
 % - Fixed the second and later passes, which compared points of the original
 %   % path instead of the cleaned one, so a jog could change results far away
 % - Fixed closed loops, which lost their closing point
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Now takes 3D paths too: jogs are found from above, heights are kept
 
 
 % TO-DO
@@ -124,7 +132,14 @@ if 0==flag_max_speed
         narginchk(1,MAX_NARGIN);
 
         % Check the Path variables
-        fcn_DebugTools_checkInputsToFunctions(pathWithJogs, 'paths');
+        if 3==size(pathWithJogs,2)
+            % A 3D path. The 'paths' type allows only 2 columns, so its check
+            % (at least 3 points) is done on the XY
+            fcn_DebugTools_checkInputsToFunctions(pathWithJogs, 'path2or3D');
+            fcn_DebugTools_checkInputsToFunctions(pathWithJogs(:,1:2), 'paths');
+        else
+            fcn_DebugTools_checkInputsToFunctions(pathWithJogs, 'paths');
+        end
 
     end
 end
@@ -174,8 +189,8 @@ flag_average_is_good = 0;
 working_path_removing_jogs = pathWithJogs;
 points_removed = [];
 while (0==flag_average_is_good)  && (iteration_count<=50)
-    % Calculate angle changes between points
-    diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(working_path_removing_jogs, -1);
+    % Calculate angle changes between points, as seen from above
+    diff_angles = fcn_Path_calcDiffAnglesBetweenPathSegments(working_path_removing_jogs(:,1:2), -1);
     diff_angles_fullLength = [0; diff_angles];
     
     % Find outliers
@@ -240,13 +255,13 @@ while (0==flag_average_is_good)  && (iteration_count<=50)
                 segmentStartIndex = startingIndex-1;
                 segmentEndIndex   = startingIndex+2;
                 
-                segmentStart = working_path_removing_jogs(segmentStartIndex,:);
-                segmentEnd   = working_path_removing_jogs(segmentEndIndex,:);
+                segmentStart = working_path_removing_jogs(segmentStartIndex,1:2);
+                segmentEnd   = working_path_removing_jogs(segmentEndIndex,1:2);
                 segmentVector = segmentEnd-segmentStart;
                 segmentOrthoVector = segmentVector*[0 1; -1 0];
                              
-                outlier1Vector = working_path_removing_jogs(startingIndex,:) - segmentStart;
-                outlier2Vector = working_path_removing_jogs(startingIndex+1,:) - segmentStart;
+                outlier1Vector = working_path_removing_jogs(startingIndex,1:2) - segmentStart;
+                outlier2Vector = working_path_removing_jogs(startingIndex+1,1:2) - segmentStart;
 
 
                 % Take dot products with the ortho vector to see magnitude
@@ -302,8 +317,9 @@ while (0==flag_average_is_good)  && (iteration_count<=50)
     
     % Remove any points that repeat the one just before them. A path may come
     % back to an earlier point, for example at the end of a closed loop, so
-    % those are kept.
-    pathWithNoJogs = pathWithNoJogs([true; any(diff(pathWithNoJogs,1,1)~=0,2)],:);
+    % those are kept. (Only XY is compared: from above, two heights at one
+    % place are the same point.)
+    pathWithNoJogs = pathWithNoJogs([true; any(diff(pathWithNoJogs(:,1:2),1,1)~=0,2)],:);
 
     % Show results for debugging?
     if flag_do_debug
@@ -339,12 +355,12 @@ if flag_do_plots
         flag_rescale_axis = 1;
     end      
     
-    % Is this 2D or 3D?
-    dimension_of_points = length(pathWithJogs(1,:));
+    % The plot is drawn as seen from above, also for 3D paths
+    dimension_of_points = 2;
 
     % Find size of plotting domain
-    max_plotValues = max(pathWithJogs);
-    min_plotValues = min(pathWithJogs);
+    max_plotValues = max(pathWithJogs(:,1:2));
+    min_plotValues = min(pathWithJogs(:,1:2));
     sizePlot = max(max_plotValues) - min(min_plotValues);
     nudge = sizePlot*0.006; %#ok<NASGU>
 

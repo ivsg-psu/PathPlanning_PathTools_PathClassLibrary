@@ -7,6 +7,10 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - first write of the code
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG case 90001, for the heights of 3D paths
+% - Changed test case 20003, which checked that heights were left out
 
 % TO-DO:
 %
@@ -108,17 +112,17 @@ for flagRoundingType = 1:4
     assert(max(abs(pathRight - offsetPaths{2}),[],'all')<1E-9);
 end
 
-%% TEST case: Heights are not used, and a zero width gives the path back
+%% TEST case: Heights do not change the band, and a zero width gives the path back
 figNum = 20003;
-titleString = sprintf('TEST case: Heights are not used, and a zero width gives the path back');
+titleString = sprintf('TEST case: Heights do not change the band, and a zero width gives the path back');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 path3D = [0 0 5; 10 0 9; 10 10 2];
 [left3D, right3D] = fcn_Path_calculatePathOffsets(path3D, 1);
 [left2D, right2D] = fcn_Path_calculatePathOffsets(path3D(:,1:2), 1);
-assert(isequal(left3D,left2D) && isequal(right3D,right2D));
+assert(isequal(left3D,[left2D path3D(:,3)]) && isequal(right3D,[right2D path3D(:,3)]));
 [pathLeft, pathRight] = fcn_Path_calculatePathOffsets(path3D, 1, SigmaMultiple=0);
-assert(isequal(pathLeft,path3D(:,1:2)) && isequal(pathRight,path3D(:,1:2)));
+assert(isequal(pathLeft,path3D) && isequal(pathRight,path3D));
 
 %% TEST case: Wrong inputs are errors
 figNum = 20004;
@@ -215,8 +219,23 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',[slow_meth
 
 % close all;
 
-%% BUG
-% (none yet)
+%% BUG case 90001 - the edges of a 3D path have its heights
+% The heights were left out before the 2026_12_27 fix
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: the edges of a 3D path have its heights\n',figNum);
+
+[pathLeft, pathRight] = fcn_Path_calculatePathOffsets([0 0 0; 4 0 3; 8 0 3], [1; 2; 3], FigNum=figNum);
+assert(max(abs(pathLeft  - [0  1 0; 4  2 3; 8  3 3]),[],'all')<1E-9);
+assert(max(abs(pathRight - [0 -1 0; 4 -2 3; 8 -3 3]),[],'all')<1E-9);
+
+% Every rounding type gives the same band as in 2D, seen from above
+bentPath = [0 0 0; 4 0 3; 4 4 6; 0 4 6];
+for flagRoundingType = 1:4
+    [left3D, right3D] = fcn_Path_calculatePathOffsets(bentPath, 0.5, FlagRoundingType=flagRoundingType);
+    [left2D, right2D] = fcn_Path_calculatePathOffsets(bentPath(:,1:2), 0.5, FlagRoundingType=flagRoundingType);
+    assert(isequal(left3D,[left2D bentPath(:,3)]) && isequal(right3D,[right2D bentPath(:,3)]));
+end
+
 %% Fail conditions
 if 1==0
 

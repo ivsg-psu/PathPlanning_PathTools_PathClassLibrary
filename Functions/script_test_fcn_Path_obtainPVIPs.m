@@ -7,6 +7,9 @@
 %
 % 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - first write of the code
+%
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Added BUG cases 90001 and 90002, for 3D paths
 
 % TO-DO:
 %
@@ -245,8 +248,48 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',[slow_meth
 
 % close all;
 
-%% BUG
-% (none yet)
+%% BUG case 90001 - 3D paths give the heights of the PVIPs
+% The heights were left out before the 2026_12_27 fix
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: 3D paths give the heights of the PVIPs\n',figNum);
+
+% Path 2 crosses path 1 at X = 4. With a band of 0.5 meters for each standard
+% deviation, the edges facing each other are Y = 0.5*m and X = 4 + 0.5*m, so
+% they cross at [4.5 0.5] and [5 1] for m = 1 and 2.
+%   Path 1 rises 3 in 4 after X = 4, so its heights there are 0.375 and 0.75.
+%   Path 2 is 6 high at Y = 0 and rises 3 in 4: 6.375 and 6.75.
+% The means are 3.375 and 3.75.
+path_1 = [0 0 0; 4 0 0; 8 0 3];
+path_2 = [4 -8 0; 4 8 12];
+[PVIPs, forkNumbers, sigmaMultiples, branchingPoints] = ...
+    fcn_Path_obtainPVIPs(path_1, 0.5, path_2, 0.5, SigmaMultiples=[1; 2], FigNum=figNum);
+assert(max(abs(PVIPs - [4.5 0.5 3.375; 5 1 3.75]),[],'all')<1E-9);
+assert(isequal(forkNumbers,[1; 1]) && isequal(sigmaMultiples,[1; 2]));
+assert(max(abs(branchingPoints - [4.75 0 1.125]))<1E-9);
+
+% The same places as in 2D. If only one path is 3D, there are no heights
+PVIPs2D = fcn_Path_obtainPVIPs(path_1(:,1:2), 0.5, path_2(:,1:2), 0.5, SigmaMultiples=[1; 2]);
+assert(isequal(PVIPs2D,PVIPs(:,1:2)));
+assert(isequal(PVIPs2D,fcn_Path_obtainPVIPs(path_1, 0.5, path_2(:,1:2), 0.5, SigmaMultiples=[1; 2])));
+
+% No split: empty, as in 2D
+assert(isequal(size(fcn_Path_obtainPVIPs(path_1, 0.5, path_1, 0.5)),[0 2]));
+
+%% BUG case 90002 - SearchDistance is measured along the slope of 3D paths
+% It was as seen from above before the 2026_12_27 fix
+figNum = 90002;
+fprintf(1,'Figure %.0f: BUG case: SearchDistance is measured along the slope of 3D paths\n',figNum);
+
+% The fork is at X = 5.5. The end of path 1, at X = 8, is 2.5 meters after it
+% as seen from above, and 0.625*5 = 3.125 meters along the slope.
+path_1 = [0 0 0; 4 0 0; 8 0 3];
+path_2 = [4 -8 0; 4 0 6; 4 2 7.5; 4 8 12];
+PVIPs2D = fcn_Path_obtainPVIPs(path_1(:,1:2), 0.5, path_2(:,1:2), 0.5, SigmaMultiples=1, SearchDistance=3);
+assert(max(abs(PVIPs2D - [4.5 0.5]))<1E-9);
+assert(isempty(fcn_Path_obtainPVIPs(path_1, 0.5, path_2, 0.5, SigmaMultiples=1, SearchDistance=3)));
+PVIPs3D = fcn_Path_obtainPVIPs(path_1, 0.5, path_2, 0.5, SigmaMultiples=1, SearchDistance=3.2);
+assert(max(abs(PVIPs3D - [4.5 0.5 3.375]))<1E-9);
+
 %% Fail conditions
 if 1==0
 
