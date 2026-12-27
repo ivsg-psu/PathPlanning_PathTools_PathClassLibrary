@@ -11,6 +11,8 @@
 % - Added cases for flag_snap_type = 4
 % 2026_12_25 - S. Brennan (drafted with Claude)
 % - Added BUG cases 90001 to 90005, for 3D paths and HeightMatching
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 
 close all;
@@ -1433,6 +1435,26 @@ for i_test = 1:Ntests
     fprintf(1,'Figure: %d, Closest point is: %.2f %.2f, S-coordinate is: %.2f \n',temp_figNum, closest_path_point(1,1),closest_path_point(1,2), s_coordinate);
 end
 
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_snapPointToPathViaVectors([1 1 1],[0 0; 10 0]), 'must match the dimension';
+    @() fcn_Path_snapPointToPathViaVectors([1 1],[2 2; 2 2]), 'All points of the path are the same';
+    @() fcn_Path_snapPointToPathViaVectors([12 -1],[0 0; 10 0; 10 10],7), 'Unknown flag_rounding_type';
+    @() fcn_Path_snapPointToPathViaVectors([1 1 1],[0 0 0; 10 0 1],4,HeightMatching='full3D'), 'does not work with HeightMatching';
+    @() fcn_Path_snapPointToPathViaVectors([1 1],[0 0; 10 0],'Height','full3D'), 'Unknown option';
+    @() fcn_Path_snapPointToPathViaVectors([1 1],[0 0; 10 0],HeightMatching='3D'), 'fromAbove';
+    @() fcn_Path_snapPointToPathViaVectors([1 0 0],[0 0 0; 2 0 0; 2 0 1; 4 0 1]), 'vertical segment'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -39,6 +39,8 @@
 %
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Added BUG case 90002, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 
@@ -2372,4 +2374,18 @@ if isfield(plotting,'FigureExpected') && plotting.FigureExpected==1
     assert(isequal(get(gcf,'Number'),inputs.figNum));
 end
 
+end
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findProjectionHitOntoPath([0 0; 10 0],[5 -1],[5 1],7), 'unrecognized value'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
 end

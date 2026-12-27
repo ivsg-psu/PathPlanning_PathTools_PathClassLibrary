@@ -9,6 +9,8 @@
 % - Renamed function from fcn_Path_removePinchPointInTraversal
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Added cases 90003 and 90004, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 
@@ -310,6 +312,9 @@ title(titleString, 'Interpreter','none');
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - a path of two points has no pinch point
+assert(isequal(fcn_Path_removePinchPointInPath([0 0; 10 0]),[0 0; 10 0]));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -72,7 +72,8 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 %
 %      If the central path is 3D, both outputs are Nx3, [X Y Z], where Z is
 %      the height of the path at the station. The vectors are level: they
-%      are sideways as seen from above, whatever the slope of the path.
+%      are sideways as seen from above, whatever the slope of the path. On a
+%      vertical step, they are those of the segment before the step.
 %
 % DEPENDENCIES:
 %
@@ -114,6 +115,8 @@ function [unit_normal_vector_start, unit_normal_vector_end] = ...
 % - Fixed NaN vectors near a straight reversal, for flag_rounding_type = 4
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - 3D paths now give 3D outputs; the heights were left out before
+% - Fixed vertical steps of 3D paths, which gave NaN, or an error if the step
+%   % was at the end of the path
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -234,6 +237,11 @@ else
 end
 
 
+
+% A path that does not move in X or Y has no sideways direction
+if all(X_central==X_central(1)) && all(Y_central==Y_central(1))
+    error('All points of the central_path are the same as seen from above, so it has no sideways direction.');
+end
 
 %% Find the midpoint and joint tangent vectors for all segments
 % Call the function fcn_Path_findPathOrthogonalVectors

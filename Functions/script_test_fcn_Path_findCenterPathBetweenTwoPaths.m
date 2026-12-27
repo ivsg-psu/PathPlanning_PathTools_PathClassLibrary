@@ -9,6 +9,9 @@
 % - first write of the code
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Added cases 90102 to 90104, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
+% - Added BUG case 90105, for a sharp bend
 
 close all;
 
@@ -417,6 +420,38 @@ for flag_rounding_type = 1:3
             assert(max(abs(first_3D(:,3)-5))<1E-6 && max(abs(second_3D(:,3)-7))<1E-6);
         end
     end
+end
+
+%% BUG case 90105 - the center path around a 90 degree corner
+% Before the 2026_12_27 fix, the center jumped from the corner to the end of the
+% road and back. The two roads are 2 m apart.
+figNum = 90105;
+first_path  = [0 0; 10 0; 10 10];
+second_path = [0 2; 8 2; 8 10];
+center_path = fcn_Path_findCenterPathBetweenTwoPaths(first_path,second_path,[],[],figNum);
+assert(max(abs(center_path - [0 1; 0 1; 8 1; 10 1; 9 10; 9 10]),[],'all')<1E-6);
+
+% With many points on each road, the center must never go back by more than the
+% width of the road
+first_path  = [(0:0.7:21)' zeros(31,1); 21*ones(29,1) (0.7:0.7:20.3)'];
+second_path = [(0:0.5:19)' 2*ones(39,1); 19*ones(36,1) (2.5:0.5:20)'];
+center_path = fcn_Path_findCenterPathBetweenTwoPaths(first_path,second_path);
+assert(all(diff(center_path(:,1) + center_path(:,2))>-2));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findCenterPathBetweenTwoPaths([0 0; 10 0],[20 2; 30 2]), 'not aligned';
+    @() fcn_Path_findCenterPathBetweenTwoPaths([0 0],[0 2; 10 2],[],[],-1), 'first_path must have at least 2 points';
+    @() fcn_Path_findCenterPathBetweenTwoPaths([0 0; 10 0],[0 2],[],[],-1), 'second_path must have at least 2 points'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
 end
 
 %% Functions follow

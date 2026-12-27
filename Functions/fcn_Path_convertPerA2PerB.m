@@ -64,6 +64,8 @@ function B_values = ...
 %      2026_12_26 - S. Brennan (drafted with Claude)
 %      - Fixed the check that A and B point along the same line, which missed
 %        B vectors turned clockwise from A
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Clearer message for wrong numbers of vectors
 
 
 %% Debugging and Input checks
@@ -159,7 +161,7 @@ else
     else
         warning('on','backtrace');
         warning('Expecting a A and B vectors to have same length, or that A vector has length 1. Length of A and B are (respectively): %.0f %.0f',NinA, NinB);
-        error('Cross product must be zero!');
+        error('The number of A vectors must be 1, or the same as the number of B vectors.');
     end
 end
 

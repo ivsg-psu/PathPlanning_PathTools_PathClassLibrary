@@ -174,6 +174,8 @@ function [path_average, closestXs, closestYs, closestDistances, closestZs] = ...
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - 3D paths now give a 3D average; its XY is the same as before
 % - Added closestZs as the last output
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Fixed a message: 0 iterations are allowed, negative ones are not
 
 % TO DO
 % Need to clean up the code - lots of code "lint"
@@ -257,7 +259,7 @@ if nargin >= 3
     if ~isempty(temp)
         max_num_iterations = temp+1;
         if 1==flag_check_inputs && max_num_iterations<1
-            error('Number of iterations must be at least 1');
+            error('Number of iterations must not be negative');
         end
     end
 end

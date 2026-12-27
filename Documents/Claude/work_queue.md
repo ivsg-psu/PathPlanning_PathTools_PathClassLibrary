@@ -1,5 +1,5 @@
 # Work queue: PathClassLibrary   (updated 2026-12-27)
-Next IDs: Q023 · S001 · W023 · D011 · T004 · B008 · L002 · R001
+Next IDs: Q024 · S001 · W026 · D013 · T004 · B012 · L002 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,20 +16,22 @@ Next IDs: Q023 · S001 · W023 · D011 · T004 · B008 · L002 · R001
 - **snapping**: finding the place on a path closest to a given point.
 
 ## Priorities
-*As of: 2026-12-27 04:37*
+*As of: 2026-12-27 05:57*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first). Fields and rules: skill session-handoff, cards.md.*
-- (no cards. W018 to W022 are finished and wait for the next release; other repos get them only then)
+- (no cards. W018 to W023 are finished and wait for the next release; other repos get them only then. Before the release: Sean's go-ahead, a clean install, the demos played)
 
 ## Someday (W-items without a card)
 - W016 (Sean, light): revisit the search for the thesis data on forks. Not available now (Sean searched, 2026-12-26). Reminder: the work zone repos may hold similar data. Resumes when: those repos have an agent installed, or the data turn up. Details: Item notes.
+- W024 (Sean, light): find lane changes and intersections from yaw, with the lane-change method of `script_main_laneChange.m`, as one item. Resumes when: drives with known lane changes turn up (D012).
+- W025 (Claude): feature requests, after the release (D012): several points at once in `fcn_Path_snapPointOntoNearestPath`; a search radius as input of `fcn_Path_findPathOrthogonalVectors` and `fcn_Path_findOrthogonalPathVectorsAtStations`; `fcn_Path_addElevationToPath` through `fcn_Path_findSensorHitOnWall`.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q019** `fcn_Path_findNearestPathPoints` finds the nearest path point by the true 3D distance, while the other path functions match from above. Example: from [3 0 0], on the path [0 0 0; 4 0 3; 8 0 3], it gives point 1; from above it is point 2. Keep it?
-  - (A, in use until Sean answers) Keep the 3D distance; its header now says so. Nothing changes for callers.
-  - (B) Match from above, like the rest. Results for 3D paths can change.
+- **Q023** Remove `Functions/DEPRECATED/fcn_Path_findProjectionHitOntoPath_BAD.m` and its script `script_BAD_fcn_Path_findProjectionHitOntoPath_BAD.m`? It is an old, faulty copy of `fcn_Path_findProjectionHitOntoPath`, and the only function here without a working test: its script calls a name that does not exist. Nothing in this repo calls it.
+  - (A) Remove both in the next commit (`git rm`; git history keeps them). Then every function here has a working test.
+  - (B, in use until Sean answers) Keep both, as a record of the fault.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -55,6 +57,11 @@ Next IDs: Q023 · S001 · W023 · D011 · T004 · B008 · L002 · R001
 - **B005 (closed 2026-12-26) `fcn_Path_findAveragePath` returned zeros for three outputs.** Cause: the calculation was commented out. Fix: each path is searched for up to 10 m to each side of the average, NaN where none is found. Guard: case 90101 of its test.
 - **B006 (closed 2026-12-26) The faults found in the release audit:** causes, fixes and tests in `release_audit.md`. For C05, the header was corrected, by Sean's choice (D006).
 - **B007 (closed 2026-12-26) The variance band shrank to a point at both ends of a path.** Found by Claude in a picture for the README; it is in the release `PathClass_v2026_12_26`. Repro: `fcn_Path_plotPathXYWithVarianceBands([0 0; 20 0; 35 10; 35 30], 1, 108)`. Cause: `flag_rounding_type = 4`, whose vectors at the two ends point along the path. Fix: the sideways vectors of the first and last segments are used there, also in the older traversal version. Guard: case 90002 of the path version's test, case 90001 of the traversal version's; both failed before the fix.
+- **B008 (closed 2026-12-27) `fcn_Path_calculateTransitionCurves`: unclear error, and a curve on the wrong side.** Repro: [0 0; 10 0] and [0 5; 10 5] stopped with "Index in position 2 exceeds array bounds"; [0 0; 10 0] and [10 0; 10 2; 20 -20] with radius 0.5 curved to the right instead of the left. Cause: the function had tests, but none for paths that never cross; and the turn was measured one segment too far ahead when path 2 starts exactly on path 1. Guard: cases 90105 and 90106. On 400 random pairs, only pairs that start on path 1 changed (7 of 100).
+- **B009 (closed 2026-12-27) Vertical steps of 3D paths gave NaN, or an error at the end of a path.** Repro: `fcn_Path_findOrthogonalPathVectorsAtStations(4.5,[0 0 0; 4 0 0; 4 0 1])`. Cause: a step has no direction from above. Fix: it gets the vector of the segment before it. Guard: case 90003 in the tests of both vector functions. Snapping to such a path still stops, with a clear message: from above, the height and station of a step are ambiguous.
+- **B010 (closed 2026-12-27) `fcn_Path_fillPathViaUserInputs` read clicks from the current figure, not its own.** This made its test fail now and then (case 20002). Moving the mouse also gave an error if no title was given. Guard: cases 90001 and 90002; both failed before the fix.
+- **B011 (closed 2026-12-27) `fcn_Path_findCenterPathBetweenTwoPaths` put center points in the wrong order around sharp bends.** Repro: [0 0; 10 0; 10 10] and [0 2; 8 2; 8 10]. Cause: the next point was the one least far ahead along the present direction, which fails around a corner. Fix: the shortest way through all points. On 300 made-up roads, wrong order before: 60 (all 90 degree corners); after: 0. On the sample paths, 2 to 9 of 115 to 178 points moved. Guard: case 90105.
+- **W023, how the tests' reach was measured** (2026-12-27, 5:15 to 5:45 AM): `claudeRun_cov1.m` to `claudeRun_cov4.m`, then `claudeRun_covReport.m`, in `Project_PathClassLibrary\scratch`. Every function runs in its test, except the `_BAD` copy (Q023). Error messages never reached: 54 before, 14 after (most are guards that cannot be reached, or the Templates repo's demo helpers). Other lines not run: plot scaling, drawing with the mouse, demo windows, debug pictures.
 - **W006, who calls this library** (RepoCensus, 2026-12-24): 22 of the 59 functions have callers in other public repos; 4 of those are in DEPRECATED (fillOffsetTraversalsAboutTraversal, fillRandomTraversalsAboutTraversal, newTraversalByStationResampling, snapPointOntoNearestTraversal). No call was found that uses rounding option 4. Not covered: repos that are not public, and repos not on this PC, so "no caller found" does not mean safe. Full list: `RepoCensus_Callers_2026-12-24_PathClassLibrary.xlsx` in this repo's requests mailbox.
 - **W012, how the README examples are checked:** `Project_PathClassLibrary\scratch\claudeRun_readme.m` runs all 29 examples of the chapter "Path Functions" and compares what they print with the README.
 - **W022, how the older README chapters are checked:** `claudeRun_w022_examples.m` in `Project_PathClassLibrary\scratch` runs their examples, heading by heading, and prints what they print; `claudeRun_w022_play.m` runs the walkthrough.
@@ -64,12 +71,13 @@ Next IDs: Q023 · S001 · W023 · D011 · T004 · B008 · L002 · R001
   - How: run `fcn_Path_calculateDecisionPoint` with `SearchDistance=30`, which is closest to the thesis, and compare. Similar data from another project can test the functions on a real fork, but cannot confirm the thesis's own numbers.
   - Then: Claude adds the fork to the tests, or explains the difference (about 20 min).
 - **W018 to W020, how they were checked** (2026-12-27, about 2:40 AM, MATLAB R2025b): all test scripts, section by section, 1019 sections in `Functions/` and 169 in `DEPRECATED/`; 24 calls give identical results to the last commit on 2D paths, and the same XY on level 3D paths (`claudeRun_xyzOldNew.m`); 32 README examples; the 8 demos and the walkthrough ran to their ends. One test, case 20002 of `fcn_Path_fillPathViaUserInputs` (simulated clicks on a timer; not changed), failed once while six MATLABs ran, then passed 5 of 5 alone. The release check was not run.
-  - Known limits: a 3D path with a vertical step (same XY twice in a row, other height) has no sideways direction there, and can give NaN. Smoothing a path that bends moves its ends (table in the header of `fcn_Path_spatialLowPassFilter`). The height of an average can step where one of the paths starts or ends. `fcn_Path_calculateTransitionCurves` seems to stop with an index error, not its own message, when the paths never cross (older fault, from an agent's reading, not run by itself).
+  - Known limits (the vertical steps and the transition curves were fixed in W023, B008 and B009): Smoothing a path that bends moves its ends (table in the header of `fcn_Path_spatialLowPassFilter`). The height of an average can step where one of the paths starts or ends.
   - Callers: 3D callers in other repos get a third column; RepoCensus could not tell which calls pass 3D paths (W006). In the release notes.
 - **W017, checks before the release PathClass_v2026_12_26b** (2026-12-26, 6:24 to 6:28 AM, MATLAB R2025b, DebugTools_2026_12_24): the release check passed, 925 of 925 test sections, no warnings about dependencies or history; the tests in `DEPRECATED/`, which it skips, 169 of 169 sections; all 29 README examples. Clean install: the tracked files copied into an empty folder, DebugTools installed from GitHub, demos 2 and 8 played from the menu. Template v1.10 is the current one (read on GitHub). No known bugs. Not checked: real drives for the four thesis functions, other MATLAB releases, Mac and Linux.
 - **Release check of 2026-12-26, 4:22 AM, for the release before** (`fcn_DebugTools_testRepoForRelease`, 4 minutes): all checks of files, dependencies and history passed; 841 of 845 test sections passed. The other 4, and one more in `DEPRECATED/` (which the check skips), used a variable of the section before; all 5 now set up their own data and pass by themselves.
 
 ## Finished (newest first)
+- 2026-12-27 W023: known faults fixed before the release (D011, D012): nearest points as seen from above, B008 to B011, clearer messages, tests for 40 messages that no test had reached. Release check at 5:51 AM: 1053 of 1053 sections, no dependency or history warnings; with `DEPRECATED/`, 1227 of 1227 at 5:57 AM; 32 README examples, the walkthrough and the 8 demos ran. No clean install yet.
 - 2026-12-27 W022: the walkthrough and the README's older chapters use paths (Sean, 4:26 AM: "Do step 3"). Every example of the README was run, and the walkthrough ran to its end. The older pictures were kept, so some still say "Traversal".
 - 2026-12-27 W021: 20 of the 21 traversal functions are thin wrappers around the path functions; what changed is in `traversal_wrappers.md` (D010). All 1194 test sections passed at 4:19 AM; the release check was not run.
 - 2026-12-27 W020: the smoothing is its own function, `fcn_Path_spatialLowPassFilter`; random paths are exactly as before.

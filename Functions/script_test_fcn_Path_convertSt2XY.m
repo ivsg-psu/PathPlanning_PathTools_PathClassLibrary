@@ -9,6 +9,8 @@
 % - Added BUG cases 90001 and 90002, for 3D points
 % 2026_12_26 by S. Brennan (drafted with Claude)
 % - Case 90002 sets up its own data, so that it also runs by itself
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 
 
@@ -288,6 +290,20 @@ title('XY coordinates');
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_convertSt2XY([0 0; 10 0],[1 0 0]), 'must match the dimension'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

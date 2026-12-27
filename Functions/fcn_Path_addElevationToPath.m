@@ -54,6 +54,8 @@ function elevated_path = fcn_Path_addElevationToPath(path, ...
 %   % the reference in 3D from a height of zero. They are now matched in
 %   % XY, and the height is interpolated along the matched segment
 % - Removed the for loop, as the snap function takes many points at once
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Plot: arrows instead of dashed lines show where each height comes from
 
 % TO-DO
 % 2025_06_23 - S. Brennan
@@ -193,22 +195,18 @@ if flag_do_plots
         'Linewidth',2,'Markersize',20);
     
     
-    for ith_point = 1:length(path)
-        % Plot dotted lines from the path to elevated path
-        plot3(...
-            [path(ith_point,1)   elevated_path(ith_point,1)],...
-            [path(ith_point,2)   elevated_path(ith_point,2)],...
-            [0                   elevated_path(ith_point,3)],...
-            'k--','Linewidth',2);
-        
-        % Plot dotted lines from the reference to elevated path
-        plot3(...
-            [closest_point_on_reference_path(ith_point,1)   elevated_path(ith_point,1)],...
-            [closest_point_on_reference_path(ith_point,2)   elevated_path(ith_point,2)],...
-            [closest_point_on_reference_path(ith_point,3)   elevated_path(ith_point,3)],...
-            'k--','Linewidth',2);
-    end
-    
+    % Plot arrows from the path up (or down) to the elevated path
+    quiver3(path(:,1), path(:,2), zeros(Npoints,1),...
+        zeros(Npoints,1), zeros(Npoints,1), elevation,...
+        0,'Color',[0.4 0.4 0.4],'Linewidth',1.5,'MaxHeadSize',0.08);
+
+    % Plot arrows from the reference, where the height was read, to the
+    % elevated path
+    reference_to_elevated = elevated_path(:,[1 2 end]) - closest_point_on_reference_path;
+    quiver3(closest_point_on_reference_path(:,1), closest_point_on_reference_path(:,2), closest_point_on_reference_path(:,3),...
+        reference_to_elevated(:,1), reference_to_elevated(:,2), reference_to_elevated(:,3),...
+        0,'Color',[0 0 0],'Linewidth',1.5,'MaxHeadSize',0.08);
+
     legend('Reference Path', 'Input Path', 'Elevated Path')
     xlabel('xEast')
     ylabel('yNorth')

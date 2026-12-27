@@ -6,6 +6,8 @@
 % Modification history:
 % 2025_06_19 - S. Brennan
 % - first code write
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all
 %% Demonstration cases
@@ -189,6 +191,21 @@ actual.percentage_B = ...
 
 fcn_INTERNAL_checkTestCases(inputs, expected, actual, plotting)
 
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_convertPerA2PerB([0 0],[0 0],[1 0],[0 1],0.5), 'Cross product must be zero';
+    @() fcn_Path_convertPerA2PerB([0 0; 0 0],[0 0; 0 0; 0 0],[1 0; 1 0],[1 0; 1 0; 1 0],[0; 0; 0]), 'number of A vectors'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

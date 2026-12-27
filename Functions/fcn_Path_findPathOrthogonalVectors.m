@@ -69,6 +69,10 @@ function [normal_unit_vectors_at_midpoints, normal_unit_vectors_at_joints] = ...
 %      joints because, for a N segment path, there are N-1 joints and the
 %      starting and ending points are also joints.
 %
+%      A segment with no length as seen from above (a repeated point, or a
+%      vertical step of a 3D path) gets the vector of the segment before it,
+%      or, at the start of the path, of the first segment that has a length.
+%      If all points are the same as seen from above, the vectors are NaN.
 %
 % DEPENDENCIES:
 %
@@ -97,6 +101,8 @@ function [normal_unit_vectors_at_midpoints, normal_unit_vectors_at_joints] = ...
 % - Fixed NaN vectors where a path turns straight back on itself, for
 %   % flag_rounding_type = 3 and 4: the prior segment's vector is used
 % - Fixed debug mode, which stopped if no figure number was given
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Fixed NaN vectors at repeated points, and at vertical steps of 3D paths
 
 % TO-DO
 % Define search radius - need to let user define this as an input!
@@ -208,6 +214,17 @@ tangent_vectors_at_midpoints = diff(path(:,1:2),1,1);
 magnitudes = sum(tangent_vectors_at_midpoints.^2,2).^0.5;
 tangent_unit_vectors_at_midpoints = tangent_vectors_at_midpoints./magnitudes;
 normal_unit_vectors_at_midpoints= tangent_unit_vectors_at_midpoints*[0 1; -1 0];
+
+% A repeated point makes a segment of no length, which has no direction. (So
+% does a vertical step of a 3D path, as seen from above.) Give it the vector of
+% the segment before it (or, at the start of the path, of the first segment that
+% has a length).
+flags_has_length = magnitudes>0;
+if any(flags_has_length) && ~all(flags_has_length)
+    segment_to_use = cummax((1:length(magnitudes))'.*flags_has_length);
+    segment_to_use(segment_to_use==0) = find(flags_has_length,1);
+    normal_unit_vectors_at_midpoints = normal_unit_vectors_at_midpoints(segment_to_use,:);
+end
 
 %% Find the joint tangent vectors for all joints in the central path
 % The joint projection vector for each joint will depend on the input

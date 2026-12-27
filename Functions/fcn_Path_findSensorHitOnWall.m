@@ -188,6 +188,8 @@ function [distance,location,wall_segment, t, u] = ...
 %   % they are on
 % - Fixed hits at infinity (range type 3), where a horizontal or vertical
 %   % wall's constant coordinate became zero
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Fixed a message that named the wrong input
 
 % TO-DO
 % (nothing yet)
@@ -868,7 +870,7 @@ if ~isempty(within_indices)
     else
         warning('on','backtrace');
         warning('Expecting a flag_search_return_type as integer with values of 0 or 1, but found: %.3f',flag_search_return_type);
-        error('Bad flag_search_range_type encountered');
+        error('Bad flag_search_return_type encountered');
     end
 end
 

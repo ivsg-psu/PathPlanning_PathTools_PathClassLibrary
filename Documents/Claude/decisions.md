@@ -73,3 +73,17 @@ Wrappers for resampled traversals: "Convert stations", so that results stay as t
 The last four functions: "Yes, all four", with their changes: a 3D fault fixed in the closest points, closest points of the average up to 10 m to each side, round markers in the yaw plot, and fcn_Path_plotPathsXY accepts NaN gaps.  ← Q022 (A)
 Why: not given.
 Affects: W021; all traversal functions; fcn_Path_plotPathsXY; Documents/Claude/traversal_wrappers.md.
+
+## D011 · 2026-12-27 04:55 AM ET · Sean Brennan (in this repo's chat)
+fcn_Path_findNearestPathPoints: "Match from above should be default (e.g. XY distance, no Z), but an optional input should allow 3D distance option".  ← Q019 (B, with the option)
+Why: not given.
+Affects: W023; fcn_Path_findNearestPathPoints, whose option is HeightMatching='full3D', the same name as in the snapping function (D004).
+
+## D012 · 2026-12-27 04:55 AM ET · Sean Brennan (in this repo's chat)
+Next release: "Goal is to do a clean-as-possible release, so no release until known issues are, to extent possible, fixed." And: "every function should have a test case (this is part of the template) [...] All functions should have been run, if they are to be release ready."
+W016: "Let's keep this as a someday. It's highly unlikely."
+Lane changes and intersections from yaw, and the lane-change method: "This is something that can't really be done well, or even perhaps correctly, without data. So proceeding without that data is likely to actually add bugs, not remove them. So this must wait."
+Notes inside functions (several points at once in fcn_Path_snapPointOntoNearestPath; a search radius as input of the two vector functions; fcn_Path_addElevationToPath through fcn_Path_findSensorHitOnWall): "These are feature requests. These can wait until release."
+L001, no dotted lines: "let's fix this if we have to rerun the demos for any reason. But if not, this is small enough to wait until the next release."
+05:12 AM: Sean rests, and asks Claude to go on "as much as possible in unattended mode".
+Affects: W016, W023 to W025, L001; the next release.

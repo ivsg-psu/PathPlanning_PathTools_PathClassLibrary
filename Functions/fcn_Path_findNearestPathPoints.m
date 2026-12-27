@@ -14,7 +14,7 @@ function closest_path_point_indicies = ...
 % FORMAT: 
 %
 %     closest_path_point_indicies = ...
-%     fcn_Path_findNearestPathPoints(query_points, path, (figNum))
+%     fcn_Path_findNearestPathPoints(query_points, path, (figNum), (HeightMatching=...))
 %
 % INPUTS:
 %
@@ -32,12 +32,21 @@ function closest_path_point_indicies = ...
 %     variable types to be displayed as output and as well makes the input
 %     check process verbose.
 %
+%     (OPTIONAL NAME=VALUE INPUT, given after all the others)
+%     HeightMatching: how height counts in finding the nearest point of a 3D
+%     path. It has no effect in 2D. For example:
+%        fcn_Path_findNearestPathPoints(query_points, path, HeightMatching='full3D')
+%
+%          'fromAbove' (default): nearest as seen on a map, by the XY distance.
+%
+%          'full3D': nearest by the true 3D distance. Use this near bridges,
+%          where a path crosses over itself.
+%
 % OUTPUTS:
 %
 %      closest_path_point_indicies: a Mx1 vector containing the indices of
-%      the path that are nearest to each of the query_points. For 3D points
-%      and paths, nearest is by the true 3D distance, not as seen from above
-%      as in most path functions.
+%      the path that are nearest to each of the query_points. If several are
+%      equally near, the first one is given.
 %
 % EXAMPLES:
 %      
@@ -47,7 +56,6 @@ function closest_path_point_indicies = ...
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_Path_convertPathToTraversalStructure
 %
 % This function was written on 2023_06_02 by S. Brennan in support of the
 % fcn_Path_snapPointOntoNearestPath function expansion.
@@ -60,19 +68,36 @@ function closest_path_point_indicies = ...
 % 2025_06_23 - S. Brennan
 % - Updated debugging and input checks
 % 2026_12_27 - S. Brennan (drafted with Claude)
-% - The header now says that 3D distances are used (no change in the code)
+% - 3D paths are now matched from above, as in the other path functions. Before,
+%   % the true 3D distance was used. HeightMatching='full3D' still does that
 
 % TO-DO
 % (none)
 
 %% Debugging and Input checks
 
+% Was the Name=Value input given? If so, take it off the end of the list, so
+% that the other inputs are read as usual
+HeightMatching = 'fromAbove';
+Ninputs = nargin;
+if length(varargin)>=2 && (ischar(varargin{end-1}) || isstring(varargin{end-1}))
+    if ~strcmpi(varargin{end-1},'HeightMatching')
+        error('Unknown option: %s. The only named option is HeightMatching.',varargin{end-1});
+    end
+    HeightMatching = varargin{end};
+    varargin = varargin(1:end-2);
+    Ninputs = Ninputs-2;
+end
+if ~any(strcmpi(HeightMatching,{'fromAbove','full3D'}))
+    error('HeightMatching must be ''fromAbove'' or ''full3D''.');
+end
+
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+MAX_NARGIN = 3; % The largest Number of argument inputs to the function, without the Name=Value input
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (Ninputs==MAX_NARGIN && isequal(varargin{end},-1))
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -113,7 +138,7 @@ end
 if 0==flag_max_speed
     if flag_check_inputs
         % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        narginchk(2,MAX_NARGIN+2);
 
         % Check the data input
         fcn_DebugTools_checkInputsToFunctions(path, 'path2or3D');
@@ -127,7 +152,7 @@ end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
+if (0==flag_max_speed) && (MAX_NARGIN == Ninputs)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp;
@@ -165,9 +190,17 @@ end
 %  minimum.
 
 
+% As seen from above, only X and Y count. The full 3D points are kept for the plot
+points_to_match = query_points;
+path_to_match   = path;
+if strcmpi(HeightMatching,'fromAbove')
+    points_to_match = query_points(:,1:2);
+    path_to_match   = path(:,1:2);
+end
+
 %  1. If there is just one query point, calculate that point alone
 if isscalar(query_points(:,1))
-    squared_distances_point_to_path = sum((path - query_points).^2,2); % Calculate distances
+    squared_distances_point_to_path = sum((path_to_match - points_to_match).^2,2); % Calculate distances
     [~,closest_path_point_indicies] = min(squared_distances_point_to_path);  % Grab index of the closest point
 else   
     %  2. If there are more than one query point, then
@@ -176,7 +209,7 @@ else
     
     % How many duplications do we need?
     Mqueries = length(query_points(:,1));
-    path_points_duplicated = repmat(path,Mqueries,1);
+    path_points_duplicated = repmat(path_to_match,Mqueries,1);
     
     %  b. duplicate the M query points by the N path points to create a NxM
     %  column vector
@@ -184,7 +217,7 @@ else
     query_points_indicies = (1:Mqueries);    
     query_points_indicies_duplicated_matrix = repmat(query_points_indicies,Npathpoints,1);
     query_points_Indicies_duplicated = reshape(query_points_indicies_duplicated_matrix,Npathpoints*Mqueries,1);
-    query_points_duplicated = query_points(query_points_Indicies_duplicated,:);
+    query_points_duplicated = points_to_match(query_points_Indicies_duplicated,:);
     
     %  c. Take the difference between the two vectors, and square this
     %  difference.

@@ -158,6 +158,11 @@ function [TransitionCurves, ...
 % - Fixed the check for "no curve possible", which never worked
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - 3D paths are accepted, and give 3D curves and points
+% - Fixed paths that never cross, or meet along the same line: these stopped
+%   % with an unclear MATLAB error, not with the message meant for them
+% - Fixed path_2 starting (or bending) exactly on path_1: the turn was measured
+%   % one segment too far ahead, so the curve could be on the wrong side
+% - Fixed debug mode, which stopped with an error
 
 % TO-DO
 % (none)
@@ -279,11 +284,9 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
         figure(figNum);
         flag_do_plots = 1;
     end
-else
-    if flag_do_debug
-        fig_debug = 9999;
-        flag_do_plots = 1;
-    end
+end
+if flag_do_debug
+    fig_debug = 9999;
 end
 
 
@@ -380,7 +383,7 @@ end
     path_2_extended, -1);
 
 % Show the results?
-if flag_do_debug == 1
+if flag_do_debug == 1 && ~isempty(extended_paths_intersections)
     figure(fig_debug);
     plot(extended_paths_intersections(:,1), extended_paths_intersections(:,2),'color','black','Marker','o','MarkerSize',10);
 end
@@ -388,7 +391,7 @@ end
 %% 1b. check the type of intersection
 
 % get the intersection point of the extended paths
-number_of_extended_intersections = length(extended_paths_intersections(:,1));
+number_of_extended_intersections = size(extended_paths_intersections,1); % 0 if there are none
 
 if number_of_extended_intersections == 0
     % If paths never intersect, throw an error!
@@ -437,8 +440,17 @@ if flag_do_debug == 1
         '-','color',[0 1 1],'LineWidth',2);
 end
 
-unit_vector_into_intersection  = fcn_INTERNAL_calcUnitVector(path_1_extended(prior_segment_path_1,:),extended_intersection_point);
-unit_vector_outof_intersection = fcn_INTERNAL_calcUnitVector(extended_intersection_point,path_2_extended(post_segment_path_2+1,:));
+% The directions of the two segments. (Not from or to the intersection point: it
+% can be the same as an end of the segment, which leaves no direction.)
+unit_vector_into_intersection  = fcn_INTERNAL_calcUnitVector(path_1_extended(prior_segment_path_1,:),path_1_extended(prior_segment_path_1+1,:));
+unit_vector_outof_intersection = fcn_INTERNAL_calcUnitVector(path_2_extended(post_segment_path_2,:),path_2_extended(post_segment_path_2+1,:));
+
+% If the paths run along the same line where they meet, there is no corner to
+% round off, and no side to put the curve on
+sine_of_turn = unit_vector_into_intersection(1)*unit_vector_outof_intersection(2) - unit_vector_into_intersection(2)*unit_vector_outof_intersection(1);
+if abs(sine_of_turn)<1E-10
+    error('Paths are collinear where they meet, curve is not possible between them');
+end
 
 % Show the results?
 if flag_do_debug == 1
@@ -811,13 +823,9 @@ path_to_check_Station = fcn_Path_calcPathStation(path_to_check,-1);
 
 path_1_segment_intersecting_end   = find(path_to_check_Station>s_coordinate,1,'first');
 path_1_segment_intersecing_on     = interp1(path_to_check_Station,(1:length(path_to_check_Station))',s_coordinate);
+% If the intersection is on a vertex, rounding down gives the segment that
+% starts there, which is the one that follows
 post_intersecting_segment_number       = floor(path_1_segment_intersecing_on);
-
-% If the intersection is on a vertex, then the rounding down will match the
-% current position. If so, we want to use the vertex that follows
-if path_1_segment_intersecing_on == post_intersecting_segment_number
-    post_intersecting_segment_number = post_intersecting_segment_number+1;
-end
 
 % Check if the intersection is exactly at the end of the traversal - if so,
 % then need to use the prior segment number

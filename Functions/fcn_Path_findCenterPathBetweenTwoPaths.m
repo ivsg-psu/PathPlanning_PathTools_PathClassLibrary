@@ -14,13 +14,10 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 % distances are then divided in half to find the apparent centerline
 % measured via the first_path. The process is then repeated,
 % projecting from the second_path to the first_path, again
-% finding the centerline measured from the second_path. For each
-% centerline point, the orthogonal vector is kept for that centerline
-% point. The resulting points are then sorted using the points and the
-% orthogonal vectors, taking the first point as the start point in either
-% the first_path or second_path that has no point behind it as
-% measured via a dot-product with the centerline vector. Every point
-% thereafter is sorted by the projections to create a composite centerline.
+% finding the centerline measured from the second_path. The two lists of
+% centerline points are then merged into one composite centerline: each list
+% keeps its own order, and the way through all points is the shortest
+% possible.
 % In most cases, the composite centerline will have M + N points where M is
 % the number of points in the first path, and N is the number of points in
 % the second path. However, in cases where both paths give exactly the same
@@ -135,6 +132,9 @@ function [center_path, first_path_resampled, second_path_resampled] = ...
 % - Corrected the header: paths are 2D only
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - 3D paths are accepted, and give 3D outputs
+% - Fixed the order of the center points around sharp bends, where the center
+%   % jumped ahead and back. The points are now merged along the shortest way
+% - Fixed debug mode, which stopped if a figure number was given
 
 % TO-DO
 % (none)
@@ -225,10 +225,17 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
         figure(figNum);
         flag_do_plots = 1;
     end
-else
-    if flag_do_debug
-        fig_debug = 888;
-    end
+end
+if flag_do_debug
+    fig_debug = 888;
+end
+
+% Are there enough points?
+if size(first_path,1)<2
+    error('first_path must have at least 2 points.')
+end
+if size(second_path,1)<2
+    error('second_path must have at least 2 points.')
 end
 
 
@@ -248,7 +255,7 @@ if size(first_path,2)~=size(second_path,2)
     first_path  = first_path(:,1:2);
     second_path = second_path(:,1:2);
 end
-N_dimensions = size(first_path,2);
+
 
 %% Check alignment of input paths
 % All directions and distances in this function are as seen from above
@@ -289,19 +296,15 @@ end
 
 %% Obtain the projections from the paths toward each other
 flag_project_full_distance = 0;
-[centerline_points_first_to_second,centerline_points_first_to_second_unit_vectors_orthogonal] = ...
+centerline_points_first_to_second = ...
     fcn_Path_findCenterlineVoteFromPathToPath(...
     first_path,second_path,...
     (flag_rounding_type),(search_radius),(flag_project_full_distance), -1);
 
-[centerline_points_second_to_first,centerline_points_second_to_first_unit_vectors_orthogonal] = ...
+centerline_points_second_to_first = ...
     fcn_Path_findCenterlineVoteFromPathToPath(...
     second_path,first_path,...
     (flag_rounding_type),(search_radius),(flag_project_full_distance), -1);
-
-% The vectors are level, so only their XY is needed to sort the points
-centerline_points_first_to_second_unit_vectors_orthogonal = centerline_points_first_to_second_unit_vectors_orthogonal(:,1:2);
-centerline_points_second_to_first_unit_vectors_orthogonal = centerline_points_second_to_first_unit_vectors_orthogonal(:,1:2);
 
 %% Check for non-intersecting situations
 if all(isnan(centerline_points_first_to_second),'all') && all(isnan(centerline_points_second_to_first),'all')
@@ -345,166 +348,17 @@ if any(isnan(centerline_points_first_to_second),'all') || any(isnan(centerline_p
     end
 
     % Transfer results to centerline points
-    [centerline_points_first_to_second,centerline_points_first_to_second_unit_vectors_orthogonal] =...
-        fcn_INTERNAL_fillCenterlinePointsAndVectorFromPath(XY_points_halfway_from1_to2);
-
-    [centerline_points_second_to_first,centerline_points_second_to_first_unit_vectors_orthogonal] = ...
-        fcn_INTERNAL_fillCenterlinePointsAndVectorFromPath(XY_points_halfway_from2_to1);
+    centerline_points_first_to_second = XY_points_halfway_from1_to2;
+    centerline_points_second_to_first = XY_points_halfway_from2_to1;
 
 end
 
-%% Find which point is "first" in the sorting order
-startfirst_to_startsecond_vector = second_path(1,1:2) - first_path(1,1:2);
-% Check dot product - positive means that right side is first, negative
-% means left
-first_path_starts = sum(startfirst_to_startsecond_vector.*centerline_points_first_to_second_unit_vectors_orthogonal(1,:),2)>0;
-
-N_firstPath = length(first_path(:,1));
-N_secondPath  = length(second_path(:,1));
-N_centerPath = N_firstPath+N_secondPath;
-
-if N_firstPath<2
-    error('first_path must have at least 2 points.')
-end
-
-if N_secondPath<2
-    error('first_path must have at least 2 points.')
-end
-
-
-% Initialize all the points that need to be sorted
-firstPath_points_remaining  = ones(1,N_firstPath);
-secondPath_points_remaining = ones(1,N_centerPath);
-firstPath_nextPointIndex = 1;
-secondPath_nextPointIndex = 1;
-
-
-% Tag the first point as "not remaining"
-if first_path_starts
-    firstPath_points_remaining(1) = 0;
-    firstPath_nextPointIndex = 2;
-    next_point = centerline_points_first_to_second(1,:);
-    next_orthoginal_vector = centerline_points_first_to_second_unit_vectors_orthogonal(1,:);
-else
-    secondPath_points_remaining(1) = 0;
-    secondPath_nextPointIndex = 2;
-    next_point = centerline_points_second_to_first(1,:);
-    next_orthoginal_vector = centerline_points_second_to_first_unit_vectors_orthogonal(1,:);
-end
-
-
-
-%% Sort all the centerline points to create a center path
-
-% Initialize the center path
-center_path = nan(N_centerPath,N_dimensions);
-current_point_count = 1;
-center_path(current_point_count,:) = next_point;
-previous_distance = inf;
-
-% Initialize the points to search
-next_firstPathPoint  = centerline_points_first_to_second(firstPath_nextPointIndex,:);
-next_secondPathPoint = centerline_points_second_to_first(secondPath_nextPointIndex,:);
-points_to_search = [next_firstPathPoint; next_secondPathPoint];
-
-% Check if next_point is empty
-if isempty(next_point)
-    disp('stop here');
-end
-
-% Loop through the points until none are left
-while any(~isnan(points_to_search))
-
-    % Plot the situation, for debugging?
-    if flag_do_debug
-        figure(fig_debug);
-
-        plot(first_path(:,1),first_path(:,2),'.-','Color',[1 1 1]*0.2,'Markersize',30);
-        plot(second_path(:,1),second_path(:,2),'.-','Color',[1 1 1]*0.2,'Markersize',30);
-
-
-        plot(centerline_points_first_to_second(:,1),centerline_points_first_to_second(:,2),'.-','Color',[0.5 0.5 0.5],'Markersize',30);
-        plot(centerline_points_second_to_first(:,1),centerline_points_second_to_first(:,2),'.-','Color',[0.5 0.5 0.5],'Markersize',30);
-        plot(points_to_search(:,1),points_to_search(:,2),'.','Color',[1 0 0],'Markersize',30);
-        plot(next_point(:,1),next_point(:,2),'.','Color',[0 1 0],'Markersize',40);
-        quiver(next_point(:,1),next_point(:,2),next_orthoginal_vector(1,1),next_orthoginal_vector(1,2),0,'-','LineWidth',3,'ShowArrowHead','on','Color',[0 1 0],'MaxHeadSize',4)
-    end
-
-    % Create a vector from current point to all remaining points
-    vectors_to_search_points =  points_to_search - next_point;
-
-    % Do dot products
-    dot_products = sum((next_orthoginal_vector.*vectors_to_search_points(:,1:2)),2);
-
-    % Check that we don't have any negatives (this is an error)
-    if any(dot_products<-1*previous_distance)
-        % error('A dot product was found further negative than the previous distance - this should never happen!');
-        disp('Weird output here');
-    end
-
-    % Find the smallest distance, and keep the index for that point
-    [~,closest_index] = min(dot_products);
-    previous_distance = dot_products(closest_index);
-
-    % Which path was closest?
-    if 1==closest_index
-        firstPath_points_remaining(firstPath_nextPointIndex) = 0;
-        next_point = centerline_points_first_to_second(firstPath_nextPointIndex,:);
-        next_orthoginal_vector = centerline_points_first_to_second_unit_vectors_orthogonal(firstPath_nextPointIndex,:);
-
-        firstPath_nextPointIndex = firstPath_nextPointIndex+1;
-        if firstPath_nextPointIndex>N_firstPath
-            firstPath_nextPointIndex = [];
-        end
-
-
-    elseif 2 == closest_index
-
-        secondPath_points_remaining(secondPath_nextPointIndex) = 0;
-        next_point = centerline_points_second_to_first(secondPath_nextPointIndex,:);
-        next_orthoginal_vector = centerline_points_second_to_first_unit_vectors_orthogonal(secondPath_nextPointIndex,:);
-
-        secondPath_nextPointIndex = secondPath_nextPointIndex+1;
-        if secondPath_nextPointIndex>N_secondPath
-            secondPath_nextPointIndex = [];
-        end
-
-
-    else
-        error('strange situation encountered where neither path 1 nor path 2 is closest - should not happen!');
-    end
-
-
-    % Plot the situation, for debugging?
-    if flag_do_debug
-        plot(next_point(:,1),next_point(:,2),'o','Color',[0 0 1],'Markersize',30);
-    end
-
-    % Check if next_point is empty
-    if isempty(next_point)
-        disp('stop here');
-    end
-
-    % Save the result
-    current_point_count = current_point_count+1;
-    center_path(current_point_count,:) = next_point;
-
-    % What is the next point to search in each of the centerline paths?
-    if ~isempty(firstPath_nextPointIndex)
-        next_firstPathPoint  = centerline_points_first_to_second(firstPath_nextPointIndex,:);
-    else
-        next_firstPathPoint = nan(1,N_dimensions);
-    end
-
-    if ~isempty(secondPath_nextPointIndex)
-        next_secondPathPoint = centerline_points_second_to_first(secondPath_nextPointIndex,:);
-    else
-        next_secondPathPoint = nan(1,N_dimensions);
-    end
-
-    % Set the points to search as the next ones on the list
-    points_to_search = [next_firstPathPoint; next_secondPathPoint];
-end
+%% Merge the two lists of centerline points to create a center path
+% Each list keeps its own order, and the way through all points, as seen from
+% above, is the shortest possible
+all_centerline_points = [centerline_points_first_to_second; centerline_points_second_to_first];
+center_path = all_centerline_points(fcn_INTERNAL_mergeAlongShortestWay(...
+    centerline_points_first_to_second(:,1:2), centerline_points_second_to_first(:,1:2)),:);
 
 %% Finally, check direcitonality
 % - are all the vectors aligned with each other?
@@ -706,6 +560,83 @@ if size(reference_path,2)==3
     halfway_points = [halfway_points, (points_to_move(:,3) + reference_heights)/2];
 end
 end % Ends fcn_INTERNAL_moveHalfwayToPath
+
+%% fcn_INTERNAL_mergeAlongShortestWay
+function merged_order = fcn_INTERNAL_mergeAlongShortestWay(points_A, points_B)
+% Merges two lists of XY points into one. Each list keeps its own order, and
+% the way through all points is the shortest possible. The output has the row
+% numbers of the points in the list [points_A; points_B].
+%
+% Method: suppose that i points of A and j points of B were visited, ending in
+% A or in B. The shortest way to there is found from the shortest ways with one
+% point less, so a table is filled row by row, for i = 0 to N_A. (This is called
+% dynamic programming.) For each place in the table, a flag keeps whether the
+% point before the last was in B. Following these flags back from the end gives
+% the order.
+N_A = size(points_A,1);
+N_B = size(points_B,1);
+steps_A = [0; sum(diff(points_A,1,1).^2,2).^0.5]; % length of the step to each point
+steps_B = [0; sum(diff(points_B,1,1).^2,2).^0.5];
+
+% Column j+1 is for j visited points of B
+lengths_ending_in_A = inf(1,N_B+1);
+lengths_ending_in_B = inf(1,N_B+1);
+flags_A_came_from_B = false(N_A+1,N_B+1);
+flags_B_came_from_B = false(N_A+1,N_B+1);
+
+for i = 0:N_A
+    prior_ending_in_A = lengths_ending_in_A;
+    prior_ending_in_B = lengths_ending_in_B;
+    lengths_ending_in_A = inf(1,N_B+1);
+    lengths_ending_in_B = inf(1,N_B+1);
+    if i>0
+        distances = [0; ((points_B(:,1)-points_A(i,1)).^2 + (points_B(:,2)-points_A(i,2)).^2).^0.5]; % from A(i) to each B(j)
+    end
+    for j = 0:N_B
+        % Ways that end in point i of A
+        if i>0
+            from_A = prior_ending_in_A(j+1) + steps_A(i);
+            if i==1 && j==0
+                from_A = 0; % This is the very first point
+            end
+            from_B = prior_ending_in_B(j+1) + distances(j+1);
+            flags_A_came_from_B(i+1,j+1) = from_B<from_A;
+            lengths_ending_in_A(j+1) = min(from_A,from_B);
+        end
+
+        % Ways that end in point j of B
+        if j>0
+            from_B = lengths_ending_in_B(j) + steps_B(j);
+            if i==0 && j==1
+                from_B = 0; % This is the very first point
+            end
+            from_A = inf;
+            if i>0
+                from_A = lengths_ending_in_A(j) + distances(j+1);
+            end
+            flags_B_came_from_B(i+1,j+1) = from_B<=from_A;
+            lengths_ending_in_B(j+1) = min(from_A,from_B);
+        end
+    end
+end
+
+% Follow the flags back from the end
+merged_order = zeros(N_A+N_B,1);
+i = N_A;
+j = N_B;
+flag_in_B = lengths_ending_in_B(end)<lengths_ending_in_A(end);
+for ith_point = (N_A+N_B):-1:1
+    if flag_in_B
+        merged_order(ith_point) = N_A + j;
+        flag_in_B = flags_B_came_from_B(i+1,j+1);
+        j = j-1;
+    else
+        merged_order(ith_point) = i;
+        flag_in_B = flags_A_came_from_B(i+1,j+1);
+        i = i-1;
+    end
+end
+end % Ends fcn_INTERNAL_mergeAlongShortestWay
 
 %% fcn_INTERNAL_calculateSuccessiveDotProducts
 function successive_dot_products = fcn_INTERNAL_calculateSuccessiveDotProducts(center_path)

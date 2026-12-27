@@ -6,6 +6,8 @@
 % - first write of the code
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Added BUG cases 90103 to 90105, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all;
 
@@ -430,6 +432,16 @@ assert(isequal(bestEndIndex,2));
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% TEST case 29001 - a longer path beside a shorter one, and paths that do not overlap
+equalized = fcn_Path_equalizePathLengths({[0 0; 10 0],[0 1; 10 1; 12 1]});
+assert(max(abs(equalized{1}(end,:) - [12 0]))<1E-10 && max(abs(equalized{2}(end,:) - [12 1]))<1E-10);
+
+% One path lies completely beyond the other: there is no good answer, so there
+% must be a warning
+lastwarn('');
+fcn_Path_equalizePathLengths({[0 0; 10 0],[12 1; 20 1]});
+assert(contains(lastwarn,'completely beyond'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

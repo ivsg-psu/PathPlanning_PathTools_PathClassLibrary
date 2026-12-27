@@ -31,6 +31,8 @@
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Changed BUG case 90103: 3D paths now give a 3D average
 % - Added BUG cases 90104 to 90107, for the heights
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 
 %      [path_average, closestXs, closestYs, closestDistances] = ...
@@ -232,6 +234,24 @@ assert(isequal(size(closestDistances),[NreferencePoints length(cellArrayOfPaths)
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findAveragePath([0 0; 10 0]), 'must be a cell type';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},0), 'stationInterval must be greater';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},1,-1), 'must not be negative';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},1,5,0), 'exit_tolerance must be greater';
+    @() fcn_Path_findAveragePath({[0 0; 10 0],[0 1; 10 1]},1,5,0.1,[1 1 1]), 'same length as paths'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -19,6 +19,8 @@
 %   %   % work
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Added BUG cases 90103 and 90104, for 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 
 
@@ -83,6 +85,21 @@ assert(length(pathWithNoJogs(:,1))<=length(pathWithJogs(:,1)));
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_cleanPathFromForwardBackwardJogs([0 0; 1 0; 2 0],0), 'greater than zero';
+    @() fcn_Path_cleanPathFromForwardBackwardJogs([0 0; 1 0]), '3 rows or more'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

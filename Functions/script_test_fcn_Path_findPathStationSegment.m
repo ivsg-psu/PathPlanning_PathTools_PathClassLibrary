@@ -17,6 +17,8 @@
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with path types
 % - Renamed function from fcn_Path_findTraversalStationSegment
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all;
    
@@ -389,6 +391,15 @@ assert(flag_outside_end == 1);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% TEST case 29001 - start and end stations given in the wrong order
+% They are put in order, with a warning
+path_to_cut = [0 0; 1 0; 2 0; 3 0; 4 0];
+lastwarn('');
+cut_wrong_order = fcn_Path_findPathStationSegment(path_to_cut,2.5,1.5);
+assert(contains(lastwarn,'out of order'));
+assert(isequal(cut_wrong_order,fcn_Path_findPathStationSegment(path_to_cut,1.5,2.5)));
+assert(isequal(cut_wrong_order,[1 0; 2 0; 3 0]));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

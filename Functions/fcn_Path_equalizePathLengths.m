@@ -79,6 +79,7 @@ function [cellArrayOfEqualizedPaths, leastExtensionIndex, bestStartIndex, bestEn
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Now takes 3D paths too, which stopped with an error before: the work is
 %   % done as seen from above, and the new ends get a height
+% - Added a warning if paths do not overlap at all
 
 % TO DO
 % (none)
@@ -596,6 +597,7 @@ end
 
 lastPointBefore = find(aheadOfLine<=0,1,'last');
 if isempty(lastPointBefore)
+    warning('A path lies completely beyond the end of another one. It cannot be cut to the same length, so its new end is behind its old one.');
     return % The path never crosses the line
 end
 fraction = -aheadOfLine(lastPointBefore)/(aheadOfLine(lastPointBefore+1)-aheadOfLine(lastPointBefore));

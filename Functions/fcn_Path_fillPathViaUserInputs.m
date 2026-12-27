@@ -42,6 +42,10 @@ function pathXY = fcn_Path_fillPathViaUserInputs(figNum, varargin)
 % - Fixed a missing "end" that stopped the function from running at all
 % 2026_12_26 - S. Brennan (drafted with Claude)
 % - Corrected the header, which offered a figure number of -1
+% 2026_12_27 - S. Brennan (drafted with Claude)
+% - Fixed the clicks: they went to the current figure, which can be another
+%   % one than the figure clicked on
+% - Fixed moving the mouse, which gave an error if no title was given
 
 % TO-DO
 % (none)
@@ -136,29 +140,36 @@ end
 
 if isempty(callback_type)
     % Make a new figure, initializing all data and handles within
-    fcn_Path_fillPathViaUserInputs_startPlot(figNum);
-    UserData = get(gcf,'UserData');
+    figHandle = fcn_Path_fillPathViaUserInputs_startPlot(figNum);
+    UserData = get(figHandle,'UserData');
     while UserData.flag_is_done == 0
         % Wait for the figure to be done
         pause(0.15);
-        UserData = get(gcf,'UserData');
+        UserData = get(figHandle,'UserData');
     end
     current_point = UserData.next_point;
     pathXY = UserData.data(1:current_point-1,:);
     
 else
+    % Work in the figure where the mouse was used. The current figure (gcf) can
+    % be another one, if other figures are open
+    figHandle  = callback_details.Source;
+    axesHandle = get(figHandle,'CurrentAxes');
     switch callback_type
         case {'WindowMouseMotion'}
-            UserData = get(gcf,'UserData');
-            prompt = UserData.title_header;
+            UserData = get(figHandle,'UserData');
+            prompt = 'Path';
+            if isfield(UserData,'title_header') % The user may give a title in UserData
+                prompt = UserData.title_header;
+            end
             
             % Mouse was moved
-            C = get (gca, 'CurrentPoint');
+            C = get(axesHandle, 'CurrentPoint');
             title_string = sprintf('%s, (X,Y) = %.1f, %.1f',prompt,C(1,1),C(1,2));
-            title(gca, title_string);
+            title(axesHandle, title_string);
         case {'WindowMousePress'}            
             % Mouse was clicked - find the location
-            mousePos = get (gca, 'CurrentPoint');
+            mousePos = get(axesHandle, 'CurrentPoint');
             
             % Find the type of click
             source   = callback_details.Source;
@@ -171,7 +182,7 @@ else
                     end
                                         
                     % Grab the data out of the figure so we can update the plot
-                    UserData = get(gcf,'UserData');
+                    UserData = get(figHandle,'UserData');
                     num_points = UserData.num_points;
                     data = UserData.data;
                     
@@ -195,14 +206,14 @@ else
                     UserData.next_point = next_point;
                     
                     % Save the results
-                    set(gcf,'UserData',UserData);
+                    set(figHandle,'UserData',UserData);
                 case {'alt'}  % Typical right-click - subtracts a point
                     if flag_do_debug
                          fprintf(1,'Right clicked -  X: %.1f, y: %.1f\n',mousePos(1),mousePos(2));
                     end
                                         
                     % Grab the data out of the figure so we can update the plot
-                    UserData = get(gcf,'UserData');
+                    UserData = get(figHandle,'UserData');
                     % num_points = UserData.num_points;
                     data = UserData.data;
                     
@@ -221,7 +232,7 @@ else
                     UserData.data = data;
                     
                     % Save the results
-                    set(gcf,'UserData',UserData);
+                    set(figHandle,'UserData',UserData);
                     
                     
                 case {'open'} % Typical double click - ends the routine
@@ -230,18 +241,18 @@ else
                     end
                         
                     % Shut off callbacks
-                    set(gcf, ...
+                    set(figHandle, ...
                         'WindowButtonMotionFcn',{}, ...
                         'WindowButtonDownFcn',{});
                     
                     % Grab the data out of the figure so we can update it
-                    UserData = get(gcf,'UserData');                    
+                    UserData = get(figHandle,'UserData');                    
                     
                     % Set the flag that we are done
                     UserData.flag_is_done = 1;
                     
                     % Save the results
-                    set(gcf,'UserData',UserData);                 
+                    set(figHandle,'UserData',UserData);                 
                     
                     if flag_do_debug
                         disp('DONE');
@@ -295,7 +306,7 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-function fcn_Path_fillPathViaUserInputs_startPlot(figNum)
+function figHandle = fcn_Path_fillPathViaUserInputs_startPlot(figNum)
 % Decide the number of points to use (maximum), initialize data and values
 num_points = 1000;
 data = nan*ones(num_points,2);
@@ -303,15 +314,19 @@ next_point = 1;
 % pathXY = [0 0; 0 1];
 
 % Set up the figure
-current_fig = figure(figNum);
+figHandle = figure(figNum);
 
 % Plot empty data
-h_plot = plot(data(:,1),data(:,2),'.-','Markersize',20,'Linewidth',2);
-xlim([0 100]);
-ylim([0 100]);
+axesHandle = get(figHandle,'CurrentAxes');
+if isempty(axesHandle)
+    axesHandle = axes('Parent',figHandle);
+end
+h_plot = plot(axesHandle,data(:,1),data(:,2),'.-','Markersize',20,'Linewidth',2);
+xlim(axesHandle,[0 100]);
+ylim(axesHandle,[0 100]);
 
 % Grab the data out of the figure so we can update it
-UserData = get(gcf,'UserData');
+UserData = get(figHandle,'UserData');
 
 % Fill in a UserData structure
 UserData.num_points = num_points;
@@ -321,11 +336,11 @@ UserData.h_plot = h_plot;
 UserData.flag_is_done = 0;
 
 % Save Userdata to the figure
-set(current_fig,'UserData',UserData);
+set(figHandle,'UserData',UserData);
 
 % Save user data into the current figure, associating movement and clicking
 % functions to specific functions
-set(current_fig, 'WindowButtonMotionFcn',...
+set(figHandle, 'WindowButtonMotionFcn',...
     @fcn_Path_fillPathViaUserInputs, ...
     'WindowButtonDownFcn',@fcn_Path_fillPathViaUserInputs);
 end

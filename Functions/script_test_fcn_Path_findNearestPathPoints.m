@@ -8,6 +8,8 @@
 % Revision history:   
 % 2023_06_02 by sbrennan@psu.edu
 % - first write of the code
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added cases 20005 and 20006, for the HeightMatching option
 
 
 close all;
@@ -233,6 +235,67 @@ assert(isequal(size(closest_path_point_indicies),[length(query_points(:,1)) 1]))
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% DEMO 3D: nearest as seen from above (default), or by the true 3D distance
+% The query point is near the foot of a steep ramp. On a map, it is nearest to
+% point 2, at the top. In 3D, it is nearest to point 1, at the foot.
+figNum = 20005;
+fprintf(1,'Figure %.0f: DEMO: nearest from above, or in 3D\n',figNum);
+figure(figNum); clf;
+
+query_point = [3 0 0];
+pathXYZ = [0 0 0; 4 0 3; 8 0 3];
+
+index_fromAbove = fcn_Path_findNearestPathPoints(query_point, pathXYZ, figNum);
+index_full3D = fcn_Path_findNearestPathPoints(query_point, pathXYZ, HeightMatching='full3D');
+
+% Check variable values
+assert(isequal(index_fromAbove,2));
+assert(isequal(index_full3D,1));
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST 3D: HeightMatching with many points, in fast mode, and with wrong values
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST: HeightMatching\n',figNum);
+
+query_points = [3 0 0; 3 0 3; 7 0 0];
+pathXYZ = [0 0 0; 4 0 3; 8 0 3];
+assert(isequal(fcn_Path_findNearestPathPoints(query_points,pathXYZ),[2; 2; 3]));
+assert(isequal(fcn_Path_findNearestPathPoints(query_points,pathXYZ,-1),[2; 2; 3]));
+assert(isequal(fcn_Path_findNearestPathPoints(query_points,pathXYZ,HeightMatching='fromAbove'),[2; 2; 3]));
+assert(isequal(fcn_Path_findNearestPathPoints(query_points,pathXYZ,-1,HeightMatching='full3D'),[1; 2; 3]));
+assert(isequal(fcn_Path_findNearestPathPoints(query_points,pathXYZ,figNum,HeightMatching='full3D'),[1; 2; 3])); % with a plot
+
+% From above, 3D points give the same as their X and Y alone
+assert(isequal(fcn_Path_findNearestPathPoints(query_points(:,1:2),pathXYZ(:,1:2)),[2; 2; 3]));
+assert(isequal(fcn_Path_findNearestPathPoints(query_points(:,1:2),pathXYZ(:,1:2),HeightMatching='full3D'),[2; 2; 3]));
+
+% Wrong option names and values give a clear message
+for wrong_option = {{'HeightMatch','full3D'},{'HeightMatching','3D'}}
+    errorMessage = '';
+    try
+        fcn_Path_findNearestPathPoints(query_points,pathXYZ,wrong_option{1}{:});
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,'HeightMatching'));
+end
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findNearestPathPoints([1 1 1],[0 0; 10 0]), 'must match the column dimension'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

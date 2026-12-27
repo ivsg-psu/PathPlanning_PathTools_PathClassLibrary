@@ -11,6 +11,8 @@
 % 2025_07_01 - S. Brennan
 % - Removed traversal input type and replaced with cell array of paths
 % - Renamed function from fcn_Path_findTraversalWithMostData
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 %% BASIC Example: finding longest traversal
 figNum = 10001;
@@ -48,6 +50,20 @@ fprintf(1,'The longest path of the %.0d paths was path %.0d with %.0d elements\n
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_findPathWithMostData([0 0; 10 0]), 'must be a cell type'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

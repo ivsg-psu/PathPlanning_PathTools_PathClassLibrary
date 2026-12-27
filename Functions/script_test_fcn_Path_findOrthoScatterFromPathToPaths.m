@@ -132,11 +132,11 @@ titleString = sprintf('TEST case: Same as the traversal version for the sample p
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 paths = fcn_Path_fillSamplePaths;
-clear all_traversals
+clear nearby_traversals
 for ith_path = 1:numel(paths)
-    all_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(paths{ith_path},-1);
+    nearby_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(paths{ith_path},-1);
 end
-reference_traversal = all_traversals.traversal{2};
+reference_traversal = nearby_traversals.traversal{2};
 
 % The stations of the points of the path are included, since the rounding
 % types differ only there
@@ -144,7 +144,7 @@ stations = unique([(0:20:reference_traversal.Station(end))'; reference_traversal
 for flag_rounding_type = 1:4
     for search_radius = {7, []}
         [expectedXs, expectedYs, expectedDistances] = fcn_Path_findOrthoScatterFromTraversalToTraversals(...
-            stations, reference_traversal, all_traversals, flag_rounding_type, search_radius{1}, -1);
+            stations, reference_traversal, nearby_traversals, flag_rounding_type, search_radius{1}, -1);
         [closestXs, closestYs, closestDistances] = fcn_Path_findOrthoScatterFromPathToPaths(...
             stations, paths{2}, paths, flag_rounding_type, search_radius{1}, -1);
         assert(any(~isnan(expectedXs),'all'));
@@ -163,15 +163,15 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % partly missed. Some stations are outside the path
 reference_path = [0 0; 10 0; 10 10];
 paths = {[-1 2; 8 2; 8 11], [-1 -1; 11 -1; 11 11], [12 4; 12 7]};
-clear all_traversals
+clear nearby_traversals
 for ith_path = 1:numel(paths)
-    all_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(paths{ith_path},-1);
+    nearby_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(paths{ith_path},-1);
 end
 reference_traversal = fcn_Path_convertPathToTraversalStructure(reference_path,-1);
 stations = [-1; 0; 3; 10; 15; 20; 25];
 for flag_rounding_type = 1:4
     [expectedXs, expectedYs, expectedDistances] = fcn_Path_findOrthoScatterFromTraversalToTraversals(...
-        stations, reference_traversal, all_traversals, flag_rounding_type, 5, -1);
+        stations, reference_traversal, nearby_traversals, flag_rounding_type, 5, -1);
     [closestXs, closestYs, closestDistances] = fcn_Path_findOrthoScatterFromPathToPaths(...
         stations, reference_path, paths, flag_rounding_type, 5, -1);
     fcn_INTERNAL_assertSame(closestXs, expectedXs);
@@ -192,12 +192,12 @@ paths = {[-100 29; 100 29], [-100 31; 100 31]};
 assert(isequaln(round(closestDistances,9), [29 NaN]));
 
 % The traversal version does the same
-clear all_traversals
+clear nearby_traversals
 for ith_path = 1:numel(paths)
-    all_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(paths{ith_path},-1);
+    nearby_traversals.traversal{ith_path} = fcn_Path_convertPathToTraversalStructure(paths{ith_path},-1);
 end
 [~, ~, expectedDistances] = fcn_Path_findOrthoScatterFromTraversalToTraversals(...
-    5, fcn_Path_convertPathToTraversalStructure(reference_path,-1), all_traversals);
+    5, fcn_Path_convertPathToTraversalStructure(reference_path,-1), nearby_traversals);
 fcn_INTERNAL_assertSame(closestDistances, expectedDistances);
 
 %% TEST case: Wrong inputs are errors

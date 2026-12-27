@@ -12,6 +12,8 @@
 % 2026_12_27 - S. Brennan (drafted with Claude)
 % - Case 90101 now expects the height of a 3D path 1, which was left out
 % - Added cases 90102 and 90103, for the heights of 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all;
 
@@ -488,6 +490,12 @@ assert(isequal(get(gcf,'Number'),figNum));
 print_results(intersection_points,s_coordinates_in_path_1,s_coordinates_in_path_2);
 
 
+
+%% TEST case 29001 - an intersection exactly on a repeated point
+path_with_repeat = [0 0; 5 0; 5 0; 10 0];
+crossing_path = [5 -1; 5 1];
+assert(isequal(unique(fcn_Path_findIntersectionsBetweenPaths(path_with_repeat,crossing_path),'rows'),[5 0]));
+assert(isequal(unique(fcn_Path_findIntersectionsBetweenPaths(crossing_path,path_with_repeat),'rows'),[5 0]));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -602,7 +602,7 @@ For 3D paths, the closest place is found as seen from above, on a map. Near brid
 
 #### fcn_Path_findNearestPathPoints
 
-Finds which point of the path (not which place between points) is nearest to each query point.
+Finds which point of the path (not which place between points) is nearest to each query point. For 3D paths, nearest is as seen from above, on a map. Near bridges, where a path crosses over itself, add HeightMatching='full3D' at the end of the call to use the true 3D distance instead.
 
 ```MATLAB
 path         = [0 0; 10 0; 10 10];
@@ -2804,7 +2804,7 @@ The function, fcn_Path_findCenterlineVoteFromPathToPath , finds the center proje
 
 The function, fcn_Path_findCenterPathBetweenTwoPaths, if given two paths, finds the path that is geometrically inbetween both.
 
-The method is to orthogonally project from the first_path to find the distance to the second_path at each station in the first_path. For situations where the projection does not hit anything, the nearest neighbor is used that has a hit. The projection distances are then divided in half to find the apparent centerline measured via the first_path. The process is then repeated, projecting from the second_path to the first_path, again finding the centerline measured from the second_path. For each centerline point, the orthogonal vector is kept for that centerline point. The resulting points are then sorted using the points and the orthogonal vectors, taking the first point as the start point in either the first_path or second_path that has no point behind it as measured via a dot-product with the centerline vector. Every point thereafter is sorted by the projections to create a composite centerline.
+The method is to orthogonally project from the first_path to find the distance to the second_path at each station in the first_path. For situations where the projection does not hit anything, the nearest neighbor is used that has a hit. The projection distances are then divided in half to find the apparent centerline measured via the first_path. The process is then repeated, projecting from the second_path to the first_path, again finding the centerline measured from the second_path. The two lists of centerline points are then merged into one composite centerline: each list keeps its own order, and the way through all points is the shortest possible.
 
 <pre align="center">
   <img src=".\Images\fcn_Path_findCenterPathBetweenTwoPaths.png" alt="fcn_Path_findCenterPathBetweenTwoPaths picture" width="400" height="300">

@@ -72,12 +72,33 @@
 % - plotPathsXY accepts paths with NaN values, and plots them with gaps
 % - The walkthrough in Examples, and the older chapters of the README, now use
 %   % paths instead of traversals
+% - In fcn_Path_findNearestPathPoints
+%   % * CHANGED for 3D: nearest is now as seen from above. Before, it was the
+%   %   % true 3D distance; HeightMatching='full3D' still gives that
+% - In fcn_Path_findCenterPathBetweenTwoPaths
+%   % * Fixed the order of the center points around sharp bends, where the
+%   %   % center jumped ahead and back
+% - In fcn_Path_calculateTransitionCurves
+%   % * Fixed path_2 starting or bending exactly on path_1: the curve could be
+%   %   % on the wrong side
+%   % * Fixed paths that never cross, or run along one line: they stopped with
+%   %   % an unclear MATLAB error instead of a message
+% - Fixed vertical steps of 3D paths (same X and Y twice, at another height),
+%   % which gave NaN vectors, or an error at the end of a path. Points still
+%   % cannot be snapped to such a path; that stops with a clear message
+% - In fcn_Path_fillPathViaUserInputs
+%   % * Fixed the clicks, which could go to another open figure
+%   % * Fixed moving the mouse, which gave an error if no title was given
+% - equalizePathLengths warns if paths do not overlap at all
+% - The plot of addElevationToPath shows arrows instead of dashed lines
+% - Test cases for 40 error messages that no test had reached
 
 % TO-DO:
 % 2025_06_14 by Sean Brennan, sbrennan@psu.edu
 % - look at script_main_laneChange.m. Can clean this up by taking Guangwei's
 %    functions and adding them into these functions too (the four functions
-%    for forks were added on 2026_12_26; the lane-change method itself was not)
+%    for forks were added on 2026_12_26; the lane-change method itself was not).
+%    This and the next item wait for drives with known lane changes
 % - add a function that finds where intersections and lange changes occur
 %    within many paths by looking at change in yaw of individual paths
 %    relative to mean path

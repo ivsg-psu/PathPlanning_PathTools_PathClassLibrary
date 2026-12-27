@@ -10,6 +10,8 @@
 % - first write of the code
 % 2026_12_25 by S. Brennan (drafted with Claude)
 % - Added BUG cases 90001 to 90003, for cuts at a corner and 3D paths
+% 2026_12_27 by S. Brennan (drafted with Claude)
+% - Added TEST case 29001, for inputs that no case had tried
 
 close all;
 
@@ -105,6 +107,20 @@ assert(isempty(cut_path_after));
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case 29001 - wrong inputs give a clear message
+% Each row: a call with a wrong input, and a part of the message it must give
+wrong_calls = {
+    @() fcn_Path_cutPathWithSegment([0 0; 10 0],[1 1; 2 2; 3 3]), '2 x 2 matrix'};
+for ith_call = 1:size(wrong_calls,1)
+    errorMessage = '';
+    try
+        wrong_calls{ith_call,1}();
+    catch ME
+        errorMessage = ME.message;
+    end
+    assert(contains(errorMessage,wrong_calls{ith_call,2}));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
